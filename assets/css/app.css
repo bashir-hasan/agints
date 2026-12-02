@@ -183,3 +183,33 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--coral)}
 .sigpad{width:100%;height:auto;aspect-ratio:600/220;background:#fff;border:1.5px solid var(--line);border-radius:12px;touch-action:none;display:block;margin:6px 0 12px}
 .shake{animation:shake .3s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* CV builder */
+.cv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:1000px){.cv{grid-template-columns:1fr}}
+.cvprev{position:sticky;top:84px}
+@media (max-width:1000px){.cvprev{position:static}}
+.entry{border:1px solid var(--line);border-radius:14px;padding:14px 14px 6px;margin:0 0 14px}
+.entry legend{font-weight:600;font-size:.85rem;color:var(--muted);padding:0 6px}
+.sheet{--ac:#1f3a93;background:#fff;color:#1a1a1f;aspect-ratio:210/297;overflow:hidden;box-shadow:var(--shadow);border-radius:4px;padding:7% 8%;font:9.5px/1.4 Helvetica,Arial,sans-serif;container-type:inline-size}
+.sheet.letter{aspect-ratio:8.5/11}
+.sheet h2{font:700 2.6em/1.1 Helvetica,Arial,sans-serif;letter-spacing:0;margin:0 0 .2em}
+.sheet .role{color:var(--ac);font-size:1.3em;margin:0 0 .2em}
+.sheet .contact{color:#5d5d66;margin:0 0 .6em}
+.sheet.classic header{text-align:center}
+.sheet.modern{border-top:6px solid var(--ac)}
+.sheet.modern h2{color:var(--ac)}.sheet.modern .role{color:#1a1a1f}
+.sheet h3{font:700 1.1em Helvetica,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--ac);border-bottom:1px solid var(--ac);padding-bottom:2px;margin:1.2em 0 .5em}
+.sheet p{margin:0 0 .4em}
+.sheet ul{margin:.2em 0 .5em;padding-left:1.3em}
+.sheet .ent{margin:0 0 .5em}
+.sheet .top{display:flex;justify-content:space-between;gap:1em}
+.sheet .top strong{font-size:1.15em}
+.sheet .when,.sheet .sub{color:#5d5d66}
+.sheet .empty{color:#9a97a3;text-align:center;margin-top:3em}
+@container (min-width:500px){.sheet{font-size:11px}}
+@media print{
+  body *{visibility:hidden}
+  .sheet,.sheet *{visibility:visible}
+  .sheet{position:absolute;left:0;top:0;width:100%;box-shadow:none;aspect-ratio:auto;overflow:visible;padding:0;font-size:10.5pt}
+}

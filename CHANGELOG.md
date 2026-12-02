@@ -8,6 +8,7 @@ Agints is now a set of private, browser-only everyday tools.
 - Database is now optional and only keeps anonymous daily page counts.
 - Service worker is generated from the tool list.
 - New tool: **Sign & fill a PDF**. Fill AcroForm fields, type text anywhere, draw a signature (optionally remembered on the device), add the date and ticks, flatten. Non-Latin text is placed as a sharp image so any language works.
+- New tool: **CV & resume builder**. Live preview, two styles, five accents, A4 or Letter, real selectable-text PDF, autosave in the browser, JSON backup and restore, print fallback for non-Latin scripts.
 - File tools: size presets for the photo shrinker, including the 240 KB US visa photo limit.
 
 ## 1.0.0
