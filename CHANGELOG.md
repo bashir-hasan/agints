@@ -14,6 +14,7 @@ Agints is now a set of private, browser-only everyday tools.
 - New tool: **Invoice & receipt maker**. Invoice, receipt or quote; logo; any currency (falls back to ISO codes in the PDF when a symbol can't be shown); tax, discount and part-payment in whole cents; business details and next number remembered on the device.
 - New tool: **Video compressor** (replaces the planned voice-note transcriber, whose 40-150 MB model was too heavy for phones). Target size (10/25/50/100 MB) or quality mode, max resolution, mute; H.264 MP4 via WebCodecs; AAC sound copied unchanged.
 - New tool: **HEIC to JPG**. Bulk convert to JPG or PNG with quality control; native decoding on Safari, libheif WebAssembly elsewhere (CSP-safe build, so no `unsafe-eval`). Location data is dropped.
+- New tool: **Image to text (OCR)**. Images, screenshots (paste works) and scanned PDFs; 12 languages plus two mixed sets; language data downloads once on first use; confidence hint; copy or .txt.
 - File tools: size presets for the photo shrinker, including the 240 KB US visa photo limit.
 
 ## 1.0.0
