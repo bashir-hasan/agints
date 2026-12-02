@@ -11,6 +11,7 @@ Live at **https://agints.tech**.
 | Sign & fill a PDF | Government & documents | pdf.js (Apache-2.0), pdf-lib (MIT) |
 | CV & resume builder | Jobs | pdf-lib (MIT) |
 | Photo privacy cleaner | Security | exifr (MIT), canvas |
+| Read aloud | Education | pdf.js (Apache-2.0), browser speech |
 | Private file tools (merge PDFs, photos to PDF, shrink photo, ID/visa photo) | Travel & visas | pdf-lib (MIT), canvas |
 | Subscription finder | Banking | plain JavaScript |
 

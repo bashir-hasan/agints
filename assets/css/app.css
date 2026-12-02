@@ -222,3 +222,9 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--coral)}
 .pwrap{background:#eee;border-radius:12px;overflow:hidden}
 .pthumb{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;cursor:crosshair;touch-action:none}
 .okt{color:var(--ok);font-weight:600}.bad{color:var(--bad)}
+
+/* read aloud */
+.reader{margin-top:22px;font-size:1em;line-height:1.75;max-height:70vh;overflow:auto}
+.sent{cursor:pointer;border-radius:4px;transition:background .15s}
+.sent:hover{background:#f1ede4}
+.sent.on{background:var(--sun)}
