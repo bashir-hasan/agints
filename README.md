@@ -14,6 +14,7 @@ Live at **https://agints.tech**.
 | Read aloud | Education | pdf.js (Apache-2.0), browser speech |
 | Invoice & receipt maker | Small business & finance | pdf-lib (MIT) |
 | Video compressor | Communication | Mediabunny (MPL-2.0) + WebCodecs |
+| HEIC to JPG | Media & photos | heic-to CSP build + libheif (LGPL-3.0, unmodified, replaceable) |
 | Private file tools (merge PDFs, photos to PDF, shrink photo, ID/visa photo) | Travel & visas | pdf-lib (MIT), canvas |
 | Subscription finder | Banking | plain JavaScript |
 
