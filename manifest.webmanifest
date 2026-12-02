@@ -1,0 +1,21 @@
+{
+  "name": "Agints: small agents for everyday problems",
+  "short_name": "Agints",
+  "description": "Check scams, find forgotten subscriptions, split bills, private file tools, family reminders and warranty alerts.",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f4ee",
+  "theme_color": "#16151d",
+  "icons": [
+    {"src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Check a message", "url": "/scam"},
+    {"name": "Split a bill", "url": "/split"},
+    {"name": "File tools", "url": "/files"}
+  ],
+  "share_target": {"action": "/scam", "method": "GET", "params": {"text": "text", "url": "url"}}
+}

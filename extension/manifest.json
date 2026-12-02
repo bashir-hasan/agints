@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Agints: Scam Link Checker",
+  "short_name": "Agints",
+  "version": "1.0.0",
+  "description": "Check links and messages for scams before you click. Warns you when a site pretends to be a bank or shop.",
+  "icons": {"16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png", "128": "icon-128.png"},
+  "action": {"default_popup": "popup.html", "default_title": "Check with Agints", "default_icon": {"16": "icon-16.png", "32": "icon-32.png"}},
+  "background": {"service_worker": "background.js"},
+  "permissions": ["contextMenus", "tabs"],
+  "host_permissions": ["https://agints.tech/*"],
+  "homepage_url": "https://agints.tech/extension"
+}

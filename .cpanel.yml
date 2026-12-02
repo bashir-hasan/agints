@@ -1,0 +1,10 @@
+---
+# cPanel Git Version Control deploy: copies Agints into the agints.tech web root.
+# Never touches config.php. Edit DEPLOYPATH if the domain folder is different.
+deployment:
+  tasks:
+    - export DEPLOYPATH=$HOME/agints.tech/
+    - /usr/bin/rsync -a --exclude='.git' --exclude='.github' --exclude='config.php' --exclude='.cpanel.yml' --exclude='README.md' ./ $DEPLOYPATH
+    - /bin/chmod 755 $DEPLOYPATH
+    - /usr/bin/find $DEPLOYPATH -type d -exec /bin/chmod 755 {} +
+    - /usr/bin/find $DEPLOYPATH -type f -exec /bin/chmod 644 {} +

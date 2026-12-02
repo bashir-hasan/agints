@@ -1,0 +1,123 @@
+<?php
+// Agints.tech: small agents for everyday problems. No sign-up.
+declare(strict_types=1);
+
+const APP_NAME = 'Agints';
+const APP_VERSION = '1.0.0';
+define('ROOT', dirname(__DIR__));
+define('APP', __DIR__);
+
+$cfgFile = ROOT . '/config.php';
+if (!is_file($cfgFile)) {
+    http_response_code(503);
+    exit('Agints is not configured yet. Copy config.sample.php to config.php and fill it in.');
+}
+$CONFIG = require $cfgFile;
+date_default_timezone_set('UTC');
+ini_set('display_errors', '0');
+error_reporting(E_ALL & ~E_DEPRECATED);
+
+function cfg(string $k, $default = null) { global $CONFIG; return $CONFIG[$k] ?? $default; }
+
+/* ---------- Database ---------- */
+function db(): PDO
+{
+    static $pdo = null;
+    if ($pdo) return $pdo;
+    $pdo = new PDO('mysql:host=' . cfg('db_host', 'localhost') . ';dbname=' . cfg('db_name') . ';charset=utf8mb4',
+        (string)cfg('db_user'), (string)cfg('db_pass'), [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+        ]);
+    $pdo->exec("SET time_zone = '+00:00'");
+    return $pdo;
+}
+function q(string $sql, array $p = []): PDOStatement { $s = db()->prepare($sql); $s->execute($p); return $s; }
+function one(string $sql, array $p = []): ?array { $r = q($sql, $p)->fetch(); return $r ?: null; }
+function all(string $sql, array $p = []): array { return q($sql, $p)->fetchAll(); }
+function val(string $sql, array $p = []) { $r = q($sql, $p)->fetchColumn(); return $r === false ? null : $r; }
+function insert(string $t, array $d): int
+{
+    $cols = array_keys($d);
+    q("INSERT INTO `$t` (`" . implode('`,`', $cols) . "`) VALUES (" . implode(',', array_fill(0, count($cols), '?')) . ")", array_values($d));
+    return (int)db()->lastInsertId();
+}
+function update(string $t, array $d, string $where, array $p = []): void
+{
+    $set = implode(',', array_map(fn($c) => "`$c` = ?", array_keys($d)));
+    q("UPDATE `$t` SET $set WHERE $where", array_merge(array_values($d), $p));
+}
+function now(): string { return gmdate('Y-m-d H:i:s'); }
+
+/* ---------- Helpers ---------- */
+function e($s): string { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+function token(int $bytes = 16): string { return bin2hex(random_bytes($bytes)); }
+function base_url(): string { return rtrim((string)cfg('base_url', 'https://agints.tech'), '/'); }
+function url(string $path = '/'): string { return base_url() . $path; }
+function input(string $k, $d = '') { return $_POST[$k] ?? $_GET[$k] ?? $d; }
+function str(string $k, int $max = 500): string { return mb_substr(trim((string)input($k)), 0, $max); }
+function redirect(string $to): void { header('Location: ' . $to, true, 303); exit; }
+function json_out($data, int $code = 200): void
+{
+    http_response_code($code);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    exit;
+}
+function abort(int $code = 404): void { http_response_code($code); render('error', ['code' => $code, 'title' => $code === 404 ? 'Not found' : 'Something went wrong']); exit; }
+
+function render(string $view, array $vars = [], string $layout = 'layout'): void
+{
+    extract($vars, EXTR_SKIP);
+    ob_start();
+    require APP . "/views/$view.php";
+    $content = ob_get_clean();
+    require APP . "/views/$layout.php";
+}
+
+/* ---------- Session, CSRF, flash ---------- */
+function start_session(): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) return;
+    session_name('agints');
+    session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']) || cfg('force_https', true), 'httponly' => true, 'samesite' => 'Lax']);
+    session_start();
+}
+function csrf(): string { start_session(); return $_SESSION['csrf'] ??= token(); }
+function csrf_field(): string { return '<input type="hidden" name="_csrf" value="' . e(csrf()) . '">'; }
+function check_csrf(): void
+{
+    start_session();
+    $have = (string)($_SESSION['csrf'] ?? ''); $sent = (string)($_POST['_csrf'] ?? '');
+    if ($have === '' || !hash_equals($have, $sent)) abort(419);
+}
+function flash(string $msg = null): ?string
+{
+    start_session();
+    if ($msg !== null) { $_SESSION['flash'] = $msg; return null; }
+    $m = $_SESSION['flash'] ?? null; unset($_SESSION['flash']); return $m;
+}
+
+/* Simple per-IP rate limit, stored in the DB. Returns false when over the limit. */
+function rate_ok(string $bucket, int $max, int $perSeconds): bool
+{
+    $key = substr(hash('sha256', $bucket . '|' . ($_SERVER['REMOTE_ADDR'] ?? 'cli') . '|' . cfg('secret')), 0, 40);
+    $win = (int)floor(time() / $perSeconds);
+    q('INSERT INTO rate (k, win, n) VALUES (?, ?, 1) ON DUPLICATE KEY UPDATE n = IF(win = VALUES(win), n + 1, 1), win = VALUES(win)', [$key, $win]);
+    return (int)val('SELECT n FROM rate WHERE k = ?', [$key]) <= $max;
+}
+
+function security_headers(): void
+{
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://t.me");
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+    header('Permissions-Policy: camera=(self), microphone=(), geolocation=()');
+}
+
+require APP . '/migrate.php';
+require APP . '/scam.php';
+require APP . '/telegram.php';
+require APP . '/agents.php';
+migrate();

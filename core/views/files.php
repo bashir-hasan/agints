@@ -1,0 +1,37 @@
+<section class="page"><div class="wrap">
+  <div class="page-head narrow"><span class="tag">Agent 4 · Private file tools</span>
+    <h1>File tools that never upload your files.</h1>
+    <p class="muted">Most free PDF and photo sites upload your passport, contract or payslip to their servers. These tools run entirely on your phone or computer. Nothing is sent anywhere, and they work offline once this page has loaded.</p>
+  </div>
+  <div class="tools">
+    <div class="card" data-tool="merge"><h3>📎 Merge PDFs</h3><p class="muted small">Combine several PDFs into one, in the order you choose.</p>
+      <div class="drop" tabindex="0" role="button" data-pick>Choose PDF files<input type="file" accept="application/pdf" multiple hidden></div>
+      <ul class="filelist"></ul><button class="btn coral sm" type="button" data-run disabled>Merge</button><div class="out"></div></div>
+
+    <div class="card" data-tool="img2pdf"><h3>🖼️ Photos to PDF</h3><p class="muted small">Turn photos of documents or receipts into one PDF, one photo per page.</p>
+      <div class="drop" tabindex="0" role="button" data-pick>Choose photos<input type="file" accept="image/*" multiple hidden></div>
+      <ul class="filelist"></ul><button class="btn coral sm" type="button" data-run disabled>Make PDF</button><div class="out"></div></div>
+
+    <div class="card" data-tool="shrink"><h3>🗜️ Shrink a photo</h3><p class="muted small">Make a photo small enough for an online form, for example under 200 KB.</p>
+      <div class="drop" tabindex="0" role="button" data-pick>Choose a photo<input type="file" accept="image/*" hidden></div>
+      <div class="row" style="margin-top:12px"><div class="field"><label>Max size (KB)</label><input type="number" min="20" max="5000" value="200" data-kb></div>
+        <div class="field"><label>Max width (px)</label><input type="number" min="200" max="6000" value="1600" data-w></div></div>
+      <button class="btn coral sm" type="button" data-run disabled>Shrink</button><div class="out"></div></div>
+
+    <div class="card" data-tool="idphoto"><h3>🪪 ID photo maker</h3><p class="muted small">Crop a photo to an official size for passport and visa forms. Check your country's rules for background and pose.</p>
+      <div class="drop" tabindex="0" role="button" data-pick>Choose a photo<input type="file" accept="image/*" hidden></div>
+      <div class="field" style="margin-top:12px"><label>Size</label><select data-size>
+        <option value="35x45">35 × 45 mm (UK, EU, India, Bangladesh and many others)</option>
+        <option value="51x51">2 × 2 in, 51 × 51 mm (USA)</option>
+        <option value="50x70">50 × 70 mm (Canada)</option>
+        <option value="33x48">33 × 48 mm (China visa)</option>
+        <option value="35x35">35 × 35 mm</option></select></div>
+      <div class="row"><div class="field"><label>Zoom</label><input type="range" min="100" max="300" value="100" data-zoom></div>
+        <div class="field"><label>Move up / down</label><input type="range" min="-50" max="50" value="0" data-y></div></div>
+      <div class="field"><label>Move left / right</label><input type="range" min="-50" max="50" value="0" data-x></div>
+      <canvas class="preview" width="350" height="450"></canvas>
+      <button class="btn coral sm" type="button" data-run disabled>Download photo</button><div class="out"></div></div>
+  </div>
+</div></section>
+<script src="/assets/vendor/pdf-lib.min.js" defer></script>
+<script src="/assets/js/files.js?v=<?= APP_VERSION ?>" defer></script>
