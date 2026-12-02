@@ -7,6 +7,7 @@ Agints is now a set of private, browser-only everyday tools.
 - Removed the server-side agents: scam checker, bill splitter, family reminders, warranty keeper, the Telegram bot, `/api/check`, cron and the browser extension. Migration v2 drops their tables.
 - Database is now optional and only keeps anonymous daily page counts.
 - Service worker is generated from the tool list.
+- New tool: **Sign & fill a PDF**. Fill AcroForm fields, type text anywhere, draw a signature (optionally remembered on the device), add the date and ticks, flatten. Non-Latin text is placed as a sharp image so any language works.
 - File tools: size presets for the photo shrinker, including the 240 KB US visa photo limit.
 
 ## 1.0.0
