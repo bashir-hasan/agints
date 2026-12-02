@@ -1,9 +1,9 @@
 <?php
-// Agints.tech: small agents for everyday problems. No sign-up.
+// Agints.tech: everyday tools that never upload your files. No sign-up.
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '2.0.0';
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 
@@ -19,7 +19,8 @@ error_reporting(E_ALL & ~E_DEPRECATED);
 
 function cfg(string $k, $default = null) { global $CONFIG; return $CONFIG[$k] ?? $default; }
 
-/* ---------- Database ---------- */
+/* ---------- Database (optional: only used for anonymous daily page counts) ---------- */
+function db_on(): bool { return (string)cfg('db_name', '') !== ''; }
 function db(): PDO
 {
     static $pdo = null;
@@ -92,32 +93,22 @@ function check_csrf(): void
     $have = (string)($_SESSION['csrf'] ?? ''); $sent = (string)($_POST['_csrf'] ?? '');
     if ($have === '' || !hash_equals($have, $sent)) abort(419);
 }
-function flash(string $msg = null): ?string
+function flash(?string $msg = null): ?string
 {
     start_session();
     if ($msg !== null) { $_SESSION['flash'] = $msg; return null; }
     $m = $_SESSION['flash'] ?? null; unset($_SESSION['flash']); return $m;
 }
 
-/* Simple per-IP rate limit, stored in the DB. Returns false when over the limit. */
-function rate_ok(string $bucket, int $max, int $perSeconds): bool
-{
-    $key = substr(hash('sha256', $bucket . '|' . ($_SERVER['REMOTE_ADDR'] ?? 'cli') . '|' . cfg('secret')), 0, 40);
-    $win = (int)floor(time() / $perSeconds);
-    q('INSERT INTO rate (k, win, n) VALUES (?, ?, 1) ON DUPLICATE KEY UPDATE n = IF(win = VALUES(win), n + 1, 1), win = VALUES(win)', [$key, $win]);
-    return (int)val('SELECT n FROM rate WHERE k = ?', [$key]) <= $max;
-}
-
 function security_headers(): void
 {
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://t.me");
+    // No inline scripts, no CDNs. 'wasm-unsafe-eval' only allows WebAssembly (used by OCR), not eval().
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob: data:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'");
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Permissions-Policy: camera=(self), microphone=(), geolocation=()');
 }
 
 require APP . '/migrate.php';
-require APP . '/scam.php';
-require APP . '/telegram.php';
-require APP . '/agents.php';
-migrate();
+require APP . '/tools.php';
+if (db_on()) { try { migrate(); } catch (Throwable $e) { error_log('agints migrate: ' . $e->getMessage()); } }

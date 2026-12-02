@@ -1,5 +1,5 @@
 <section class="page"><div class="wrap">
-  <div class="page-head narrow"><span class="tag">Agent 4 · Private file tools</span>
+  <div class="page-head narrow"><span class="tag"><?= e($industry) ?> · <?= e($title) ?></span>
     <h1>File tools that never upload your files.</h1>
     <p class="muted">Most free PDF and photo sites upload your passport, contract or payslip to their servers. These tools run entirely on your phone or computer. Nothing is sent anywhere, and they work offline once this page has loaded.</p>
   </div>
@@ -14,7 +14,10 @@
 
     <div class="card" data-tool="shrink"><h3>🗜️ Shrink a photo</h3><p class="muted small">Make a photo small enough for an online form, for example under 200 KB.</p>
       <div class="drop" tabindex="0" role="button" data-pick>Choose a photo<input type="file" accept="image/*" hidden></div>
-      <div class="row" style="margin-top:12px"><div class="field"><label>Max size (KB)</label><input type="number" min="20" max="5000" value="200" data-kb></div>
+      <div class="field" style="margin-top:12px"><label>Preset</label><select data-preset>
+        <option value="">Choose a common limit…</option><option value="100">Under 100 KB</option><option value="200">Under 200 KB</option>
+        <option value="240">Under 240 KB (US visa photo upload)</option><option value="500">Under 500 KB</option><option value="1000">Under 1 MB</option></select></div>
+      <div class="row"><div class="field"><label>Max size (KB)</label><input type="number" min="20" max="5000" value="200" data-kb></div>
         <div class="field"><label>Max width (px)</label><input type="number" min="200" max="6000" value="1600" data-w></div></div>
       <button class="btn coral sm" type="button" data-run disabled>Shrink</button><div class="out"></div></div>
 
@@ -33,5 +36,3 @@
       <button class="btn coral sm" type="button" data-run disabled>Download photo</button><div class="out"></div></div>
   </div>
 </div></section>
-<script src="/assets/vendor/pdf-lib.min.js" defer></script>
-<script src="/assets/js/files.js?v=<?= APP_VERSION ?>" defer></script>

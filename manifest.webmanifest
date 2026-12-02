@@ -1,7 +1,7 @@
 {
-  "name": "Agints: small agents for everyday problems",
+  "name": "Agints: everyday tools that never upload your files",
   "short_name": "Agints",
-  "description": "Check scams, find forgotten subscriptions, split bills, private file tools, family reminders and warranty alerts.",
+  "description": "Sign PDFs, make a CV, clean photo location data, read text aloud, make invoices and more. Everything runs on your device.",
   "start_url": "/?source=app",
   "scope": "/",
   "display": "standalone",
@@ -13,9 +13,7 @@
     {"src": "/assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
   ],
   "shortcuts": [
-    {"name": "Check a message", "url": "/scam"},
-    {"name": "Split a bill", "url": "/split"},
+    {"name": "Sign a PDF", "url": "/sign-pdf"},
     {"name": "File tools", "url": "/files"}
-  ],
-  "share_target": {"action": "/scam", "method": "GET", "params": {"text": "text", "url": "url"}}
+  ]
 }

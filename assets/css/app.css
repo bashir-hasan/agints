@@ -149,3 +149,5 @@ footer a{text-decoration:none;margin-right:14px}
 .verdict:focus{outline:none}
 .nav a.btn{color:#fff}
 input[type=range]{padding:0;border:0;background:none;accent-color:var(--coral)}
+.agent .ind{display:block;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.bubble small{color:#a9a4b4}

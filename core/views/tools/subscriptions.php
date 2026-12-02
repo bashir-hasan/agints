@@ -1,5 +1,5 @@
 <section class="page"><div class="wrap narrow">
-  <div class="page-head"><span class="tag">Agent 2 · Subscription finder</span>
+  <div class="page-head"><span class="tag"><?= e($industry) ?> · <?= e($title) ?></span>
     <h1>Find the subscriptions you forgot.</h1>
     <p class="muted">Download a statement from your online banking as a CSV file, or copy the list of transactions and paste it. Agints finds charges that repeat every week, month or year. <strong>Everything happens in your browser. Your statement is never uploaded.</strong></p>
   </div>
@@ -23,4 +23,3 @@
     <p class="muted" style="margin-top:10px">We group charges with the same name, then look for amounts that come back at a steady rhythm (about every 7, 30, 90 or 365 days) and stay about the same. You need at least two months of history for monthly charges. Nothing is sent to a server, so it also works offline once the page is loaded.</p>
   </details>
 </div></section>
-<script src="/assets/js/subs.js?v=<?= APP_VERSION ?>" defer></script>

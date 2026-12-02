@@ -1,4 +1,4 @@
-<?php $f = flash(); $desc = $desc ?? 'Six small agents for everyday problems: check scams, find forgotten subscriptions, split bills, private file tools, family reminders and warranty alerts. No sign-up.'; ?>
+<?php $f = flash(); $desc = $desc ?? 'Free everyday tools that never upload your files: sign PDFs, make a CV, clean photo location data, read text aloud, make invoices and more. Everything runs on your device.'; ?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -13,18 +13,21 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Agints">
-<meta property="og:title" content="<?= e($title ?? 'Agints: small agents for everyday problems') ?>">
+<meta property="og:title" content="<?= e($title ?? 'Agints: everyday tools that never upload your files') ?>">
 <meta property="og:description" content="<?= e($desc) ?>">
 <meta property="og:image" content="<?= e(url('/assets/img/og.png')) ?>">
 <link rel="stylesheet" href="/assets/css/app.css?v=<?= APP_VERSION ?>">
 <script src="/assets/js/app.js?v=<?= APP_VERSION ?>" defer></script>
+<?php foreach (($scripts ?? []) as [$src, $module]): $src .= str_starts_with($src, '/assets/js/') ? '?v=' . APP_VERSION : ''; ?>
+<?php if ($module): ?><script type="module" src="<?= e($src) ?>"></script><?php else: ?><script src="<?= e($src) ?>" defer></script><?php endif; ?>
+<?php endforeach; ?>
 </head>
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="32" height="32">agints</a>
   <nav class="nav">
-    <a href="/#agents" class="hide-sm">Agents</a>
-    <a href="/extension" class="hide-sm">Extension</a>
+    <a href="/#tools" class="hide-sm">Tools</a>
+    <a href="/about" class="hide-sm">About</a>
     <a href="/privacy" class="hide-sm">Privacy</a>
     <a href="#" class="btn sm coral" data-install hidden>Install app</a>
   </nav>
@@ -34,8 +37,8 @@
 <?= $content ?>
 </main>
 <footer><div class="wrap">
-  <div><strong>Agints</strong> · small agents for everyday problems · No sign-up, no ads.</div>
-  <div><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/extension">Extension</a></div>
+  <div><strong>Agints</strong> · Everyday tools that never upload your files · No sign-up, no ads.</div>
+  <div><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://github.com/bashir-hasan/agints" rel="noopener">Source code</a></div>
 </div></footer>
 </body>
 </html>

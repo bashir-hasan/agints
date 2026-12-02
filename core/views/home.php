@@ -1,54 +1,46 @@
-<?php $tg = tg_on(); ?>
+<?php
+$groups = [];
+foreach (tools() as $slug => $t) $groups[] = [$slug, $t];
+?>
 <section class="hero"><div class="wrap">
-  <span class="eyebrow"><i></i> Free · No sign-up · Works on any phone</span>
-  <h1>Small agents for the <em>annoying</em> parts of everyday life.</h1>
-  <p class="lead">Check if a message is a scam. Find subscriptions you forgot. Split a bill without an app. Remind Mum about her pills. Each agent does one job, simply.</p>
+  <span class="eyebrow"><i></i> Free · No sign-up · Works on any phone or computer</span>
+  <h1>Everyday tools that <em>never upload</em> your files.</h1>
+  <p class="lead">Sign a PDF, make a CV, clean the location out of a photo, read a document aloud. Most free tool sites upload your passport, contract or payslip to their servers. Agints does the work on your own device instead.</p>
   <div class="ctas">
-    <a class="btn coral" href="/scam">Check a message now</a>
-    <a class="btn ghost" href="#agents">See all six agents</a>
+    <a class="btn coral" href="#tools">See all tools</a>
+    <a class="btn ghost" href="/privacy">How it stays private</a>
   </div>
-  <div class="promise"><span>No account needed</span><span>Files never leave your device</span><span>We never store the messages you check</span></div>
+  <div class="promise"><span>No account</span><span>Files never leave your device</span><span>Works offline once loaded</span><span>Open source</span></div>
 </div></section>
 
-<section class="wrap" id="agents">
-  <div class="saved hidden" data-saved>
-    <h3>Your saved links on this device</h3>
-    <ul></ul>
-  </div>
+<section class="wrap" id="tools">
   <div class="agents">
-    <a class="agent c1" href="/scam"><span class="badge">Most used</span><div class="ico">🛡️</div><h3>Scam checker</h3>
-      <p>Paste a text, email or link. Get a plain answer: scam, be careful, or no warning signs, with the reasons.</p><span class="go">Check a message</span></a>
-    <a class="agent c2" href="/subscriptions"><div class="ico">🔁</div><h3>Subscription finder</h3>
-      <p>Drop in your bank statement. It finds repeating charges and what they cost you a year. Your file never leaves your browser.</p><span class="go">Find subscriptions</span></a>
-    <a class="agent c3" href="/split"><div class="ico">🧾</div><h3>Bill splitter</h3>
-      <p>One shared link for a trip, a flat or a dinner. Anyone can add costs. It shows who pays whom, in the fewest payments.</p><span class="go">Start a split</span></a>
-    <a class="agent c4" href="/files"><div class="ico">📄</div><h3>Private file tools</h3>
-      <p>Merge PDFs, turn photos into a PDF, shrink images, make an ID photo. Everything runs on your device, nothing is uploaded.</p><span class="go">Open file tools</span></a>
-    <a class="agent c5" href="/care"><div class="ico">💊</div><h3>Family reminders</h3>
-      <p>Set a reminder for a parent. They tap "Done" in Telegram. If they don't, you get an alert so you can call.</p><span class="go">Set up reminders</span></a>
-    <a class="agent c6" href="/warranty"><div class="ico">📦</div><h3>Warranty keeper</h3>
-      <p>Save what you bought and when. Get told before the return window or warranty ends, with a claim letter ready.</p><span class="go">Add a purchase</span></a>
+    <?php foreach ($groups as [$slug, [$name, $industry, $icon, $tint, $blurb, $cta]]): ?>
+    <a class="agent c<?= (int)$tint ?>" href="<?= e(tool_url($slug)) ?>"><span class="ind"><?= e($industry) ?></span><div class="ico" aria-hidden="true"><?= $icon ?></div><h3><?= e($name) ?></h3>
+      <p><?= e($blurb) ?></p><span class="go"><?= e($cta) ?></span></a>
+    <?php endforeach; ?>
   </div>
 </section>
 
 <section class="wrap">
   <div class="band">
     <div>
-      <h2>Forward a message to the bot. Get an answer in seconds.</h2>
-      <p>Not sure about a text from "your bank" or "the delivery company"? Forward it to the Agints bot on Telegram. It is the easiest way for parents and grandparents to check before they click.</p>
-      <?php if ($tg): ?><a class="btn" href="<?= e(tg_bot_link()) ?>" rel="noopener">Open the Telegram bot</a><?php else: ?><span class="pill">Telegram bot coming soon</span><?php endif; ?>
+      <h2>How can a website work without uploading?</h2>
+      <p>When you open a tool, your browser downloads the tool itself, not the other way round. Your file is read by code running on your phone or computer, and the result is saved straight back to it. You can check this yourself: load a tool, turn on airplane mode, and it still works.</p>
+      <a class="btn" href="/privacy">Read the privacy page</a>
     </div>
     <div class="phone" aria-hidden="true">
-      <div class="bubble me">Your parcel is on hold. Pay the $1.99 customs fee within 24 hours: dhl-parcel-help.top/pay</div>
-      <div class="bubble"><b>🚫 Likely a scam. Do not click, reply or pay.</b><br>• Looks like a fake delivery message.<br>• It uses the name DHL but is not an official DHL website.<br>• Puts you under time pressure.</div>
+      <div class="bubble">📄 passport-scan.pdf<br><small>Stays on this device</small></div>
+      <div class="bubble me">✍️ Signed and filled on your phone</div>
+      <div class="bubble">⬇️ Saved to Downloads. Nothing sent to any server.</div>
     </div>
   </div>
 </section>
 
 <section class="wrap">
   <div class="agents" style="padding-top:0">
-    <div class="card"><h3>📱 Install it like an app</h3><p class="muted">On iPhone, tap Share, then "Add to Home Screen". On Android, tap "Install app". No app store, no account.</p><a href="#" class="btn sm" data-install hidden>Install now</a></div>
-    <div class="card"><h3>🧩 Browser extension</h3><p class="muted">Right-click any link or text to check it. Get a warning when a site pretends to be a bank or shop.</p><a class="btn sm" href="/extension">Get the extension</a></div>
-    <div class="card"><h3>🔒 Built for privacy</h3><p class="muted">Messages you check are not saved. Statements and files are read on your device. Private links can be deleted any time.</p><a class="btn sm ghost" href="/privacy">How we handle data</a></div>
+    <div class="card"><h3>📱 Install it like an app</h3><p class="muted">On iPhone, tap Share, then "Add to Home Screen". On Android or desktop, tap "Install app". No app store, no account.</p><a href="#" class="btn sm" data-install hidden>Install now</a></div>
+    <div class="card"><h3>✈️ Works offline</h3><p class="muted">Once you have opened a tool, it keeps working without a connection. Useful at the visa office, on a train or with slow data.</p></div>
+    <div class="card"><h3>🔓 Open source</h3><p class="muted">The code is public on GitHub, so anyone can check that files are never sent anywhere.</p><a class="btn sm ghost" href="https://github.com/bashir-hasan/agints" rel="noopener">View the code</a></div>
   </div>
 </section>

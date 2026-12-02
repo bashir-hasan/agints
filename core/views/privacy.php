@@ -1,12 +1,11 @@
 <section class="page"><div class="wrap narrow stack">
   <h1>Privacy</h1>
-  <p class="muted">Last updated <?= e(date('j F Y')) ?>. Agints is built so that we hold as little about you as possible.</p>
-  <h3>No accounts</h3><p>There is no sign-up. Bill splits, reminders and warranty lists use private links. Anyone with a link can see and change what is behind it, so share it only with people you trust. You can delete reminders and warranty lists from their page.</p>
-  <h3>Scam checker</h3><p>The message or link you check is analysed and then discarded. We do not store it. We only count how many checks happen each day. If the site owner has turned on Google Safe Browsing, the links in your message are sent to Google to look them up. If an AI provider is turned on, the message text is sent to that provider for a second opinion, under its own privacy terms.</p>
-  <h3>Subscription finder and file tools</h3><p>These run entirely in your browser. Your statements, PDFs and photos are never uploaded.</p>
-  <h3>Bill splitter</h3><p>We store the group name, the names you type and the costs, so that everyone with the link sees the same list.</p>
-  <h3>Family reminders and warranty keeper</h3><p>We store the reminder text and times, the name you enter, your purchases, and the Telegram chat IDs you connect so we can send messages. We do not see your Telegram contacts or other chats.</p>
-  <h3>Telegram bot</h3><p>Messages you send the bot are checked and discarded in the same way as on the website. Telegram's own privacy policy applies to your use of Telegram.</p>
-  <h3>Cookies and tracking</h3><p>We use one session cookie to protect forms. No advertising, no tracking pixels, no analytics companies. The installed app keeps your saved links on your own device.</p>
-  <h3>Contact</h3><p>Questions or deletion requests: <a href="mailto:hello@agints.tech">hello@agints.tech</a>.</p>
+  <p class="muted">Last updated 3 December 2026. Agints is built so that we never receive your files.</p>
+  <h3>Your files stay on your device</h3><p>Every tool runs inside your browser. PDFs, photos, statements, CVs, invoices and videos are read and changed by code on your own phone or computer, and the result is saved straight back to it. They are never uploaded to Agints or to anyone else. Once a tool has loaded, it keeps working with no internet connection.</p>
+  <h3>What the server sees</h3><p>Like any website, our server receives the request for each page and file (for example "send me the sign-a-PDF page"). We keep an anonymous count of how many times each tool page is opened each day. We do not store IP addresses with these counts, and nothing about your files.</p>
+  <h3>Stored on your device</h3><p>Some tools remember your last entries in your browser's own storage so you don't lose work, for example your CV or invoice details. This stays on your device. Clear it from the tool, or from your browser's site settings.</p>
+  <h3>Camera</h3><p>The magnifier asks for your camera. The picture is shown on your screen only and is never recorded or sent anywhere.</p>
+  <h3>No accounts, no tracking</h3><p>There is no sign-up. No advertising, no tracking pixels and no analytics companies. Agints sets no cookies.</p>
+  <h3>Open source</h3><p>The code is public at <a href="https://github.com/bashir-hasan/agints" rel="noopener">github.com/bashir-hasan/agints</a>, so you can check all of this.</p>
+  <h3>Contact</h3><p>Questions: <a href="mailto:hello@agints.tech">hello@agints.tech</a>.</p>
 </div></section>

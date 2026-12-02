@@ -8,7 +8,7 @@ DirectoryIndex index.php
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
   RewriteRule (^|/)\. - [F,L]
-  RewriteRule ^(core/|extension/|tests/|config\.php|config\.sample\.php|cron\.php|error_log|README|LICENSE) - [F,L,NC]
+  RewriteRule ^(core/|tests/|tools/|config\.php|config\.sample\.php|error_log|README|\.cpanel\.yml) - [F,L,NC]
 
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
@@ -18,17 +18,20 @@ DirectoryIndex index.php
 <FilesMatch "\.(sql|md|log|ini|env|bak|sh|zip)$">
   Require all denied
 </FilesMatch>
-<Files "agints-extension.zip">
-  Require all granted
-</Files>
 
 <IfModule mod_headers.c>
-  <FilesMatch "\.(css|js|woff2|png|svg|ico)$">
+  <FilesMatch "\.(css|js|mjs|wasm|woff2|png|svg|ico|gz)$">
     Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
-  <Files "sw.js">
-    Header set Cache-Control "no-cache"
-    Header set Service-Worker-Allowed "/"
-  </Files>
 </IfModule>
 AddType application/manifest+json .webmanifest
+AddType text/javascript .mjs
+AddType application/wasm .wasm
+# OCR language data is already gzipped; serve it as-is so the library can unpack it.
+<FilesMatch "\.traineddata\.gz$">
+  ForceType application/octet-stream
+  SetEnv no-gzip 1
+  <IfModule mod_headers.c>
+    Header unset Content-Encoding
+  </IfModule>
+</FilesMatch>

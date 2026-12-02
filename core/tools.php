@@ -1,0 +1,58 @@
+<?php
+// The tool list. One place drives the homepage grid, routes, sitemap, service worker and the app manifest shortcuts.
+// Every tool runs in the browser. The server only sends the page.
+
+function tools(): array
+{
+    // slug => [name, industry, icon, tint (1-6), one-line promise, button text, scripts]
+    // scripts: list of [path, isModule]. Vendor libraries live in /assets/vendor with their licences.
+    static $t = null;
+    if ($t !== null) return $t;
+    $t = [
+        'files' => ['Private file tools', 'Travel & visas', '📄', 4,
+            'Merge PDFs, photos to PDF, shrink a photo under a size limit, and passport or visa photos in official sizes.',
+            'Open file tools', [['/assets/vendor/pdf-lib.min.js', false], ['/assets/js/files.js', false]]],
+        'subscriptions' => ['Subscription finder', 'Banking', '🔁', 2,
+            'Drop in a bank statement. It finds repeating charges and what they cost you a year, inside your browser.',
+            'Find subscriptions', [['/assets/js/subs.js', false]]],
+    ];
+    return $t;
+}
+
+function tool_url(string $slug): string { return '/' . $slug; }
+
+function page_tool(string $slug): void
+{
+    $all = tools();
+    if (!isset($all[$slug])) abort(404);
+    [$name, $industry, $icon, , $blurb, , $scripts] = $all[$slug];
+    stat_hit($slug);
+    render('tools/' . $slug, ['title' => $name, 'desc' => $blurb, 'industry' => $industry, 'icon' => $icon, 'slug' => $slug, 'scripts' => $scripts]);
+}
+
+/* Admin: anonymous page counts, for the owner only. */
+function page_setup(): void
+{
+    $key = (string)cfg('admin_key', '');
+    if ($key === '' || !hash_equals($key, (string)input('key'))) abort(404);
+    $stats = db_on() ? all('SELECT agent, SUM(n) n FROM stats WHERE day >= UTC_DATE() - INTERVAL 30 DAY GROUP BY agent ORDER BY n DESC') : [];
+    $total = db_on() ? (int)val('SELECT COALESCE(SUM(n),0) FROM stats') : 0;
+    render('setup', ['title' => 'Setup', 'stats' => $stats, 'total' => $total, 'robots' => 'noindex']);
+}
+
+/* Service worker, generated so its offline list always matches the tool list. */
+function service_worker(): void
+{
+    header('Content-Type: text/javascript; charset=utf-8');
+    header('Cache-Control: no-cache');
+    $shell = ['/', '/privacy', '/about', '/assets/css/app.css?v=' . APP_VERSION, '/assets/js/app.js?v=' . APP_VERSION, '/assets/img/logo.svg', '/assets/img/icon-192.png', '/favicon.svg'];
+    foreach (tools() as $slug => $t) {
+        $shell[] = tool_url($slug);
+        foreach ($t[6] as [$src]) $shell[] = $src . (str_starts_with($src, '/assets/js/') ? '?v=' . APP_VERSION : '');
+    }
+    $shell = array_values(array_unique($shell));
+    $v = 'agints-' . APP_VERSION . '-' . substr(md5(implode('|', $shell)), 0, 6);
+    echo "// Agints service worker: every tool works offline after its first visit. Large models are cached the first time they are used.\n";
+    echo 'const V = ' . json_encode($v) . ";\nconst SHELL = " . json_encode($shell, JSON_UNESCAPED_SLASHES) . ";\n";
+    readfile(APP . '/sw-body.js');
+}

@@ -59,6 +59,8 @@
       if (files[0]) { try { img = await loadImg(files[0]); } catch (e) { fail(out, 'That photo could not be opened.'); return; } }
       const [w, h] = idSize(); canvas.width = 300; canvas.height = Math.round(300 * h / w); idDraw(canvas);
     };
+    const preset = card.querySelector('[data-preset]');
+    if (preset) preset.addEventListener('change', () => { if (preset.value) card.querySelector('[data-kb]').value = preset.value; });
     if (tool === 'idphoto') card.querySelectorAll('select,input[type=range]').forEach(i => i.addEventListener('input', idPreview));
 
     run.addEventListener('click', async () => {

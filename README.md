@@ -1,35 +1,41 @@
 # Agints
 
-Small agents for everyday problems: scam checker, subscription finder, bill splitter, private file tools, family reminders and warranty keeper. No sign-up. Installable as an app (PWA) on iPhone and Android, with a Chrome extension.
+**Everyday tools that never upload your files.** Free, no sign-up, works on any phone or computer, and keeps working offline. Every tool runs in the browser: files are read and changed on your own device and saved straight back to it.
+
+Live at **https://agints.tech**.
+
+## Tools
+
+| Tool | Area | Runs on |
+|---|---|---|
+| Private file tools (merge PDFs, photos to PDF, shrink photo, ID/visa photo) | Travel & visas | pdf-lib (MIT), canvas |
+| Subscription finder | Banking | plain JavaScript |
+
+More tools are added one at a time; see the [CHANGELOG](CHANGELOG.md).
+
+## How it is built
+
+- PHP 8 + vanilla JavaScript, no frameworks.
+- Strict Content Security Policy: `script-src 'self' 'wasm-unsafe-eval'`. No inline scripts, no CDNs. `wasm-unsafe-eval` only allows WebAssembly, not `eval()`.
+- Libraries are stored in `assets/vendor/` next to their licences.
+- The tool list lives in `core/tools.php`. It drives the homepage grid, routes, sitemap, app shortcuts and the service worker's offline list (`/sw.js` is generated).
+- A database is optional. If configured, it stores only anonymous daily page counts per tool (no IPs, no content), shown at `/setup?key=ADMIN_KEY`.
 
 ## Install on cPanel
 
-1. **Domain:** add `agints.tech` as a domain (Domains → Create a new domain). Note its folder, e.g. `/home/USER/agints.tech`.
-2. **Files:** upload the zip to that folder and Extract.
-3. **Database:** MySQL Databases → create a database and a user, add the user to the database with ALL PRIVILEGES.
-4. **Config:** copy `config.sample.php` to `config.php` and fill in the database details, `secret` and `admin_key` (long random strings).
-5. **SSL:** make sure AutoSSL has issued a certificate for agints.tech.
-6. Open https://agints.tech. Tables are created automatically.
+1. Add `agints.tech` as a domain. Its folder should be `$HOME/agints.tech/` (or edit `.cpanel.yml`).
+2. Git Version Control → Create → clone `https://github.com/bashir-hasan/agints.git` into `repositories/agints`. Then Manage → Pull or Deploy → **Deploy HEAD Commit**.
+3. In the web root, copy `config.sample.php` to `config.php` and set `admin_key`. Database details are optional.
+4. Make sure AutoSSL has issued a certificate.
 
-## Telegram bot (for reminders, warranty alerts and the forward-to-check bot)
-
-1. In Telegram, open @BotFather → `/newbot`. Copy the token.
-2. In `config.php` set `tg_token`, `tg_bot` (the username without @) and `tg_secret` (random letters and digits).
-3. Open `https://agints.tech/setup?key=YOUR_ADMIN_KEY` and click **Connect webhook**.
-
-## Cron (reminders)
-
-cPanel → Cron Jobs → every minute:
+## Local development
 
 ```
-php /home/USER/agints.tech/cron.php
+cp config.sample.php config.php   # set base_url to http://127.0.0.1:8080 and force_https to false
+php -S 127.0.0.1:8080 tests/router.php
+python3 tests/smoke.py http://127.0.0.1:8080 /tmp/shots / /files
 ```
 
-## Optional
+## Licence
 
-- `safe_browsing_key`: a Google Safe Browsing API key makes the scam checker catch known bad links.
-- `ai_provider` + `ai_key`: an OpenAI or Anthropic key adds an AI second opinion to scam checks.
-
-## Extension
-
-The Chrome extension source is in `extension/`. A ready zip is at `/assets/agints-extension.zip`. To publish in the Chrome Web Store, upload that zip from the developer dashboard.
+MIT for Agints' own code. Vendor libraries keep their own licences (see `assets/vendor/`).

@@ -1,4 +1,2 @@
 config.php
 error_log
-*.zip
-!assets/agints-extension.zip
