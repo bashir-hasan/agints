@@ -6,7 +6,7 @@ self.addEventListener('fetch', e => {
   if (u.pathname === '/setup' || u.pathname === '/sw.js') return;
   if (u.pathname.startsWith('/assets/vendor/')) {
     // Libraries and models: cache first, kept across app updates.
-    e.respondWith(caches.open('agints-models').then(c => c.match(r).then(m => m || fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }))));
+    e.respondWith(caches.open('agints-models').then(c => caches.match(r).then(m => m || fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }))));
     return;
   }
   if (u.pathname.startsWith('/assets/') || u.pathname === '/favicon.svg') {

@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.0.0 (in progress)
+## 2.0.0 (3 December 2026)
 
 Agints is now a set of private, browser-only everyday tools.
 
@@ -16,6 +16,7 @@ Agints is now a set of private, browser-only everyday tools.
 - New tool: **HEIC to JPG**. Bulk convert to JPG or PNG with quality control; native decoding on Safari, libheif WebAssembly elsewhere (CSP-safe build, so no `unsafe-eval`). Location data is dropped.
 - New tool: **Image to text (OCR)**. Images, screenshots (paste works) and scanned PDFs; 12 languages plus two mixed sets; language data downloads once on first use; confidence hint; copy or .txt.
 - New tool: **QR codes that never expire**. Link, Wi-Fi, contact card, text, email, call/SMS/WhatsApp; UTF-8 for any language; colours with contrast warnings; logo with highest error correction; caption; PNG (2000 px) and SVG for print. Every type decoded and verified in tests.
+- New tool: **Magnifier & large print**. Rear camera with hardware zoom where available, contrast modes, freeze, torch, photo fallback; large-print OCR view with size control, yellow-on-black and read aloud.
 - File tools: size presets for the photo shrinker, including the 240 KB US visa photo limit.
 
 ## 1.0.0
