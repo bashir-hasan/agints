@@ -228,3 +228,24 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--coral)}
 .sent{cursor:pointer;border-radius:4px;transition:background .15s}
 .sent:hover{background:#f1ede4}
 .sent.on{background:var(--sun)}
+
+/* invoice */
+.irow{display:grid;grid-template-columns:minmax(0,1fr) 70px 110px 32px;gap:8px;align-items:end;margin-bottom:4px}
+.irow .field{margin-bottom:8px}
+.irow .btn{margin-bottom:12px;padding:6px}
+@media (max-width:640px){.irow{grid-template-columns:1fr 70px 100px 28px}.irow .id{grid-column:1 / -1}}
+.sheet.inv{padding:7%}
+.inv .ivtop{display:flex;justify-content:space-between;gap:1em;margin-bottom:1.6em}
+.inv .ivtop .r{text-align:right}
+.inv h2{font-size:2.2em}
+.inv .logo{max-height:4.2em;max-width:12em;display:block;margin-bottom:.6em}
+.inv .pre{white-space:pre-line;color:#5d5d66}
+.inv .lbl{font-weight:700;font-size:.8em;letter-spacing:.06em;text-transform:uppercase;color:#5d5d66;margin-top:1em}
+.inv .to{margin-bottom:1.4em}
+.inv table{font-size:1em;margin-bottom:1em}
+.inv th,.inv td{padding:.45em .4em;border-bottom:1px solid #e6e6ea}
+.inv th{background:#f3f1ec;font-size:.8em}
+.inv table.sum{width:55%;margin-left:auto}
+.inv .sum td{border:0;padding:.25em .4em}
+.inv .sum .tot td{font-weight:700;font-size:1.15em;border-top:1px solid #1a1a1f}
+.inv .notes{margin-top:1.2em}

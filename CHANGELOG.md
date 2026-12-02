@@ -11,6 +11,7 @@ Agints is now a set of private, browser-only everyday tools.
 - New tool: **CV & resume builder**. Live preview, two styles, five accents, A4 or Letter, real selectable-text PDF, autosave in the browser, JSON backup and restore, print fallback for non-Latin scripts.
 - New tool: **Photo privacy cleaner**. Shows hidden GPS location, date, camera, serial and owner tags; re-saves without any metadata; drag to pixelate faces or plates; verifies the saved copy is clean.
 - New tool: **Read aloud**. PDF or text, sentence highlighting, tap to jump, voice and speed, large text; flags online voices that send text to a provider.
+- New tool: **Invoice & receipt maker**. Invoice, receipt or quote; logo; any currency (falls back to ISO codes in the PDF when a symbol can't be shown); tax, discount and part-payment in whole cents; business details and next number remembered on the device.
 - File tools: size presets for the photo shrinker, including the 240 KB US visa photo limit.
 
 ## 1.0.0
