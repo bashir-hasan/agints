@@ -13,6 +13,7 @@ Live at **https://agints.tech**.
 | Photo privacy cleaner | Security | exifr (MIT), canvas |
 | Read aloud | Education | pdf.js (Apache-2.0), browser speech |
 | Invoice & receipt maker | Small business & finance | pdf-lib (MIT) |
+| Video compressor | Communication | Mediabunny (MPL-2.0) + WebCodecs |
 | Private file tools (merge PDFs, photos to PDF, shrink photo, ID/visa photo) | Travel & visas | pdf-lib (MIT), canvas |
 | Subscription finder | Banking | plain JavaScript |
 

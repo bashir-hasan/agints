@@ -249,3 +249,10 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--coral)}
 .inv .sum td{border:0;padding:.25em .4em}
 .inv .sum .tot td{font-weight:700;font-size:1.15em;border-top:1px solid #1a1a1f}
 .inv .notes{margin-top:1.2em}
+
+/* video */
+.vinfo{background:#f1ede4;border-radius:10px;padding:10px 14px;font-size:.92rem}
+.prog .bar{height:10px;background:#ece6da;border-radius:99px;overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:var(--coral);transition:width .2s}
+.vprev{display:block;width:100%;max-height:50vh;border-radius:12px;margin-top:12px;background:#000}
+.drop.off{opacity:.5;pointer-events:none}
