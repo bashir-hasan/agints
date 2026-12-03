@@ -25,6 +25,7 @@ function settings_schema(): array
             'polar_token' => ['secret', 'Polar organization access token', ''],
             'polar_webhook_secret' => ['secret', 'Polar webhook secret (filled in automatically by "Create webhook")', ''],
             'refund_revokes' => ['bool', 'A full refund in Polar ends the plan straight away', true],
+            'refund_hours' => ['int', 'Customers can refund themselves from their account for this many hours after a payment (0 = off)', 0, 720, 24],
             'polar_product_pro' => ['pattern', 'Pro monthly product ID', $id, ''],
             'polar_product_pro_yearly' => ['pattern', 'Pro yearly product ID', $id, ''],
             'polar_product_business' => ['pattern', 'Business monthly product ID', $id, ''],

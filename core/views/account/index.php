@@ -2,7 +2,7 @@
 $p = plans()[$u['plan']] ?? plans()['free']; $paid = $u['plan'] !== 'free'; $unl = plan_rank($u['plan']) >= 1 || !empty($u['demo']);
 $lim = !empty($u['demo']) ? demo_limit() : free_limit(); $usedN = (int)$used; $frac = $unl ? 1 : min(1, $usedN / max(1, $lim));
 $wmax = max(1, max($week)); $first = trim((string)$u['name']) !== '' ? explode(' ', trim($u['name']))[0] : '';
-$status = ['active' => 'Active', 'trialing' => 'Trial', 'canceling' => 'Cancelled', 'manual' => 'Set by Agints', 'past_due' => 'Payment problem: please update your card', 'team' => 'Team seat'];
+$status = ['active' => 'Active', 'trialing' => 'Trial', 'canceling' => 'Cancelled', 'refunded' => 'Refunded', 'revoked' => 'Ended', 'manual' => 'Set by Agints', 'past_due' => 'Payment problem: please update your card', 'team' => 'Team seat'];
 ?>
 <div class="wrap shell">
   <nav class="side" aria-label="Account sections">
@@ -44,6 +44,22 @@ $status = ['active' => 'Active', 'trialing' => 'Trial', 'canceling' => 'Cancelle
         </div>
       </div>
     </div>
+
+    <?php if (!empty($refund)): $cur = strtoupper($refund['currency']) === 'USD' ? '$' : strtoupper($refund['currency']) . ' '; ?>
+    <div class="panel reveal" id="refund">
+      <?php if ($refund['left'] > 0): ?>
+      <h2 style="font-size:1.3rem">Changed your mind?</h2>
+      <p class="muted">You can get a full refund of your last payment (<?= e($cur . number_format($refund['left'] / 100, 2)) ?>) until <?= e(date('j M Y, H:i', strtotime($refund['until'] . ' UTC'))) ?> UTC. Your plan goes back to Free straight away.</p>
+      <?php else: ?>
+      <h2 style="font-size:1.3rem">Your payment was refunded</h2>
+      <p class="muted">Finish by ending your paid plan now, so you are not charged again.</p>
+      <?php endif; ?>
+      <form method="post" action="/account/refund" class="stack" style="gap:10px"><?= csrf_field() ?>
+        <label class="small"><input type="checkbox" name="agree" value="1" required> I understand my paid plan ends now<?= $refund['left'] > 0 ? ' and the payment goes back to my card' : '' ?>.</label>
+        <div><button class="btn sm" type="submit"><?= $refund['left'] > 0 ? 'Refund my payment' : 'End my plan now' ?></button></div>
+      </form>
+    </div>
+    <?php endif; ?>
 
     <div class="panel reveal" id="plan">
       <h2>Plans</h2>

@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.6.0 (4 December 2026)
+
+- Self-serve refunds: for 24 hours after a payment, the account page shows "Refund my payment". One tick and one click refund the payment in full through Polar and end the plan straight away. The window is set in Admin → Settings → Payments (0 turns it off).
+- If a payment was refunded in Polar but the plan is still running, the account page offers "End my plan now".
+- Refunds are made in the amount before tax, as Polar expects (database v11 stores it).
+- Polar access token now needs refunds:write and subscriptions:write (README updated).
+
 ## 3.5.0 (4 December 2026)
 
 - Refund policy: full refund within 24 hours of a payment, shown on the pricing page and in the terms.

@@ -196,7 +196,7 @@ function page_account(): void
     for ($i = 6; $i >= 0; $i--) $week[gmdate('Y-m-d', strtotime("-$i day"))] = 0;
     foreach (all('SELECT day, n FROM user_usage WHERE user_id = ? AND day > UTC_DATE() - INTERVAL 7 DAY', [$u['id']]) as $r) if (isset($week[$r['day']])) $week[$r['day']] = (int)$r['n'];
     $biz = $u['plan'] === 'business' && ($u['plan_status'] ?? '') !== 'team';
-    render('account/index', ['title' => 'Your account', 'u' => $u, 'used' => user_used_today((int)$u['id']), 'week' => $week, 'robots' => 'noindex',
+    render('account/index', ['title' => 'Your account', 'u' => $u, 'refund' => refund_offer($u), 'used' => user_used_today((int)$u['id']), 'week' => $week, 'robots' => 'noindex',
         'brand' => brand_of($u), 'report' => $biz || !empty($u['demo']) ? embed_report((int)$u['id']) : null, 'team' => $biz ? team_list((int)$u['id']) : [], 'biz' => $biz]);
 }
 function account_post(string $action): void
@@ -236,6 +236,7 @@ function account_post(string $action): void
             q('UPDATE users SET embed_key = ? WHERE id = ?', [token(16), $u['id']]); flash('New embed key created. Update the code on your websites.'); redirect('/account#embed');
         case 'team-invite': case 'team-remove': case 'team-leave': case 'brand':
             team_post($u, $action);
+        case 'refund': account_refund($u); break;
         case 'billing':
             $r = polar('POST', '/customer-sessions/', ['external_customer_id' => 'u' . $u['id'], 'return_url' => url('/account')]);
             if (!empty($r['customer_portal_url'])) redirect($r['customer_portal_url']);
@@ -323,6 +324,34 @@ function page_checkout_done(): void
     redirect('/account');
 }
 
+/* Self-serve refund: the latest payment, within the refund window (24 hours by default). */
+function refund_offer(array $u): ?array
+{
+    if ($u['plan'] === 'free' || in_array($u['plan_status'], ['manual', 'team', ''], true) || !empty($u['demo'])) return null;
+    $h = max(0, (int)cfg('refund_hours', 24)); if ($h === 0) return null;
+    $o = one("SELECT ref, amount, net, currency, created_at FROM payments WHERE user_id = ? AND type = 'order.paid' AND ref IS NOT NULL AND amount > 0
+        AND created_at > UTC_TIMESTAMP() - INTERVAL $h HOUR ORDER BY id DESC LIMIT 1", [$u['id']]);
+    if (!$o) return null;
+    $o['left'] = (int)$o['net'] + (int)val("SELECT COALESCE(SUM(net),0) FROM payments WHERE ref = ? AND type = 'order.refunded'", [$o['ref']]);
+    $o['until'] = gmdate('Y-m-d H:i:s', strtotime($o['created_at'] . ' UTC') + $h * 3600);
+    return $o;
+}
+function account_refund(array $u): void
+{
+    $o = refund_offer($u);
+    if (!$o) { flash('There is no payment from the last ' . (int)cfg('refund_hours', 24) . ' hours to refund. You can still cancel any time under Billing and invoices.'); redirect('/account#overview'); }
+    if (!input('agree')) { flash('Please tick the box to confirm that your paid plan ends now.'); redirect('/account#overview'); }
+    if ($o['left'] > 0) {
+        $r = polar('POST', '/refunds/', ['order_id' => $o['ref'], 'reason' => 'customer_request', 'amount' => $o['left'], 'comment' => 'Self-serve refund from the account page', 'revoke_benefits' => true]);
+        if (empty($r['id'])) { flash('The refund could not be made automatically. Please email hello@agints.tech and we will refund you by hand.'); redirect('/account#overview'); }
+        q('INSERT INTO payments (event_id, user_id, type, ref, created_at) VALUES (?, ?, ?, ?, ?)', ['refund-request-' . token(8), $u['id'], 'refund.requested', $o['ref'], now()]);
+    }
+    if (!empty($u['polar_sub_id'])) polar('DELETE', '/subscriptions/' . rawurlencode((string)$u['polar_sub_id']));
+    q("UPDATE users SET plan = 'free', plan_status = 'refunded', plan_renews = NULL WHERE id = ?", [$u['id']]);
+    flash('Done. Your payment is being refunded to your card (it usually shows within 5 to 10 days) and your plan is now Free.');
+    redirect('/account');
+}
+
 /* Polar webhook (Standard Webhooks). Verifies the signature, then updates the user's plan. */
 function webhook_polar(): void
 {
@@ -361,13 +390,14 @@ function webhook_polar(): void
     }
     if ($type === 'order.paid' || $type === 'order.created') {
         $amt = (int)($d['total_amount'] ?? ($d['net_amount'] ?? ($d['amount'] ?? 0)));
-        q('UPDATE payments SET amount = ?, currency = ?, ref = ? WHERE event_id = ?', [$amt, strtolower((string)($d['currency'] ?? 'usd')), $d['id'] ?? null, $id]);
+        q('UPDATE payments SET amount = ?, net = ?, currency = ?, ref = ? WHERE event_id = ?', [$amt, (int)($d['net_amount'] ?? $amt), strtolower((string)($d['currency'] ?? 'usd')), $d['id'] ?? null, $id]);
     }
     if ($type === 'order.refunded' && !empty($d['id'])) {
         // Polar sends the order's total refunded so far; record only what is new, as a negative amount.
         $total = (int)($d['refunded_amount'] ?? 0) + (int)($d['refunded_tax_amount'] ?? 0);
         $before = -(int)val("SELECT COALESCE(SUM(amount),0) FROM payments WHERE ref = ? AND type = 'order.refunded'", [$d['id']]);
-        q('UPDATE payments SET amount = ?, currency = ?, ref = ? WHERE event_id = ?', [-max(0, $total - $before), strtolower((string)($d['currency'] ?? 'usd')), $d['id'], $id]);
+        $netBefore = -(int)val("SELECT COALESCE(SUM(net),0) FROM payments WHERE ref = ? AND type = 'order.refunded'", [$d['id']]);
+        q('UPDATE payments SET amount = ?, net = ?, currency = ?, ref = ? WHERE event_id = ?', [-max(0, $total - $before), -max(0, (int)($d['refunded_amount'] ?? 0) - $netBefore), strtolower((string)($d['currency'] ?? 'usd')), $d['id'], $id]);
         // A full refund ends the subscription straight away; Polar then sends subscription.revoked and the account goes to Free.
         if (($d['status'] ?? '') === 'refunded' && !empty($d['subscription_id']) && cfg('refund_revokes', true))
             polar('DELETE', '/subscriptions/' . rawurlencode((string)$d['subscription_id']));

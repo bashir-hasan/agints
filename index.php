@@ -24,7 +24,7 @@ $routes = [
     ['GET', '/verify/([a-f0-9]{48})', 'page_verify'],
     ['GET', '/team/join/([a-f0-9]{48})', 'page_team_join'],
     ['GET', '/account', 'page_account'],
-    ['POST', '/account/(profile|resend|embed|embed-key|billing|delete|logout-all|team-invite|team-remove|team-leave|brand)', 'account_post'],
+    ['POST', '/account/(profile|resend|embed|embed-key|billing|refund|delete|logout-all|team-invite|team-remove|team-leave|brand)', 'account_post'],
     ['GET', '/api/quota', 'api_quota'],
     ['POST', '/checkout/(pro|business)', 'page_checkout'],
     ['GET', '/checkout/done', 'page_checkout_done'],
