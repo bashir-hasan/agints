@@ -1,73 +1,128 @@
 # Agints
 
-**Everyday tools that never upload your files.** Free to start (10 tasks a day), no sign-up, works on any phone or computer, and keeps working offline. Every tool runs in the browser: files are read and changed on your own device and saved straight back to it.
+**Everyday tools that never upload your files.**
 
-Live at **https://agints.tech**.
+Agints is 28 private tools for PDFs, photos and videos that run entirely in your browser. You can sign, compress, redact, protect, convert and scan files, then save the result straight back to your device. The files never reach a server: not ours, not anyone's. The tools work on any phone or computer, need no sign-up, and keep working offline once loaded.
+
+🌐 Live at **https://agints.tech** · 🎬 Try the demo accounts at **https://agints.tech/demo**
+
+## Why
+
+Most free "online PDF" sites upload your passport, payslip or contract to their servers to process it. Agints does the same jobs inside the browser with WebAssembly and modern web APIs. Because there is nothing to store, there is nothing to leak.
 
 ## Tools
 
-| Tool | Area | Runs on |
-|---|---|---|
-| Sign & fill a PDF | Government & documents | pdf.js (Apache-2.0), pdf-lib (MIT) |
-| CV & resume builder | Jobs | pdf-lib (MIT) |
-| Photo privacy cleaner | Security | exifr (MIT), canvas |
-| Read aloud | Education | pdf.js (Apache-2.0), browser speech |
-| Invoice & receipt maker | Small business & finance | pdf-lib (MIT) |
-| Video compressor | Communication | Mediabunny (MPL-2.0) + WebCodecs |
-| HEIC to JPG | Media & photos | heic-to CSP build + libheif (LGPL-3.0, unmodified, replaceable) |
-| Image to text (OCR) | Work & office | tesseract.js (Apache-2.0), 12 languages |
-| QR codes that never expire | Shops & small business | qrcode-generator (MIT) |
-| Magnifier & large print | Health & accessibility | camera, tesseract.js, browser speech |
-| Compress PDF | Online forms & uploads | pdf.js, pdf-lib |
-| Organize PDF pages | Office & admin | pdf.js, pdf-lib |
-| Redact PDF | Legal & privacy | pdf.js, pdf-lib (redacted pages rebuilt, text removed) |
-| Private file tools (merge PDFs, photos to PDF, shrink photo, ID/visa photo) | Travel & visas | pdf-lib (MIT), canvas |
-| Subscription finder | Banking | plain JavaScript |
+### PDF
+| Tool | What it does |
+|---|---|
+| Sign & fill a PDF | Draw, type or upload a signature, add text and dates, fill form fields |
+| Fill PDF forms | Fill fillable PDF forms like a web form; autofill name, email and address from a profile kept only in your browser |
+| Compress PDF | Make PDFs small enough for email and upload forms |
+| Organize PDF pages | Reorder, rotate, delete and split pages |
+| Redact PDF | Black out text for real: redacted pages are rebuilt so the hidden text is gone |
+| Protect PDF | 256-bit AES password, optional print, copy and edit restrictions (QPDF in WebAssembly) |
+| Unlock PDF | Remove the password from your own PDF, only with its real password (no guessing or cracking) |
+| Page numbers & watermark | "Page 1 of 9", DRAFT or CONFIDENTIAL stamps, several PDFs at once |
+| PDF to Word | Editable .docx with headings, bold, lists and page breaks; scanned pages read with OCR |
+| PDF to JPG | Pages to JPG or PNG at 96, 150 or 300 DPI |
+| Hidden data checker | Shows author, company, GPS, comments and tracked changes hidden in PDFs, photos and Office files, then saves a clean copy |
 
-See the [CHANGELOG](CHANGELOG.md) for details.
+### Photos, video and scanning
+| Tool | What it does |
+|---|---|
+| Document scanner | Finds the page in a photo, straightens it, cleans it up and makes a multi-page PDF |
+| JPG to PDF | Photos to one tidy PDF, in your order, on A4 or Letter |
+| Compress image | Quality slider or a size limit like "under 200 KB" |
+| Resize image | Pixels, percentage or social-media sizes; fit or crop |
+| HEIC to JPG | iPhone photos to JPG |
+| Photo privacy cleaner | Removes location and camera data from photos |
+| Signature from a photo | A photo of your signature on paper becomes a see-through PNG |
+| Video compressor | Smaller videos with WebCodecs |
+| Image to text (OCR) | Text from photos and scans in 12 languages |
 
-## What we built, and what we used
+### Everyday
+| Tool | What it does |
+|---|---|
+| Beam | Send files and text straight from one device to another over encrypted WebRTC: no cloud and no account. Share an 8-character code or a QR code. |
+| CV & resume builder | Clean, ATS-friendly CVs as PDF |
+| Invoice & receipt maker | Professional invoices and receipts as PDF |
+| QR codes that never expire | Static QR codes for links, Wi-Fi and contacts |
+| Read aloud | Listen to PDFs and text with the browser's voices |
+| Magnifier & large print | Phone camera magnifier with text reading |
+| Private file tools | Merge PDFs, photos to PDF, shrink photos, ID and visa photos |
+| Subscription finder | Find recurring charges in a bank statement export |
 
-The product, tool designs and privacy approach are original to Agints. Inside the tools, open-source libraries do the heavy lifting (pdf.js, pdf-lib, tesseract.js, Mediabunny, heic-to/libheif, exifr, qrcode-generator). Each is stored in `assets/vendor/` with its licence, used unmodified, and credited on https://agints.tech/about#built-with. Agints was built by its founder with help from AI coding assistants (Anthropic's Claude).
+## Plans
 
-## Accounts, plans and payments
+| | Free | Pro | Business |
+|---|---|---|---|
+| Price | $0 | $4/month or $44/year (1 month free) | $19/month or $190/year (2 months free) |
+| Tasks | 10 a day | Unlimited | Unlimited |
+| Batch mode | 3 files at a time | Any number, ZIP download | Any number, ZIP download |
+| Embed tools on your own websites | | | Up to 5 websites |
+| Your brand on embedded tools | | | Colour, company name, hide "Powered by" |
+| Embed analytics | | | Opens, tasks and websites, 30 days |
+| Team seats | | | 5 people with unlimited use |
+| WordPress plugin | | | Block and `[agints]` shortcode |
 
-Accounts are optional; the tools never need one. Free: 10 finished tasks a day (`free_daily_limit`), counted in the browser for guests and per account for signed-in users. Pro: unlimited. Business: unlimited plus embedding on the customer's own websites (embedded tools are unlimited for their visitors). Payments run through Polar: set `polar_*` in `config.php`, create a webhook endpoint at `https://agints.tech/webhooks/polar` for `subscription.*` and `order.paid` events, and list admin emails in `admin_emails`. For yearly billing (Pro $44 with one month free, Business $190 with two months free) create two more Polar products and put their IDs in `polar_product_pro_yearly` and `polar_product_business_yearly`; the pricing page's Monthly/Yearly switch sends people to the right one. The admin area is at `/admin`. Business accounts get team seats (`business_seats`, default 5), branding and analytics for embeds, and a WordPress plugin at `/downloads/agints-tools.zip` (needs PHP's zip extension). Beam (`/beam`) needs the database and works with the default STUN servers; for networks that block direct connections, add a TURN server to `beam_ice`.
+Accounts are optional; the tools never need one. Payments run through [Polar](https://polar.sh). Signed-in users can log out on every other device from their account page.
 
-## Blog, SEO and AI search
+## For reviewers
 
-Posts are Markdown files in `core/blog/` (`NN-slug.md` with `title`, `description`, `date`, `tool` front matter). A future `date` schedules a post. Every page has canonical, Open Graph and JSON-LD; tool pages add an FAQ. `/sitemap.xml`, `/blog/feed.xml`, `/llms.txt` and `/llms-full.txt` are generated.
-
-## Demo and admin
-
-`/demo` opens shared Pro, Business and read-only admin accounts for reviewers. The admin area (`/admin`) has a dashboard, analytics, users (search, plans, roles, block/unblock, password reset) and payment events.
-
-## Usage numbers
-
-Anonymous daily counts per tool (page opens and finished tasks, tool name only) are public at https://agints.tech/stats.
+- **Demo:** `/demo` opens shared Pro, Business and read-only admin accounts with one click.
+- **Admin area:** dashboard with revenue and usage charts, analytics (pages, devices, countries, referrers, UTM), user search, plans, roles, blocking and payment events.
+- **Public usage numbers:** https://agints.tech/stats shows daily counts per tool (tool name only).
+- **Blog:** 20 guides at `/blog`, with an RSS feed.
 
 ## How it is built
 
-- PHP 8 + vanilla JavaScript, no frameworks.
-- Strict Content Security Policy: `script-src 'self' 'wasm-unsafe-eval'`. No inline scripts, no CDNs. `wasm-unsafe-eval` only allows WebAssembly, not `eval()`.
-- Libraries are stored in `assets/vendor/` next to their licences.
-- The tool list lives in `core/tools.php`. It drives the homepage grid, routes, sitemap, app shortcuts and the service worker's offline list (`/sw.js` is generated).
-- A database is optional. If configured, it stores only anonymous daily page counts per tool (no IPs, no content), shown at `/setup?key=ADMIN_KEY`.
+- **PHP 8 + vanilla JavaScript**, no frameworks, no build step. Runs on ordinary cPanel hosting.
+- **Strict Content Security Policy:** `script-src 'self' 'wasm-unsafe-eval'`. No inline scripts, no CDNs, no third-party trackers.
+- **Open-source engines**, stored in `assets/vendor/` with their licences and credited on [/about](https://agints.tech/about#built-with):
+  - pdf.js and pdf-lib for reading and writing PDFs
+  - QPDF (WebAssembly) for PDF encryption
+  - tesseract.js for OCR
+  - Mediabunny for video
+  - heic-to/libheif for HEIC photos
+  - exifr for photo metadata
+  - qrcode-generator for QR codes
+- **Works offline and installs as an app (PWA).** The service worker (`/sw.js`) is generated from the tool list.
+- **One tool registry:** `core/tools.php` drives the homepage, routes, sitemap, FAQs, app shortcuts and the WordPress plugin's tool list.
+- **Security:**
+  - Hashed passwords and rate-limited sign-in.
+  - Every form is protected against cross-site request forgery.
+  - Secure session cookies, idle timeouts, and "log out everywhere".
+  - HSTS, plus COOP and CORP isolation.
+  - Read-only demo accounts.
+  - Free limits are counted per device, per account and per network (IP addresses are hashed).
+- **SEO and AI search:**
+  - Canonical URLs, Open Graph and JSON-LD on every page, with an FAQ on each tool page.
+  - `/sitemap.xml`, `/llms.txt` and `/llms-full.txt` are generated automatically.
+- **Database migrations run themselves** on the first request after a deploy.
+
+Agints was built by its founder, Md Bashir Hasan Saikat, with help from AI coding assistants (Anthropic's Claude).
 
 ## Install on cPanel
 
 1. Add `agints.tech` as a domain. Its folder should be `$HOME/agints.tech/` (or edit `.cpanel.yml`).
-2. Git Version Control → Create → clone `https://github.com/bashir-hasan/agints.git` into `repositories/agints`. Then Manage → Pull or Deploy → **Deploy HEAD Commit**.
-3. In the web root, copy `config.sample.php` to `config.php`. Set `admin_key`, the database details (needed for accounts, payments and usage numbers), `admin_emails` and the Polar keys.
-4. Make sure AutoSSL has issued a certificate.
+2. Git Version Control → Create → clone `https://github.com/bashir-hasan/agints.git`. Then Manage → Pull or Deploy → **Deploy HEAD Commit**.
+3. In the web root, copy `config.sample.php` to `config.php` and fill in:
+   - the database details
+   - `admin_emails`
+   - the Polar keys and product IDs, including the yearly `polar_product_pro_yearly` and `polar_product_business_yearly`
+4. In Polar, add a webhook to `https://agints.tech/webhooks/polar` for `subscription.*` and `order.paid`.
+5. Optional: add a TURN server to `beam_ice` so Beam also connects on networks that block direct connections.
+6. Make sure AutoSSL has issued a certificate.
 
 ## Local development
 
 ```
 cp config.sample.php config.php   # set base_url to http://127.0.0.1:8080 and force_https to false
 php -S 127.0.0.1:8080 tests/router.php
-python3 tests/smoke.py http://127.0.0.1:8080 /tmp/shots / /files
+python3 tests/smoke.py http://127.0.0.1:8080 /tmp/shots / /sign-pdf /beam
 ```
+
+See the [CHANGELOG](CHANGELOG.md) for every release.
 
 ## Licence
 
