@@ -2,7 +2,7 @@
 // Schema. Runs only when a database is configured, and only does work when the version changes.
 // Files are never stored. The database holds settings, anonymous daily counts, and (from v3) optional accounts:
 // email, hashed password, plan, embed settings and a daily task count. (The v3 `brand` column is unused.)
-const DB_VERSION = 7;
+const DB_VERSION = 8;
 
 function migrate(): void
 {
@@ -82,6 +82,19 @@ function migrate(): void
         db()->exec("CREATE TABLE IF NOT EXISTS beam_rooms (
             code CHAR(8) NOT NULL PRIMARY KEY, token_a CHAR(32) NOT NULL, token_b CHAR(32) NULL,
             offer MEDIUMTEXT NULL, answer MEDIUMTEXT NULL, created_at DATETIME NOT NULL, KEY (created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    }
+    if ($v < 8) {
+        // Embed analytics: counts only (opens, finished tasks, which sites). No visitor data.
+        db()->exec("CREATE TABLE IF NOT EXISTS embed_stats (
+            user_id INT UNSIGNED NOT NULL, day DATE NOT NULL, k VARCHAR(120) NOT NULL, n INT UNSIGNED NOT NULL DEFAULT 0,
+            PRIMARY KEY (user_id, day, k)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        // Team seats on Business.
+        db()->exec("CREATE TABLE IF NOT EXISTS team_members (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, owner_id INT UNSIGNED NOT NULL, email VARCHAR(190) NOT NULL,
+            user_id INT UNSIGNED NULL, token CHAR(48) NULL, created_at DATETIME NOT NULL, accepted_at DATETIME NULL,
+            UNIQUE KEY owner_email (owner_id, email), KEY (user_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     }
     q("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);

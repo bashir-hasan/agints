@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.1.0';
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 
@@ -134,4 +134,5 @@ require APP . '/insights.php';
 require APP . '/blog.php';
 require APP . '/beam.php';
 require APP . '/ai.php';
+require APP . '/business.php';
 if (db_on()) { try { migrate(); } catch (Throwable $e) { error_log('agints migrate: ' . $e->getMessage()); } }

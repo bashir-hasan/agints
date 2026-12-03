@@ -2,11 +2,11 @@
 $p = plans()[$u['plan']] ?? plans()['free']; $paid = $u['plan'] !== 'free'; $unl = plan_rank($u['plan']) >= 1 || !empty($u['demo']);
 $lim = !empty($u['demo']) ? demo_limit() : free_limit(); $usedN = (int)$used; $frac = $unl ? 1 : min(1, $usedN / max(1, $lim));
 $wmax = max(1, max($week)); $first = trim((string)$u['name']) !== '' ? explode(' ', trim($u['name']))[0] : '';
-$status = ['active' => 'Active', 'trialing' => 'Trial', 'canceling' => 'Ends at the end of this period', 'manual' => 'Set by Agints', 'past_due' => 'Payment problem: please update your card'];
+$status = ['active' => 'Active', 'trialing' => 'Trial', 'canceling' => 'Ends at the end of this period', 'manual' => 'Set by Agints', 'past_due' => 'Payment problem: please update your card', 'team' => 'Team seat'];
 ?>
 <div class="wrap shell">
   <nav class="side" aria-label="Account sections">
-    <a href="#overview" class="on">Overview</a><a href="#plan">Plan and billing</a><?php if (plan_rank($u['plan']) >= 2): ?><a href="#embed">Embed</a><?php endif; ?><a href="#profile">Profile</a><a href="#security">Security</a>
+    <a href="#overview" class="on">Overview</a><a href="#plan">Plan and billing</a><?php if (plan_rank($u['plan']) >= 2): ?><a href="#embed">Embed</a><?php endif; ?><?php if ($biz || ($u['plan_status'] ?? '') === 'team'): ?><a href="#team">Team</a><?php endif; ?><a href="#profile">Profile</a><a href="#security">Security</a>
   </nav>
   <div class="content">
     <div class="rise" id="overview">
@@ -40,7 +40,7 @@ $status = ['active' => 'Active', 'trialing' => 'Trial', 'canceling' => 'Ends at 
         <p class="small muted" style="margin:0"><?php if ($u['plan_status']): ?><?= e($status[$u['plan_status']] ?? ucfirst($u['plan_status'])) ?><?= ($u['plan_period'] ?? '') === 'year' ? ' · yearly' : '' ?><?= $u['plan_renews'] ? ' · renews ' . e(date('j M Y', strtotime($u['plan_renews']))) : '' ?><?php else: ?>Free forever. Upgrade any time.<?php endif; ?></p>
         <div class="v3ctas" style="margin-top:16px">
           <?php if ($u['plan'] !== 'business'): ?><a class="btn coral sm" href="#plan">Upgrade</a><?php endif; ?>
-          <?php if ($paid && $u['plan_status'] !== 'manual'): ?><form method="post" action="/account/billing"><?= csrf_field() ?><button class="btn sm ghost" style="color:#fff;box-shadow:inset 0 0 0 1.5px #fff" type="submit">Billing and invoices</button></form><?php endif; ?>
+          <?php if ($paid && !in_array($u['plan_status'], ['manual', 'team'], true)): ?><form method="post" action="/account/billing"><?= csrf_field() ?><button class="btn sm ghost" style="color:#fff;box-shadow:inset 0 0 0 1.5px #fff" type="submit">Billing and invoices</button></form><?php endif; ?>
         </div>
       </div>
     </div>
@@ -62,13 +62,55 @@ $status = ['active' => 'Active', 'trialing' => 'Trial', 'canceling' => 'Ends at 
         <button class="btn sm" type="submit">Save websites</button></form>
       <?php if ($u['embed_key']): ?>
         <p class="small" style="margin-top:14px">Paste this where you want the tool. Change <code>sign-pdf</code> to any tool's address, for example <code>compress-pdf</code>, <code>redact-pdf</code> or <code>invoice</code>.</p>
-        <div class="code">&lt;iframe src="<?= e(url('/embed/sign-pdf?k=' . $u['embed_key'])) ?>" style="width:100%;height:900px;border:0" title="Sign a PDF" allow="camera"&gt;&lt;/iframe&gt;</div>
+        <div class="code">&lt;iframe src="<?= e(url('/embed/sign-pdf?k=' . $u['embed_key'])) ?>" style="width:100%;height:900px;border:0" title="Sign a PDF" allow="camera; microphone"&gt;&lt;/iframe&gt;</div>
         <?php if (!empty($u['demo'])): ?><p class="small" style="margin-top:14px"><strong>Live preview</strong> of an embedded tool:</p>
         <iframe src="<?= e('/embed/compress-pdf?k=' . $u['embed_key']) ?>" style="width:100%;height:620px;border:1px solid var(--line);border-radius:12px" title="Embedded Compress PDF preview"></iframe><?php endif; ?>
         <form method="post" action="/account/embed-key" style="margin-top:10px"><?= csrf_field() ?><button class="btn link small" type="submit">Create a new key (the old one stops working)</button></form>
+        <p class="small" style="margin-top:14px"><strong>WordPress?</strong> <a href="/downloads/agints-tools.zip" download>Download the Agints Tools plugin</a>, paste your key in Settings → Agints Tools, then use the "Agints tool" block or <code>[agints tool="sign-pdf"]</code>.</p>
+      <?php endif; ?>
+
+      <h3 style="margin-top:26px">Your brand</h3>
+      <form method="post" action="/account/brand" class="stack"><?= csrf_field() ?>
+        <div class="row">
+          <div class="field"><label for="br-c">Button colour</label><input id="br-c" type="color" name="color" value="<?= e($brand['color']) ?>" style="height:48px;padding:4px"><p class="hint">Text on buttons switches to black or white automatically so it stays readable.</p></div>
+          <div class="field"><label for="br-n">Your company name (shown under the tool)</label><input id="br-n" name="brand_name" maxlength="60" value="<?= e($brand['name']) ?>" placeholder="Example Ltd"></div>
+        </div>
+        <label style="font-weight:500"><input type="checkbox" name="hide" value="1"<?= $brand['hide'] ? ' checked' : '' ?>> Hide "Powered by Agints"</label>
+        <button class="btn sm" type="submit">Save branding</button>
+      </form>
+
+      <?php if ($report): $mx = max(1, ...array_map(fn($d) => max($d), array_values($report['daily']))); ?>
+      <h3 style="margin-top:26px">Embed analytics · last 30 days</h3>
+      <div class="kpis" style="margin:10px 0"><div class="kpi" style="border:1px solid var(--line)"><span class="eyebrow2">Opens</span><div class="v"><?= number_format($report['opens']) ?></div></div><div class="kpi" style="border:1px solid var(--line)"><span class="eyebrow2">Finished tasks</span><div class="v"><?= number_format($report['tasks']) ?></div></div><div class="kpi" style="border:1px solid var(--line)"><span class="eyebrow2">Websites</span><div class="v"><?= count($report['sites']) ?></div></div></div>
+      <div class="vchart" role="img" aria-label="Daily embed opens and finished tasks, last 30 days" style="height:110px">
+        <?php foreach ($report['daily'] as $day => [$o, $t]): ?><div class="vcol" title="<?= e($day) ?>: <?= $o ?> opens, <?= $t ?> tasks"><i class="v" style="height:<?= round($o / $mx * 100) ?>%"></i><i class="t" style="height:<?= round($t / $mx * 100) ?>%"></i></div><?php endforeach; ?>
+      </div>
+      <?php if ($report['tools']): ?><div class="tbl-wrap"><table class="tbl"><tr><th>Tool</th><th class="num">Opens</th><th class="num">Tasks</th></tr>
+        <?php foreach (array_slice($report['tools'], 0, 8, true) as $s => $v): ?><tr><td><?= e(tools()[$s][0] ?? $s) ?></td><td class="num"><?= (int)($v[0] ?? 0) ?></td><td class="num"><?= (int)($v[1] ?? 0) ?></td></tr><?php endforeach; ?></table></div><?php endif; ?>
+      <?php if ($report['sites']): ?><p class="small muted">Top websites: <?= e(implode(', ', array_map(fn($s, $n) => "$s ($n)", array_keys(array_slice($report['sites'], 0, 5, true)), array_slice($report['sites'], 0, 5, true)))) ?></p><?php endif; ?>
+      <p class="hint">Counts only. No information about your visitors or their files is collected.</p>
       <?php endif; ?>
     <?php endif; ?>
   </div>
+
+  <?php if ($biz || ($u['plan_status'] ?? '') === 'team'): ?>
+  <div class="panel stack reveal" id="team">
+    <h2>Team <span class="pill business">Business</span></h2>
+    <?php if (($u['plan_status'] ?? '') === 'team'): ?>
+      <p class="muted" style="margin:0">You have a seat on <?= e(trim($u['team_owner']['name']) ?: shown_email($u['team_owner']['email'])) ?>'s team, so every tool is unlimited for you.</p>
+      <form method="post" action="/account/team-leave"><?= csrf_field() ?><button class="btn sm ghost" type="submit">Leave the team</button></form>
+    <?php else: ?>
+      <p class="muted" style="margin:0">Invite up to <?= team_seats() ?> people. They get unlimited use of every tool while your Business plan is active. <?= count($team) ?> of <?= team_seats() ?> seats used.</p>
+      <?php if ($team): ?><div class="tbl-wrap"><table class="tbl"><tr><th>Person</th><th>Status</th><th></th></tr>
+        <?php foreach ($team as $m): ?><tr><td><?= e(trim((string)$m['member_name']) ?: shown_email($m['email'])) ?><br><span class="small muted"><?= e(shown_email($m['email'])) ?></span></td><td><?= $m['accepted_at'] ? '<span class="pill pro">Active</span>' : '<span class="small muted">Invited</span>' ?></td>
+          <td><form method="post" action="/account/team-remove"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$m['id'] ?>"><button class="btn sm ghost" type="submit" aria-label="Remove <?= e(shown_email($m['email'])) ?>">Remove</button></form></td></tr><?php endforeach; ?>
+      </table></div><?php endif; ?>
+      <?php if (count($team) < team_seats()): ?><form method="post" action="/account/team-invite" class="row" style="grid-template-columns:1fr auto;align-items:end"><?= csrf_field() ?>
+        <div class="field" style="margin:0"><label for="tm-e">Invite by email</label><input id="tm-e" type="email" name="email" required autocomplete="off" placeholder="colleague@example.com"></div>
+        <button class="btn sm coral" type="submit">Send invitation</button></form><?php endif; ?>
+    <?php endif; ?>
+  </div>
+  <?php endif; ?>
 
   <form class="panel stack reveal" id="profile" method="post" action="/account/profile"><?= csrf_field() ?>
     <h2>Profile</h2>

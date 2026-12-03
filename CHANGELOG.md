@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.1.0 (3 December 2026)
+
+- **Fill PDF forms:** fill any fillable PDF like a web form (text, checkboxes, dropdowns, radio buttons), optionally lock the answers. "Fill from my profile" matches fields such as first name, surname, email, phone, address, city and postcode; the profile is kept only in the browser (localStorage), never on the server.
+- **Business: custom branding** for embedded tools: button colour (text colour picked automatically for contrast), company name under the tool, option to hide "Powered by Agints".
+- **Business: embed analytics:** opens, finished tasks and the websites using your embeds, per tool and per day for 30 days (database v8 table `embed_stats`, counts only).
+- **Business: team seats:** invite up to 5 people (config `business_seats`) by email; once they accept with that email they get unlimited use while the owner's Business plan is active. Owners can remove members; members can leave. (Table `team_members`.)
+- **WordPress plugin** (`/downloads/agints-tools.zip`, built from the current tool list): settings page for the embed key, "Agints tool" block (no build step) and `[agints tool="…" height="…"]` shortcode.
+- Fix: finished tasks inside embedded tools were not counted, because the tool name was read as `embed/…`.
+- Embed code now allows the microphone (for Transcribe).
+
 ## 3.0.0 (3 December 2026)
 
 - **On-device AI**, running in the browser with transformers.js 4.3 and ONNX Runtime Web (WebAssembly). Nothing transcribed, translated or asked is sent to a server.

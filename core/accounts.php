@@ -26,6 +26,10 @@ function plans(): array
             'Put Agints tools inside your own website (embed)',
             'Up to 5 websites, controlled by you',
             'Your visitors use the tools without limits',
+            'Your colours and name on embedded tools',
+            'Embed analytics: opens, tasks, websites',
+            team_seats() . ' team seats with unlimited use',
+            'WordPress plugin',
         ]],
     ];
 }
@@ -51,7 +55,7 @@ function current_user(): ?array
     $idle = $row && ($row['role'] === 'admin' || $row['demo']) ? 7200 : 2592000;
     if (!$row || $row['blocked'] || time() - (int)($_SESSION['seen'] ?? 0) > $idle || (int)($_SESSION['sv'] ?? 1) !== (int)($row['session_ver'] ?? 1)) { unset($_SESSION['uid']); return $u = null; }
     $_SESSION['seen'] = time();
-    return $u = $row;
+    return $u = team_apply($row);
 }
 function require_login(): array
 {
@@ -188,7 +192,9 @@ function page_account(): void
     $week = [];
     for ($i = 6; $i >= 0; $i--) $week[gmdate('Y-m-d', strtotime("-$i day"))] = 0;
     foreach (all('SELECT day, n FROM user_usage WHERE user_id = ? AND day > UTC_DATE() - INTERVAL 7 DAY', [$u['id']]) as $r) if (isset($week[$r['day']])) $week[$r['day']] = (int)$r['n'];
-    render('account/index', ['title' => 'Your account', 'u' => $u, 'used' => user_used_today((int)$u['id']), 'week' => $week, 'robots' => 'noindex']);
+    $biz = $u['plan'] === 'business' && ($u['plan_status'] ?? '') !== 'team';
+    render('account/index', ['title' => 'Your account', 'u' => $u, 'used' => user_used_today((int)$u['id']), 'week' => $week, 'robots' => 'noindex',
+        'brand' => brand_of($u), 'report' => $biz || !empty($u['demo']) ? embed_report((int)$u['id']) : null, 'team' => $biz ? team_list((int)$u['id']) : [], 'biz' => $biz]);
 }
 function account_post(string $action): void
 {
@@ -225,6 +231,8 @@ function account_post(string $action): void
             flash($domains ? 'Saved. Your tools can now be embedded on: ' . implode(', ', $domains) : 'Saved. No websites are allowed yet.'); redirect('/account#embed');
         case 'embed-key':
             q('UPDATE users SET embed_key = ? WHERE id = ?', [token(16), $u['id']]); flash('New embed key created. Update the code on your websites.'); redirect('/account#embed');
+        case 'team-invite': case 'team-remove': case 'team-leave': case 'brand':
+            team_post($u, $action);
         case 'billing':
             $r = polar('POST', '/customer-sessions/', ['external_customer_id' => 'u' . $u['id'], 'return_url' => url('/account')]);
             if (!empty($r['customer_portal_url'])) redirect($r['customer_portal_url']);
@@ -232,6 +240,7 @@ function account_post(string $action): void
         case 'delete':
             if (!password_verify((string)input('password'), $u['pass_hash'])) { flash('Your password is not right, so the account was not deleted.'); redirect('/account#danger'); }
             if (in_array($u['plan_status'], ['active', 'trialing'], true)) { flash('Please cancel your subscription first (Manage billing), then delete the account.'); redirect('/account#danger'); }
+            q('DELETE FROM team_members WHERE owner_id = ? OR user_id = ?', [$u['id'], $u['id']]); q('DELETE FROM embed_stats WHERE user_id = ?', [$u['id']]);
             q('DELETE FROM users WHERE id = ?', [$u['id']]); q('UPDATE payments SET user_id = NULL WHERE user_id = ?', [$u['id']]);
             start_session(); $_SESSION = []; session_destroy(); flash('Your account and everything saved in it has been deleted.'); redirect('/');
     }
@@ -358,15 +367,19 @@ function webhook_polar(): void
 function page_embed(string $slug): void
 {
     $all = tools(); if (!isset($all[$slug]) || !accounts_on()) abort(404);
-    $u = one('SELECT * FROM users WHERE embed_key = ?', [preg_replace('/[^a-f0-9]/', '', (string)input('k'))]);
-    if (!$u || plan_rank($u['plan']) < 2 || trim($u['embed_domains']) === '') abort(404);
+    $u = embed_owner((string)input('k'));
+    if (!$u || trim($u['embed_domains']) === '') abort(404);
     $own = (string)parse_url(base_url(), PHP_URL_HOST);
     $anc = implode(' ', array_map(fn($d) => $d === $own ? rtrim(base_url(), '/') : 'https://' . $d, explode(' ', trim($u['embed_domains']))));
     header_remove('X-Frame-Options'); header_remove('Cross-Origin-Opener-Policy');
     header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob: data:; worker-src 'self' blob:; frame-ancestors $anc; base-uri 'self'; form-action 'self'; object-src 'none'");
     [$name, $industry, $icon, , $blurb, , $scripts] = $all[$slug];
     stat_hit('e:' . substr($slug, 0, 18));
-    render('tools/' . $slug, ['title' => $name, 'desc' => $blurb, 'industry' => $industry, 'icon' => $icon, 'slug' => $slug, 'scripts' => $scripts, 'robots' => 'noindex'], 'layout_embed');
+    embed_stat((int)$u['id'], 'open:' . $slug);
+    $site = strtolower((string)parse_url((string)($_SERVER['HTTP_REFERER'] ?? ''), PHP_URL_HOST));
+    if ($site !== '' && $site !== (string)parse_url(base_url(), PHP_URL_HOST)) embed_stat((int)$u['id'], 'site:' . $site);
+    render('tools/' . $slug, ['title' => $name, 'desc' => $blurb, 'industry' => $industry, 'icon' => $icon, 'slug' => $slug, 'scripts' => $scripts, 'robots' => 'noindex',
+        'brand' => brand_of($u), 'ekey' => $u['embed_key']], 'layout_embed');
 }
 
 /* ---------- Admin ---------- */

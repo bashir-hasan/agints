@@ -36,6 +36,9 @@ function tools(): array
         'resize-image' => ['Resize image', 'Media & photos', '📐', 6,
             'Resize photos by pixels or percentage, or to Instagram, YouTube and profile sizes, one or many at once. Nothing uploaded.',
             'Resize photos', [['/assets/js/images.js', true]]],
+        'fill-pdf-form' => ['Fill PDF forms', 'Government & documents', '🗂️', 4,
+            'Fill in fillable PDF forms like a web form, with your name and address filled from a profile kept only in your browser.',
+            'Fill a form', [['/assets/vendor/pdf-lib.min.js', false], ['/assets/js/fill-form.js', true]]],
         'transcribe' => ['Transcribe audio & video', 'Education', '🎙️', 5,
             'Turn interviews, lectures and voice notes into text and subtitles in about 100 languages, with AI that runs on your device.',
             'Transcribe', [['/assets/js/transcribe.js', true]]],
@@ -114,6 +117,7 @@ function tool_meta(string $slug): array
         'organize-pdf' => ['pdf', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
         'redact-pdf' => ['pdf', 'M4 6h16M4 12h10M4 18h16M15 10h5v4h-5z'],
         'resume' => ['work', 'M6 3h9l3 3v15H6zM9 10h6M9 14h6M9 18h4'],
+        'fill-pdf-form' => ['pdf', 'M6 3h9l3 3v15H6zM9 9h6M9 13h3M9 17h6M15 12l3 3'],
         'transcribe' => ['access', 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3'],
         'translate' => ['work', 'M3 5h10M8 3v2M5 9c1 3 4 6 7 7M11 5c-1 4-4 8-8 10M13 21l4-10 4 10M14.5 17h5'],
         'ask-pdf' => ['pdf', 'M4 4h16v12H8l-4 4zM9 9h6M9 12h4'],
@@ -162,7 +166,12 @@ function api_used(): void
 {
     $d = json_decode((string)file_get_contents('php://input', false, null, 0, 200), true);
     $slug = is_array($d) ? (string)($d['t'] ?? '') : '';
-    if (isset(tools()[$slug])) { stat_hit('d:' . $slug); count_user_task(); }
+    if (isset(tools()[$slug])) {
+        stat_hit('d:' . $slug);
+        // From an embed: count it for the website owner's embed analytics, not against any visitor's quota.
+        if (!empty($d['k']) && ($o = embed_owner((string)$d['k']))) embed_stat((int)$o['id'], 'task:' . $slug);
+        else count_user_task();
+    }
     http_response_code(204);
 }
 

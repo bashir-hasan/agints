@@ -9,7 +9,7 @@
 
   // Free plan: a daily number of finished tasks. A task = one finished job; files saved within a minute of each other
   // on the same tool count once. Only the tool's name is sent to the server, never file names or content.
-  const slug = location.pathname.replace(/^\/|\/$/g, '');
+  const slug = location.pathname.replace(/^\/|\/$/g, '').replace(/^embed\//, '');
   const onTool = !!slug && !!document.querySelector('.page-head .tag');
   const embedded = document.body.classList.contains('embedded');
   const today = () => new Date().toISOString().slice(0, 10);
@@ -52,7 +52,7 @@
     if (!onTool || withinTask()) return;
     lastCount = Date.now();
     if (!quota.unlimited) { store.set('agints.uses', { day: today(), n: local() + 1 }); if (quota.used !== null) quota.used++; quota.ipSpent = (quota.ipSpent || 0) + 1; const l = left(); badge(); if (l <= 3 && l >= 0) toast(l === 0 ? 'That was your last free task today.' : l + ' free task' + (l > 1 ? 's' : '') + ' left today'); }
-    try { navigator.sendBeacon && navigator.sendBeacon('/api/used', new Blob([JSON.stringify({ t: slug })], { type: 'application/json' })); } catch (e) {}
+    try { navigator.sendBeacon && navigator.sendBeacon('/api/used', new Blob([JSON.stringify(document.body.dataset.ekey ? { t: slug, k: document.body.dataset.ekey } : { t: slug })], { type: 'application/json' })); } catch (e) {}
   };
   // Saving a result counts as a task
   const nativeClick = HTMLAnchorElement.prototype.click;

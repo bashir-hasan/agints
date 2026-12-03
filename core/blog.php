@@ -116,6 +116,8 @@ function tool_faq(string $slug): array
         'jpg-to-pdf' => [['Can I change the order of the photos?', 'Yes. Use the arrows next to each photo before making the PDF. Each photo goes on its own page.']],
         'compress-image' => [['How small can a photo get?', 'Set a limit like 100 KB and it lowers the quality, then the size in pixels if needed, until the photo fits. Very small limits make photos blurry.']],
         'resize-image' => [['Will resizing stretch my photo?', 'No. With "Keep the shape" on, the photo fits inside your size. Turn it off to crop the edges so it fills the exact size instead.']],
+        'fill-pdf-form' => [['Where is my profile saved?', 'Only in this browser on this device. It is never sent to Agints. Delete it any time from the profile section.'],
+            ['What if the PDF has no fillable boxes?', 'Then use Sign PDF, which lets you type text anywhere on any PDF.']],
         'transcribe' => [['How accurate is it?', 'Clear speech in common languages is usually transcribed well. Names, numbers and noisy recordings can come out wrong, so check anything important.'],
             ['Why is the first time slow?', 'Your browser downloads the speech model (about 77 MB) from this site once and keeps it. After that it starts quickly and works offline.']],
         'translate' => [['Which languages can it translate?', 'Recent Chrome on a computer has a built-in on-device translator for many languages. In other browsers, the language pairs installed on this site are available: English with Spanish, French, German, Hindi, Arabic and Chinese.'],
