@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '3.9.0';
+const APP_VERSION = '3.10.0';
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.10.0 (4 December 2026)
+
+- New tool: Remove background. People are cut out automatically (MediaPipe selfie segmenter); tap any other object to keep it (MediaPipe Magic Touch). Transparent PNG, white or any colour, adjustable edge softness.
+- New tool: Passport & visa photo. Finds the face, crops to official sizes (US, UK/EU/Schengen, Australia, Canada, India, China, Bangladesh, generic 35 × 45 mm), can whiten the background, shows head guide lines, and saves a single photo plus a 4×6 in print sheet.
+- New tool: Image converter. WebP, PNG, AVIF, GIF, BMP, SVG or ICO to JPG, PNG or WebP, in batches, with optional resizing.
+- Admin → Settings → Analytics: Google Search Console verification code (adds the meta tag to every page).
+- Tools listen for files handed over by the upcoming browser extension.
+
 ## 3.9.0 (4 December 2026)
 
 - New Games page (/games, in the top menu and footer) with 10 games. Four daily puzzles, the same for everyone each day, with streaks and a "Share result" button: Five (guess the 5-letter word), Crowns (one crown per row, column and colour, never touching; boards are checked to have exactly one solution), Zip (one line through every square, numbers in order) and Sun & Moon (balance suns and moons). Each also has a Practice mode. New classics: Block drop (drag blocks, clear rows and columns) and Colour sort (levels, undo, every level checked solvable). 2048, Snake, Memory match and Tic-tac-toe moved here from the Lab.

@@ -21,7 +21,7 @@
         <div class="field"><label>Max width (px)</label><input type="number" min="200" max="6000" value="1600" data-w></div></div>
       <button class="btn coral sm" type="button" data-run disabled>Shrink</button><div class="out"></div></div>
 
-    <div class="card" data-tool="idphoto"><h3>🪪 ID photo maker</h3><p class="muted small">Crop a photo to an official size for passport and visa forms. Check your country's rules for background and pose.</p>
+    <div class="card" data-tool="idphoto"><h3>🪪 ID photo maker</h3><p class="muted small">Crop a photo to an official size for passport and visa forms. Check your country's rules for background and pose. <a href="/passport-photo">Want automatic face cropping and a white background? Try the passport photo maker.</a></p>
       <div class="drop" tabindex="0" role="button" data-pick>Choose a photo<input type="file" accept="image/*" hidden></div>
       <div class="field" style="margin-top:12px"><label>Size</label><select data-size>
         <option value="35x45">35 × 45 mm (UK, EU, India, Bangladesh and many others)</option>

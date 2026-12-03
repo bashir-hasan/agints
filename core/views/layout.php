@@ -47,7 +47,8 @@ if ($isTool) {
 <script src="/assets/js/boot.js?v=<?= asset_v() ?>"></script>
 <?php if (analytics_on() && ($ga = cfg('ga4_id', '')) !== ''): ?><script src="/assets/js/analytics.js?v=<?= asset_v() ?>" data-ga="<?= e($ga) ?>" data-consent="<?= cfg('ga_consent', true) ? '1' : '0' ?>" defer></script><?php endif; ?>
 <?php if (analytics_on() && ($pd = cfg('plausible_domain', '')) !== ''): ?><script src="https://plausible.io/js/script.js" data-domain="<?= e($pd) ?>" defer></script><?php endif; ?>
-<link rel="stylesheet" href="/assets/css/app.css?v=<?= asset_v() ?>">
+<?php if (($gsv = (string)cfg('gsc_verify', '')) !== ''): ?><meta name="google-site-verification" content="<?= e($gsv) ?>">
+<?php endif; ?><link rel="stylesheet" href="/assets/css/app.css?v=<?= asset_v() ?>">
 <script src="/assets/js/app.js?v=<?= asset_v() ?>" defer></script>
 <?php foreach (($scripts ?? []) as [$src, $module]): $src .= str_starts_with($src, '/assets/js/') ? '?v=' . asset_v() : ''; ?>
 <?php if ($module): ?><script type="module" src="<?= e($src) ?>"></script><?php else: ?><script src="<?= e($src) ?>" defer></script><?php endif; ?>

@@ -1,0 +1,94 @@
+// Background remover: MediaPipe image segmentation in the browser. People: selfie segmenter. Anything else: tap it (interactive segmenter).
+// Models are served from this site; the photo is never uploaded.
+const MP = '/assets/vendor/mediapipe/';
+const $ = (s) => document.querySelector(s);
+const pick = $('[data-pick]'), input = pick.querySelector('input'), view = $('[data-view]'), busy = $('[data-busy]'), msg = $('[data-msg]'), tip = $('[data-tip]');
+const bgSel = $('[data-bg]'), col = $('[data-col]'), edge = $('[data-edge]'), save = $('[data-save]');
+let img = null, mask = null, mode = 'person', lib = null, files = null, seg = { person: null, tap: null }, name = 'photo', lastTap = null;
+
+async function engine(kind) {
+  if (!lib) { lib = await import(MP + 'vision_bundle.mjs'); files = await lib.FilesetResolver.forVisionTasks(MP + 'wasm'); }
+  if (seg[kind]) return seg[kind];
+  const make = (delegate) => kind === 'person'
+    ? lib.ImageSegmenter.createFromOptions(files, { baseOptions: { modelAssetPath: MP + 'selfie_segmenter.tflite', delegate }, runningMode: 'IMAGE', outputConfidenceMasks: true, outputCategoryMask: false })
+    : (lib.InteractiveSegmenterLegacy || lib.InteractiveSegmenter).createFromOptions(files, { baseOptions: { modelAssetPath: MP + 'magic_touch.tflite', delegate }, outputConfidenceMasks: true, outputCategoryMask: false });
+  try { seg[kind] = await make('GPU'); } catch (e) { seg[kind] = await make('CPU'); }
+  return seg[kind];
+}
+// Copy the subject mask out (MediaPipe reuses its buffers). With one mask it is the person; with two, the last one is.
+function takeMask(res) {
+  const ms = res.confidenceMasks || []; if (!ms.length) return null;
+  const m = ms[ms.length - 1], out = { data: Float32Array.from(m.getAsFloat32Array()), w: m.width, h: m.height };
+  ms.forEach(x => x.close && x.close()); return out;
+}
+// The photo at a working size (big enough to look sharp, small enough to be quick on phones).
+function work() { const s = Math.min(1, 1600 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c; }
+
+async function run(point) {
+  busy.hidden = false; msg.textContent = '';
+  try {
+    const src = work();
+    if (mode === 'person') {
+      const s = await engine('person'); const r = s.segment(src); mask = takeMask(r);
+    } else {
+      if (!point) { busy.hidden = true; tip.hidden = false; tip.textContent = 'Tap the thing you want to keep.'; draw(); return; }
+      const s = await engine('tap'); const r = s.segment(src, { keypoint: { x: point.x, y: point.y } });
+      const ms = r.confidenceMasks || [];
+      const px = (m) => Math.min(m.width * m.height - 1, Math.floor(point.y * m.height) * m.width + Math.floor(point.x * m.width));
+      let best = null, bv = -1; ms.forEach(m => { const a = m.getAsFloat32Array(), v = a[px(m)]; if (v > bv) { bv = v; best = { data: Float32Array.from(a), w: m.width, h: m.height }; } }); ms.forEach(m => m.close && m.close());
+      mask = best;
+    }
+    draw();
+    tip.hidden = false; tip.textContent = mode === 'person' ? 'Not right? Switch to "Any object" and tap what you want to keep.' : 'Tap somewhere else to pick a different object.';
+  } catch (e) { msg.textContent = 'The cut-out engine could not start on this browser. Try an up-to-date Chrome, Edge, Firefox or Safari.'; }
+  busy.hidden = true;
+}
+function maskCanvas(w, h) {
+  const m = document.createElement('canvas'); m.width = mask.w; m.height = mask.h; const ctx = m.getContext('2d'), id = ctx.createImageData(mask.w, mask.h);
+  for (let i = 0; i < mask.data.length; i++) { const v = mask.data[i], a = v < 0.35 ? 0 : v > 0.65 ? 255 : Math.round((v - 0.35) / 0.3 * 255); id.data[i * 4 + 3] = a; }
+  ctx.putImageData(id, 0, 0);
+  const out = document.createElement('canvas'); out.width = w; out.height = h; const o = out.getContext('2d'); const soft = +edge.value;
+  if (soft) o.filter = `blur(${soft * Math.max(w, h) / 1600}px)`; o.drawImage(m, 0, 0, w, h); return out;
+}
+function compose(w, h, forSave) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0, w, h);
+  if (mask) { ctx.globalCompositeOperation = 'destination-in'; ctx.drawImage(maskCanvas(w, h), 0, 0); ctx.globalCompositeOperation = 'source-over'; }
+  const bg = bgSel.value === 'custom' ? col.value : bgSel.value;
+  if (bg !== 'none' && mask) { const f = document.createElement('canvas'); f.width = w; f.height = h; const fx = f.getContext('2d'); fx.fillStyle = bg; fx.fillRect(0, 0, w, h); fx.drawImage(c, 0, 0); return f; }
+  if (!forSave && mask) { const f = document.createElement('canvas'); f.width = w; f.height = h; const fx = f.getContext('2d'); const s = 16; for (let y = 0; y < h; y += s) for (let x = 0; x < w; x += s) { fx.fillStyle = ((x + y) / s) % 2 ? '#e9e5de' : '#ffffff'; fx.fillRect(x, y, s, s); } fx.drawImage(c, 0, 0); return f; }
+  return c;
+}
+function draw() {
+  const s = Math.min(1, 1200 / Math.max(img.width, img.height)), w = Math.round(img.width * s), h = Math.round(img.height * s);
+  view.width = w; view.height = h; view.getContext('2d').drawImage(compose(w, h, false), 0, 0);
+  if (lastTap && mode === 'tap') { const x = view.getContext('2d'); x.fillStyle = 'rgba(255,91,46,.9)'; x.beginPath(); x.arc(lastTap.x * w, lastTap.y * h, Math.max(6, w / 90), 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke(); }
+  if (mask) {
+    const out = compose(img.width, img.height, true), png = bgSel.value === 'none';
+    out.toBlob((b) => { if (save.href) URL.revokeObjectURL(save.href); save.href = URL.createObjectURL(b); save.download = name + (png ? '-no-background.png' : '-new-background.jpg'); save.removeAttribute('data-counted'); $('[data-actions]').hidden = false; }, png ? 'image/png' : 'image/jpeg', 0.93);
+  }
+}
+async function load(f) {
+  if (!f || !/^image\//.test(f.type)) { msg.textContent = 'Please choose a photo (JPG, PNG or WebP).'; return; }
+  name = f.name.replace(/\.[^.]+$/, '').slice(0, 60) || 'photo';
+  img = await createImageBitmap(f); mask = null; lastTap = null;
+  ['[data-modes]', '[data-stage]', '[data-opts]', '[data-edgebox]'].forEach(s => { $(s).hidden = false; }); pick.hidden = true; $('[data-actions]').hidden = true;
+  run(null);
+}
+view.addEventListener('click', (e) => {
+  if (!img) return; const r = view.getBoundingClientRect(); lastTap = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+  if (mode !== 'tap') { mode = 'tap'; document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === 'tap'))); }
+  run(lastTap);
+});
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.mode; document.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); mask = null; lastTap = null; $('[data-actions]').hidden = true; if (img) run(null); }));
+bgSel.addEventListener('change', () => { col.disabled = bgSel.value !== 'custom'; if (img) draw(); });
+col.addEventListener('input', () => { if (img) draw(); });
+edge.addEventListener('input', () => { $('[data-ev]').textContent = edge.value; if (img && mask) draw(); });
+$('[data-clear]').addEventListener('click', () => { img = mask = null; pick.hidden = false; ['[data-modes]', '[data-stage]', '[data-opts]', '[data-edgebox]', '[data-actions]', '[data-tip]'].forEach(s => { $(s).hidden = true; }); msg.textContent = ''; });
+pick.addEventListener('click', () => input.click());
+pick.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+input.addEventListener('change', () => { load(input.files[0]); input.value = ''; });
+['dragover', 'dragenter'].forEach(t => pick.addEventListener(t, (e) => { e.preventDefault(); pick.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => pick.addEventListener(t, (e) => { e.preventDefault(); pick.classList.remove('over'); }));
+pick.addEventListener('drop', (e) => load(e.dataTransfer.files[0]));
+window.addEventListener('agints-file', (e) => load(e.detail)); // from the browser extension
