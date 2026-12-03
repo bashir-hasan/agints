@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.9.0 (4 December 2026)
+
+- New Games page (/games, in the top menu and footer) with 10 games. Four daily puzzles, the same for everyone each day, with streaks and a "Share result" button: Five (guess the 5-letter word), Crowns (one crown per row, column and colour, never touching; boards are checked to have exactly one solution), Zip (one line through every square, numbers in order) and Sun & Moon (balance suns and moons). Each also has a Practice mode. New classics: Block drop (drag blocks, clear rows and columns) and Colour sort (levels, undo, every level checked solvable). 2048, Snake, Memory match and Tic-tac-toe moved here from the Lab.
+- Games work offline once visited, run entirely in the browser, and keep scores and streaks on the device.
+- Refund policy page (/refund), linked from the footer, pricing and terms.
+
 ## 3.8.1 (4 December 2026)
 
 - Log out is easier to find: in the top bar (and phone menu) when signed in, at the bottom of the account sidebar, and in the admin sidebar.

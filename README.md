@@ -6,6 +6,10 @@ Agints is 27 private tools for PDFs and photos that run entirely in your browser
 
 🌐 Live at **https://agints.tech** · 🎬 Try the demo accounts at **https://agints.tech/demo**
 
+## Games
+
+/games has four daily puzzles (Five, Crowns, Zip, Sun & Moon) and six classics (Block drop, Colour sort, 2048, Snake, Memory match, Tic-tac-toe). Everything runs in the browser.
+
 ## Why
 
 Most free "online PDF" sites upload your passport, payslip or contract to their servers to process it. Agints does the same jobs inside the browser with WebAssembly and modern web APIs. Because there is nothing to store, there is nothing to leak.

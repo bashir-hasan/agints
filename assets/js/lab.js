@@ -191,7 +191,7 @@ snapBtn.addEventListener('click', () => {
 const V = document.querySelector('script[src*="app.js"]')?.src.split('v=')[1] || '1';
 function tab(name) {
   document.querySelectorAll('[data-tab]').forEach(t => { const on = t.dataset.tab === name; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; document.getElementById('pane-' + t.dataset.tab).hidden = !on; });
-  if (name === 'games') { if (running) { stopCamera(); startBtn.hidden = false; startBtn.textContent = 'Resume camera'; } import('/assets/js/games.js?v=' + V).then(m => m.showGames()); }
+  if (name === 'games') { if (running) { stopCamera(); startBtn.hidden = false; startBtn.textContent = 'Resume camera'; } }
   history.replaceState(null, '', name === 'games' ? '#games' : location.pathname);
 }
 document.querySelectorAll('[data-tab]').forEach(t => {

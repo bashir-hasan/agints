@@ -9,6 +9,8 @@ if ($path !== '/sw.js') security_headers();
 $routes = [
     ['GET', '/', fn() => render('home', ['title' => null])],
     ['GET', '/(' . implode('|', array_map('preg_quote', array_keys(tools()))) . ')', 'page_tool'],
+    ['GET', '/games', fn() => render('games', ['title' => 'Games: daily puzzles and quick classics', 'desc' => 'Free daily puzzles (a word game, Crowns, Zip, Sun & Moon) plus Block drop, Colour sort, 2048, Snake and more. No sign-up, no ads, works on phone and computer.', 'scripts' => [['/assets/js/games.js', true]]])],
+    ['GET', '/refund', fn() => render('refund', ['title' => 'Refund policy', 'desc' => 'Full refund within 24 hours of any Agints payment, from your account page or by email.'])],
     ['GET', '/lab', fn() => render('lab', ['title' => 'Lab: X-ray camera and games', 'desc' => 'An X-ray camera effect with bones that follow you, heat and night vision, and quick games like 2048 and Snake. Runs on your device; your camera picture is never uploaded.', 'scripts' => [['/assets/js/lab.js', true]]])],
     ['GET', '/privacy', fn() => render('privacy', ['title' => 'Privacy'])],
     ['GET', '/terms', fn() => render('terms', ['title' => 'Terms'])],

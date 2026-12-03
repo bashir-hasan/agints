@@ -33,18 +33,6 @@
   </div>
 
   <div role="tabpanel" id="pane-games" aria-labelledby="tab-games" hidden>
-    <div class="filters" role="group" aria-label="Game" style="margin-bottom:16px">
-      <button type="button" aria-pressed="true" data-game="g2048">2048</button>
-      <button type="button" aria-pressed="false" data-game="snake">Snake</button>
-      <button type="button" aria-pressed="false" data-game="memory">Memory match</button>
-      <button type="button" aria-pressed="false" data-game="ttt">Tic-tac-toe</button>
-    </div>
-    <div class="gamecard">
-      <div class="gamehead"><h2 data-gtitle>2048</h2><div class="gscore"><span>Score <b data-gscore>0</b></span><span>Best <b data-gbest>0</b></span></div></div>
-      <p class="small muted" data-ghelp></p>
-      <div class="gamebox" data-gbox tabindex="0" aria-label="Game board"></div>
-      <div class="sbtns" style="justify-content:center"><button class="btn sm" type="button" data-gnew>New game</button></div>
-      <div class="out" data-gmsg role="status" aria-live="polite" style="text-align:center"></div>
-    </div>
+    <div class="panel center stack"><h2>Games have their own page now</h2><p class="muted">Daily puzzles (Five, Crowns, Zip, Sun &amp; Moon), Block drop, Colour sort, 2048, Snake and more.</p><div><a class="btn coral" href="/games">Play games</a></div></div>
   </div>
 </div></section>
