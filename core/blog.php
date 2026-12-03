@@ -116,6 +116,12 @@ function tool_faq(string $slug): array
         'jpg-to-pdf' => [['Can I change the order of the photos?', 'Yes. Use the arrows next to each photo before making the PDF. Each photo goes on its own page.']],
         'compress-image' => [['How small can a photo get?', 'Set a limit like 100 KB and it lowers the quality, then the size in pixels if needed, until the photo fits. Very small limits make photos blurry.']],
         'resize-image' => [['Will resizing stretch my photo?', 'No. With "Keep the shape" on, the photo fits inside your size. Turn it off to crop the edges so it fills the exact size instead.']],
+        'scanner' => [['Does it find the page edges by itself?', 'It tries to: it looks for the bright sheet of paper in the photo. If the corners are not quite right, drag them into place before adding the page.'],
+            ['Which look should I choose?', 'Black and white makes the smallest, sharpest files for text. Enhanced colour is best for receipts, stamps and forms with colour.']],
+        'page-numbers' => [['Can I skip the cover page?', 'Yes. Tick "Don\'t number the first page" and numbering starts on page two.']],
+        'signature-from-photo' => [['Is a photo of my signature safe to keep?', 'It stays on your device. If you choose "Use it to sign a PDF", it is remembered only in this browser until you clear it in the signing tool.']],
+        'hidden-data' => [['What kind of hidden data is there?', 'PDFs can hold the author name and the app used; photos can hold the GPS location and phone model; Word, Excel and PowerPoint files can hold your name, company, editing time, comments, tracked changes and hidden sheets.'],
+            ['Is my original changed?', 'No. You get a clean copy; the original file stays as it was.']],
         'magnifier' => [['Is the camera picture recorded?', 'No. The camera view is shown only on your screen and is never recorded or sent anywhere.']],
     ];
     return array_merge([

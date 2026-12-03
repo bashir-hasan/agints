@@ -44,3 +44,23 @@ export function saveLink(blob, name, label) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.className = 'btn sm'; a.textContent = label || ('Save ' + name + ' (' + kb(blob.size) + ')');
   return a;
 }
+
+// Read a ZIP (Office files are ZIPs). Returns [{ name, data: Uint8Array }]. Uses the browser's own decompressor.
+export async function readZip(buf) {
+  const u = new Uint8Array(buf), v = new DataView(u.buffer, u.byteOffset, u.byteLength);
+  let e = u.length - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('zip');
+  const count = v.getUint16(e + 10, true); let p = v.getUint32(e + 16, true); const out = [], dec = new TextDecoder();
+  for (let i = 0; i < count; i++) {
+    if (v.getUint32(p, true) !== 0x02014b50) throw new Error('zip');
+    const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), nlen = v.getUint16(p + 28, true), xlen = v.getUint16(p + 30, true), clen = v.getUint16(p + 32, true), loff = v.getUint32(p + 42, true);
+    const name = dec.decode(u.subarray(p + 46, p + 46 + nlen));
+    const start = loff + 30 + v.getUint16(loff + 26, true) + v.getUint16(loff + 28, true), raw = u.subarray(start, start + csize);
+    let data;
+    if (method === 0) data = raw.slice();
+    else if (method === 8) data = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else throw new Error('zip');
+    out.push({ name, data }); p += 46 + nlen + xlen + clen;
+  }
+  return out;
+}
