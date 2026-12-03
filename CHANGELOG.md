@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.10.1 (4 December 2026)
+
+- Google Search Console verification tag for agints.tech built in (can still be changed in Admin → Settings → Analytics).
+
 ## 3.10.0 (4 December 2026)
 
 - New tool: Remove background. People are cut out automatically (MediaPipe selfie segmenter); tap any other object to keep it (MediaPipe Magic Touch). Transparent PNG, white or any colour, adjustable edge softness.
