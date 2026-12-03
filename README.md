@@ -2,7 +2,7 @@
 
 **Everyday tools that never upload your files.**
 
-Agints is 28 private tools for PDFs, photos and videos that run entirely in your browser. You can sign, compress, redact, protect, convert and scan files, then save the result straight back to your device. The files never reach a server: not ours, not anyone's. The tools work on any phone or computer, need no sign-up, and keep working offline once loaded.
+Agints is 27 private tools for PDFs and photos that run entirely in your browser. You can sign, compress, redact, protect, convert and scan files, then save the result straight back to your device. The files never reach a server: not ours, not anyone's. The tools work on any phone or computer, need no sign-up, and keep working offline once loaded.
 
 🌐 Live at **https://agints.tech** · 🎬 Try the demo accounts at **https://agints.tech/demo**
 
@@ -27,7 +27,7 @@ Most free "online PDF" sites upload your passport, payslip or contract to their 
 | PDF to JPG | Pages to JPG or PNG at 96, 150 or 300 DPI |
 | Hidden data checker | Shows author, company, GPS, comments and tracked changes hidden in PDFs, photos and Office files, then saves a clean copy |
 
-### Photos, video and scanning
+### Photos and scanning
 | Tool | What it does |
 |---|---|
 | Document scanner | Finds the page in a photo, straightens it, cleans it up and makes a multi-page PDF |
@@ -37,7 +37,6 @@ Most free "online PDF" sites upload your passport, payslip or contract to their 
 | HEIC to JPG | iPhone photos to JPG |
 | Photo privacy cleaner | Removes location and camera data from photos |
 | Signature from a photo | A photo of your signature on paper becomes a see-through PNG |
-| Video compressor | Smaller videos with WebCodecs |
 | Image to text (OCR) | Text from photos and scans in 12 languages |
 
 ### Everyday
@@ -72,7 +71,7 @@ Accounts are optional; the tools never need one. Payments run through [Polar](ht
 - **Demo:** `/demo` opens shared Pro, Business and read-only admin accounts with one click.
 - **Admin area:** dashboard with revenue and usage charts, analytics (pages, devices, countries, referrers, UTM), user search, plans, roles, blocking and payment events.
 - **Public usage numbers:** https://agints.tech/stats shows daily counts per tool (tool name only).
-- **Blog:** 20 guides at `/blog`, with an RSS feed.
+- **Blog:** 19 guides at `/blog`, with an RSS feed.
 
 ## How it is built
 
@@ -82,7 +81,6 @@ Accounts are optional; the tools never need one. Payments run through [Polar](ht
   - pdf.js and pdf-lib for reading and writing PDFs
   - QPDF (WebAssembly) for PDF encryption
   - tesseract.js for OCR
-  - Mediabunny for video
   - heic-to/libheif for HEIC photos
   - exifr for photo metadata
   - qrcode-generator for QR codes

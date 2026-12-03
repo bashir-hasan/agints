@@ -2,7 +2,7 @@
   <span class="tag" style="color:var(--coral);font-weight:600">About</span>
   <h1>Why Agints exists</h1>
   <p>Every day, millions of people upload their passports, contracts, payslips, CVs and family photos to free "online tool" websites, just to sign a form, shrink a photo or merge two PDFs. Most have no idea where those files go, who keeps them, or for how long. Many of these sites also hide the download behind a sign-up or a paywall.</p>
-  <p><strong>Agints takes the opposite approach.</strong> Each tool does one everyday job entirely on your own phone or computer. Nothing is uploaded. There is no sign-up and no ads, it works in any country, and it keeps working offline. Browsers became powerful enough for this only recently (WebAssembly, on-device video encoding, built-in speech), which is why it is possible now.</p>
+  <p><strong>Agints takes the opposite approach.</strong> Each tool does one everyday job entirely on your own phone or computer. Nothing is uploaded. There is no sign-up and no ads, it works in any country, and it keeps working offline. Browsers became powerful enough for this only recently (WebAssembly, device cameras, built-in speech), which is why it is possible now.</p>
 
   <h3>Who it helps</h3>
   <ul>
@@ -36,7 +36,6 @@
     <tr><td><a href="https://github.com/mozilla/pdf.js" rel="noopener">pdf.js</a> (Mozilla)</td><td>Showing and reading PDFs</td><td>Apache-2.0</td></tr>
     <tr><td><a href="https://github.com/Hopding/pdf-lib" rel="noopener">pdf-lib</a></td><td>Writing PDFs (signing, CVs, invoices, merging)</td><td>MIT</td></tr>
     <tr><td><a href="https://github.com/naptha/tesseract.js" rel="noopener">tesseract.js</a> + Tesseract language data</td><td>Text recognition (OCR, magnifier)</td><td>Apache-2.0</td></tr>
-    <tr><td><a href="https://github.com/Vanilagy/mediabunny" rel="noopener">Mediabunny</a></td><td>Video compression with the browser's WebCodecs</td><td>MPL-2.0 (unmodified)</td></tr>
     <tr><td><a href="https://github.com/hoppergee/heic-to" rel="noopener">heic-to</a> with <a href="https://github.com/strukturag/libheif" rel="noopener">libheif</a></td><td>HEIC to JPG</td><td>LGPL-3.0 (unmodified, replaceable)</td></tr>
     <tr><td><a href="https://github.com/MikeKovarik/exifr" rel="noopener">exifr</a></td><td>Reading hidden photo data</td><td>MIT</td></tr>
     <tr><td><a href="https://github.com/kazuhikoarase/qrcode-generator" rel="noopener">qrcode-generator</a></td><td>QR codes</td><td>MIT</td></tr>

@@ -6,7 +6,7 @@ $tints = ['pdf' => 't1', 'photos' => 't3', 'work' => 't2', 'access' => 't5'];
   <div class="rise">
     <span class="chipline"><span class="dot" aria-hidden="true"></span> <?= count(tools()) ?> free tools · no sign-up · works offline</span>
     <h1>Your files stay <span class="scrib">yours<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 Q 60 2 110 10 T 197 7" stroke="#ffc83d" stroke-width="6" fill="none" stroke-linecap="round"/></svg></span>.<br>Always.</h1>
-    <p class="lead">Sign, compress, redact and convert PDFs, photos and videos right in your browser. Most free tool sites upload your passport or payslip to their servers. Agints never does.</p>
+    <p class="lead">Sign, compress, redact, protect and convert PDFs and photos right in your browser. Most free tool sites upload your passport or payslip to their servers. Agints never does.</p>
     <div class="v3ctas">
       <a class="btn coral lg" href="#tools">Pick a tool</a>
       <?php if (demo_on()): ?><a class="btn ghost lg" href="/demo">Try the live demo</a><?php else: ?><a class="btn ghost lg" href="/privacy">How it stays private</a><?php endif; ?>

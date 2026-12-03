@@ -20,7 +20,7 @@ if ($isTool) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title><?= e($title ? $title . ' · Agints' : 'Agints: free PDF, photo and video tools that never upload your files') ?></title>
+<title><?= e($title ? $title . ' · Agints' : 'Agints: free PDF and photo tools that never upload your files') ?></title>
 <meta name="description" content="<?= e($desc) ?>">
 <?php if (!empty($robots)): ?><meta name="robots" content="<?= e($robots) ?>"><?php endif; ?>
 <meta name="theme-color" content="#16151d">

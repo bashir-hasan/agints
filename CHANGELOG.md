@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.2 (4 December 2026)
+
+- Removed the Video compressor tool, its Mediabunny library and the "compress a video for email" guide (now 19 guides). `/video-compressor` and the guide's address redirect to the homepage. Beam still sends videos of any size.
+
 ## 3.2.1 (4 December 2026)
 
 - **Beam: live speed.** Both devices show the speed (MB/s or GB/s, plus Mbps), amount done, total and time left, then the total time and average speed.
