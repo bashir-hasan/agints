@@ -1,0 +1,163 @@
+<?php
+// Blog: Markdown files in core/blog/*.md with a small front matter block.
+// A post with a date in the future stays hidden until that day (so posts can be scheduled).
+
+function blog_posts(bool $includeFuture = false): array
+{
+    static $all = null;
+    if ($all === null) {
+        $all = [];
+        foreach (glob(APP . '/blog/*.md') ?: [] as $file) {
+            $raw = (string)file_get_contents($file);
+            if (!preg_match('/^---\R(.*?)\R---\R(.*)$/s', $raw, $m)) continue;
+            $meta = [];
+            foreach (preg_split('/\R/', $m[1]) as $line) if (preg_match('/^(\w+):\s*(.*)$/', $line, $kv)) $meta[$kv[1]] = trim($kv[2], " \"'");
+            $slug = preg_replace('/^\d+-/', '', basename($file, '.md'));
+            $all[$slug] = $meta + ['slug' => $slug, 'body' => $m[2], 'title' => $slug, 'description' => '', 'date' => '2026-12-03', 'tool' => '', 'updated' => ''];
+        }
+        uasort($all, fn($a, $b) => strcmp($b['date'], $a['date']) ?: strcmp($a['slug'], $b['slug']));
+    }
+    if ($includeFuture) return $all;
+    $today = gmdate('Y-m-d');
+    return array_filter($all, fn($p) => $p['date'] <= $today);
+}
+
+function md_inline(string $s): string
+{
+    $s = e($s);
+    $s = preg_replace('/`([^`]+)`/', '<code>$1</code>', $s);
+    $s = preg_replace('/\*\*(.+?)\*\*/', '<strong>$1</strong>', $s);
+    $s = preg_replace('/(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])/', '<em>$1</em>', $s);
+    return preg_replace_callback('/\[([^\]]+)\]\(([^)\s]+)\)/', function ($m) {
+        $href = html_entity_decode($m[2]);
+        if (!preg_match('#^(https?://|/|mailto:|\#)#', $href)) return $m[1];
+        $ext = preg_match('#^https?://#', $href) && !str_contains($href, 'agints.tech');
+        return '<a href="' . e($href) . '"' . ($ext ? ' rel="noopener"' : '') . '>' . $m[1] . '</a>';
+    }, $s);
+}
+
+// Small Markdown subset: headings, paragraphs, lists, quotes, bold, italic, links, inline code. Returns [html, headings].
+function md_render(string $md): array
+{
+    $html = ''; $toc = []; $para = []; $list = null; $items = [];
+    $flushP = function () use (&$para, &$html) { if ($para) { $html .= '<p>' . md_inline(implode(' ', $para)) . "</p>\n"; $para = []; } };
+    $flushL = function () use (&$list, &$items, &$html) { if ($list) { $html .= "<$list>" . implode('', array_map(fn($i) => '<li>' . md_inline($i) . '</li>', $items)) . "</$list>\n"; $list = null; $items = []; } };
+    foreach (preg_split('/\R/', $md) as $line) {
+        $t = rtrim($line);
+        if ($t === '') { $flushP(); $flushL(); continue; }
+        if (preg_match('/^(#{2,4})\s+(.*)$/', $t, $m)) {
+            $flushP(); $flushL();
+            $lvl = strlen($m[1]); $id = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower($m[2])), '-');
+            if ($lvl === 2) $toc[] = [$id, $m[2]];
+            $html .= "<h$lvl id=\"" . e($id) . '">' . md_inline($m[2]) . "</h$lvl>\n"; continue;
+        }
+        if (preg_match('/^[-*]\s+(.*)$/', $t, $m)) { $flushP(); if ($list !== 'ul') { $flushL(); $list = 'ul'; } $items[] = $m[1]; continue; }
+        if (preg_match('/^\d+\.\s+(.*)$/', $t, $m)) { $flushP(); if ($list !== 'ol') { $flushL(); $list = 'ol'; } $items[] = $m[1]; continue; }
+        if (preg_match('/^>\s?(.*)$/', $t, $m)) { $flushP(); $flushL(); $html .= '<blockquote>' . md_inline($m[1]) . "</blockquote>\n"; continue; }
+        if ($list && preg_match('/^\s{2,}(.*)$/', $line, $m)) { $items[count($items) - 1] .= ' ' . trim($m[1]); continue; }
+        $flushL(); $para[] = $t;
+    }
+    $flushP(); $flushL();
+    return [$html, $toc];
+}
+function md_plain(string $md): string { return trim(preg_replace(['/[#>*`]+/', '/\[([^\]]+)\]\([^)]+\)/', '/\s+/'], ['', '$1', ' '], $md)); }
+function reading_minutes(string $md): int { return max(1, (int)round(str_word_count(md_plain($md)) / 220)); }
+
+function page_blog(): void
+{
+    render('blog/index', ['title' => 'Blog', 'desc' => 'Practical guides to signing, shrinking, redacting and converting documents and photos privately, without uploading them.', 'posts' => blog_posts(), 'canonical' => url('/blog')]);
+}
+function page_blog_post(string $slug): void
+{
+    $posts = blog_posts();
+    if (!isset($posts[$slug])) abort(404);
+    $p = $posts[$slug];
+    [$html, $toc] = md_render($p['body']);
+    $others = array_filter($posts, fn($x) => $x['slug'] !== $slug);
+    uasort($others, fn($a, $b) => (int)($b['tool'] === $p['tool'] && $p['tool'] !== '') <=> (int)($a['tool'] === $p['tool'] && $p['tool'] !== ''));
+    $related = array_slice($others, 0, 4);
+    render('blog/post', ['title' => $p['title'], 'desc' => $p['description'], 'p' => $p, 'html' => $html, 'toc' => $toc, 'related' => $related,
+        'canonical' => url('/blog/' . $slug), 'ogType' => 'article', 'jsonld' => [
+            ['@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $p['title'], 'description' => $p['description'],
+             'datePublished' => $p['date'], 'dateModified' => $p['updated'] ?: $p['date'], 'mainEntityOfPage' => url('/blog/' . $slug),
+             'image' => url('/assets/img/og.png'), 'inLanguage' => 'en',
+             'author' => ['@type' => 'Person', 'name' => 'Md Bashir Hasan Saikat', 'url' => url('/about')],
+             'publisher' => ['@type' => 'Organization', 'name' => 'Agints', 'logo' => ['@type' => 'ImageObject', 'url' => url('/assets/img/icon-512.png')]]],
+            ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
+                ['@type' => 'ListItem', 'position' => 1, 'name' => 'Agints', 'item' => url('/')],
+                ['@type' => 'ListItem', 'position' => 2, 'name' => 'Blog', 'item' => url('/blog')],
+                ['@type' => 'ListItem', 'position' => 3, 'name' => $p['title'], 'item' => url('/blog/' . $slug)]]],
+        ]]);
+}
+function blog_feed(): void
+{
+    header('Content-Type: application/rss+xml; charset=utf-8');
+    echo '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Agints blog</title><link>' . e(url('/blog')) . '</link><description>Guides to handling documents and photos privately.</description><language>en</language>';
+    foreach (array_slice(blog_posts(), 0, 30) as $p)
+        echo '<item><title>' . e($p['title']) . '</title><link>' . e(url('/blog/' . $p['slug'])) . '</link><guid>' . e(url('/blog/' . $p['slug'])) . '</guid><pubDate>' . gmdate('D, d M Y 08:00:00 \G\M\T', strtotime($p['date'])) . '</pubDate><description>' . e($p['description']) . '</description></item>';
+    echo '</channel></rss>';
+}
+
+/* ---------- Search engines and AI assistants ---------- */
+function tool_faq(string $slug): array
+{
+    [$name, , , , $blurb] = tools()[$slug];
+    $special = [
+        'sign-pdf' => [['Is a signature added here legally valid?', 'For most everyday forms a drawn electronic signature is accepted. Some official, notarial or banking documents need a certified digital signature or ink; follow the instructions on the form.']],
+        'compress-pdf' => [['Will the text stay selectable?', 'To reach a size limit, pages are saved as sharp images, so text can\'t be selected. Choose "Keep text selectable" for lighter compression that keeps text.']],
+        'redact-pdf' => [['Is the hidden text really removed?', 'Yes. Pages with redactions are rebuilt so the covered text no longer exists in the file, and the result is checked for leftover text. Pages without redactions are unchanged.']],
+        'ocr' => [['Which languages are supported?', 'English, Spanish, French, German, Portuguese, Italian, Indonesian, Turkish, Russian, Arabic, Hindi and Chinese (simplified), plus English mixed with Spanish or French.']],
+        'heic-to-jpg' => [['Does converting keep the photo location?', 'No. The converted JPG or PNG does not include the hidden location data of the original photo.']],
+        'qr-code' => [['Will my QR code ever stop working?', 'No. These are static QR codes: your link or details are stored in the code itself, with no redirect through our servers, so there is nothing to expire.']],
+        'video-compressor' => [['Which browsers can compress video?', 'Recent Chrome, Edge and Safari (16.4 or newer). It uses the browser\'s WebCodecs support and your device\'s video hardware.']],
+        'magnifier' => [['Is the camera picture recorded?', 'No. The camera view is shown only on your screen and is never recorded or sent anywhere.']],
+    ];
+    return array_merge([
+        ["Is $name free?", 'Yes. Everyone can use it free for ' . free_limit() . ' tasks a day without an account. Pro removes the limit.'],
+        ['Is my file uploaded to a server?', "No. $name runs entirely in your browser. Your file is read and changed on your own device and saved straight back to it."],
+        ['Does it work on a phone?', 'Yes, on iPhone, Android, tablets and computers, in any modern browser. You can also install Agints as an app.'],
+        ['Does it work offline?', 'Yes. After you have opened the tool once, it keeps working without an internet connection.'],
+    ], $special[$slug] ?? []);
+}
+
+function robots_txt(): void
+{
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "# Search engines and AI assistants are welcome to read the public pages.\nUser-agent: *\nAllow: /\n";
+    foreach (['/admin', '/account', '/api/', '/setup', '/checkout', '/webhooks/', '/embed/', '/login', '/signup', '/forgot', '/reset/', '/verify/', '/demo'] as $p) echo "Disallow: $p\n";
+    echo "\nSitemap: " . url('/sitemap.xml') . "\n";
+}
+function sitemap_xml(): void
+{
+    header('Content-Type: application/xml; charset=utf-8');
+    $mod = gmdate('Y-m-d', (int)@filemtime(APP . '/tools.php') ?: time());
+    echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+    $urls = [['/', $mod, '1.0']];
+    foreach (array_keys(tools()) as $s) $urls[] = [tool_url($s), $mod, '0.9'];
+    $urls[] = ['/blog', $mod, '0.8'];
+    foreach (blog_posts() as $p) $urls[] = ['/blog/' . $p['slug'], $p['updated'] ?: $p['date'], '0.7'];
+    foreach (['/pricing', '/about', '/stats', '/privacy', '/terms'] as $p) $urls[] = [$p, $mod, '0.5'];
+    foreach ($urls as [$u, $d, $pr]) echo '<url><loc>' . e(url($u)) . '</loc><lastmod>' . e($d) . '</lastmod><priority>' . $pr . '</priority></url>';
+    echo '</urlset>';
+}
+// llms.txt: a plain summary for AI assistants (https://llmstxt.org)
+function llms_txt(): void
+{
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "# Agints\n\n> Agints (agints.tech) is a set of " . count(tools()) . " free everyday tools for documents, photos and video that run entirely in the web browser. Files are never uploaded to a server. No account is needed for the free plan (" . free_limit() . " tasks a day); Pro is unlimited.\n\n";
+    echo "Agints works on phones and computers, can be installed as an app, works offline after the first visit, and is open source (https://github.com/bashir-hasan/agints). It was built by Md Bashir Hasan Saikat.\n\n## Tools\n\n";
+    foreach (tools() as $s => $t) echo '- [' . $t[0] . '](' . url(tool_url($s)) . '): ' . $t[4] . "\n";
+    echo "\n## Guides\n\n";
+    foreach (blog_posts() as $p) echo '- [' . $p['title'] . '](' . url('/blog/' . $p['slug']) . '): ' . $p['description'] . "\n";
+    echo "\n## About\n\n- [Pricing](" . url('/pricing') . "): Free " . free_limit() . " tasks a day; Pro " . cfg('price_pro', '$4') . "/month unlimited; Business " . cfg('price_business', '$19') . "/month adds embedding on the customer's websites.\n- [Privacy](" . url('/privacy') . "): files never leave the device; only anonymous counts are kept.\n- [About](" . url('/about') . ")\n- [Usage numbers](" . url('/stats') . ")\n- [Full text for AI assistants](" . url('/llms-full.txt') . ")\n";
+}
+function llms_full_txt(): void
+{
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "# Agints: full reference\n\n";
+    foreach (tools() as $s => $t) {
+        echo "## {$t[0]}\n\nURL: " . url(tool_url($s)) . "\nCategory: {$t[1]}\n\n{$t[4]}\n\n";
+        foreach (tool_faq($s) as [$q, $a]) echo "Q: $q\nA: $a\n\n";
+    }
+    foreach (blog_posts() as $p) echo "## {$p['title']}\n\nURL: " . url('/blog/' . $p['slug']) . "\n\n" . trim($p['body']) . "\n\n";
+}

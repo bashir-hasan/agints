@@ -23,6 +23,14 @@ foreach (tools() as $slug => $t) $groups[] = [$slug, $t];
   </div>
 </section>
 
+<?php $latest = array_slice(blog_posts(), 0, 4); if ($latest): ?>
+<section class="wrap" style="padding-bottom:30px">
+  <h2 style="font-size:1.6rem">Guides</h2>
+  <div class="agents" style="padding-top:8px"><?php foreach ($latest as $p): ?><a class="card post-card" href="/blog/<?= e($p['slug']) ?>" style="text-decoration:none;color:inherit"><h3 style="font-size:1.05rem;margin:0 0 6px"><?= e($p['title']) ?></h3><p class="small muted" style="margin:0"><?= e($p['description']) ?></p></a><?php endforeach; ?></div>
+  <a class="btn ghost sm" href="/blog">All guides</a>
+</section>
+<?php endif; ?>
+
 <section class="wrap">
   <div class="band">
     <div>

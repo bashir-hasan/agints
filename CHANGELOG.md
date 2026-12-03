@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.4.0 (3 December 2026)
+
+- **Blog** with 20 guides (Markdown files in `core/blog/`, future-dated posts stay hidden until their date), RSS feed, reading time, table of contents, tool call-to-action and related guides.
+- **SEO:** canonical URLs, Open Graph and Twitter cards, JSON-LD (Organization, WebSite, WebApplication, FAQPage, BlogPosting, BreadcrumbList), visible FAQ on every tool page, sitemap with lastmod and priorities.
+- **AI search (GEO/LLM):** `/llms.txt` and `/llms-full.txt`, robots.txt that welcomes search and AI crawlers while keeping private areas out.
+- **Free limit per network:** 30 tasks a day per network on top of 10 per device or account, using daily-salted IP hashes (no IP stored). IPv6 counted per /64.
+- **Admin analytics:** daily page views, tasks, sign-ups and payments; top pages, referrers, countries (Cloudflare), devices, campaigns, crawlers, embeds. Counts only.
+- **Blocking:** admins can block and unblock users with a reason; blocked users are logged out and can't log in.
+- **Demo accounts** at `/demo`: shared Pro, Business (with a live embed preview) and read-only admin with customer emails masked; all changes disabled; 20 tasks a day per network.
+- **Security:** HSTS, X-Frame-Options, COOP/CORP, stricter Permissions-Policy, no X-Powered-By; session idle timeout (2 h admins/demo, 30 days users); per-email login rate limit and constant-time login; CSRF token rotated on login. DB_VERSION 5.
+- **Responsive:** every page checked at 320, 390, 820 and 1280 px with no horizontal overflow.
+
 ## 2.3.0 (3 December 2026)
 
 - Free plan limited to 10 finished tasks a day (configurable). Guests are counted in their browser, signed-in users per account (`user_usage`, DB_VERSION 4). A dialog offers Pro at the limit; a toast warns when 3 or fewer are left. Saving several files from one tool within a minute counts once.

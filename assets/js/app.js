@@ -16,8 +16,8 @@
   const local = () => { const d = store.get('agints.uses', {}); return d.day === today() ? d.n : 0; };
   let quota = { unlimited: embedded, limit: 10, used: null }, lastCount = 0;
   if (onTool && !embedded) fetch('/api/quota', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(q => { if (q) quota = q; }).catch(() => {});
-  const used = () => Math.max(local(), quota.used || 0);
-  const left = () => quota.unlimited ? Infinity : quota.limit - used();
+  const used = () => quota.plan === 'demo' ? (quota.used || 0) : Math.max(local(), quota.used || 0);
+  const left = () => quota.unlimited ? Infinity : Math.min(quota.limit - used(), quota.ipLeft == null ? Infinity : quota.ipLeft - (quota.ipSpent || 0));
   const withinTask = () => Date.now() - lastCount < 60000;
   function limitDialog() {
     let d = document.getElementById('quota-dlg');
@@ -26,7 +26,7 @@
       d.innerHTML = '<h3>You\'ve used today\'s free tasks</h3><p class="muted"></p><div class="sbtns"><a class="btn coral" href="/pricing#pro">Get unlimited with Pro</a><button class="btn ghost" type="button">Not now</button></div><p class="small muted">Your free tasks come back tomorrow.</p>';
       d.querySelector('button').addEventListener('click', () => d.close()); document.body.append(d);
     }
-    d.querySelector('p').textContent = 'The free plan includes ' + quota.limit + ' tasks a day. Pro gives you unlimited use of every tool. Your files still never leave your device.';
+    d.querySelector('p').textContent = quota.plan === 'demo' ? 'The demo allows ' + quota.limit + ' tasks a day. Sign up to keep using Agints.' : 'The free plan includes ' + quota.limit + ' tasks a day on each device and network. Pro gives you unlimited use of every tool. Your files still never leave your device.';
     d.showModal ? d.showModal() : d.setAttribute('open', '');
   }
   function toast(text) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; document.body.append(t); setTimeout(() => t.remove(), 4000); }
@@ -36,7 +36,7 @@
   window.agintsUsed = () => {
     if (!onTool || withinTask()) return;
     lastCount = Date.now();
-    if (!quota.unlimited) { store.set('agints.uses', { day: today(), n: local() + 1 }); if (quota.used !== null) quota.used++; const l = left(); if (l <= 3 && l >= 0) toast(l === 0 ? 'That was your last free task today.' : l + ' free task' + (l > 1 ? 's' : '') + ' left today'); }
+    if (!quota.unlimited) { store.set('agints.uses', { day: today(), n: local() + 1 }); if (quota.used !== null) quota.used++; quota.ipSpent = (quota.ipSpent || 0) + 1; const l = left(); if (l <= 3 && l >= 0) toast(l === 0 ? 'That was your last free task today.' : l + ' free task' + (l > 1 ? 's' : '') + ' left today'); }
     try { navigator.sendBeacon && navigator.sendBeacon('/api/used', new Blob([JSON.stringify({ t: slug })], { type: 'application/json' })); } catch (e) {}
   };
   // Saving a result counts as a task

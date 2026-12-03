@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '2.3.0';
+const APP_VERSION = '2.4.0';
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 
@@ -70,6 +70,7 @@ function abort(int $code = 404): void { http_response_code($code); render('error
 
 function render(string $view, array $vars = [], string $layout = 'layout'): void
 {
+    $__tool = isset($vars['slug']) && isset(tools()[$vars['slug']]) ? $vars['slug'] : null; // views may reuse $slug in loops
     extract($vars, EXTR_SKIP);
     ob_start();
     require APP . "/views/$view.php";
@@ -105,11 +106,19 @@ function security_headers(): void
     // No inline scripts, no CDNs. 'wasm-unsafe-eval' only allows WebAssembly (used by OCR), not eval().
     header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob: data:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'");
     header('X-Content-Type-Options: nosniff');
+    header('X-Frame-Options: DENY');
+    header('Cross-Origin-Opener-Policy: same-origin');
+    header('Cross-Origin-Resource-Policy: same-origin');
+    header('X-Permitted-Cross-Domain-Policies: none');
+    if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
+    header_remove('X-Powered-By');
     header('Referrer-Policy: strict-origin-when-cross-origin');
-    header('Permissions-Policy: camera=(self), microphone=(), geolocation=()');
+    header('Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
 }
 
 require APP . '/migrate.php';
 require APP . '/tools.php';
 require APP . '/accounts.php';
+require APP . '/insights.php';
+require APP . '/blog.php';
 if (db_on()) { try { migrate(); } catch (Throwable $e) { error_log('agints migrate: ' . $e->getMessage()); } }

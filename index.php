@@ -29,23 +29,30 @@ $routes = [
     ['POST', '/webhooks/polar', 'webhook_polar'],
     ['GET', '/embed/([a-z0-9-]+)', 'page_embed'],
     ['GET', '/admin', 'page_admin'],
+    ['GET', '/admin/analytics', 'page_admin_analytics'],
+    ['GET', '/demo', 'page_demo'],
+    ['POST', '/demo/(pro|business|admin)', 'demo_login'],
+    ['GET', '/blog', 'page_blog'],
+    ['GET', '/blog/feed.xml', 'blog_feed'],
+    ['GET', '/blog/([a-z0-9-]+)', 'page_blog_post'],
+    ['GET', '/llms.txt', 'llms_txt'],
+    ['GET', '/llms-full.txt', 'llms_full_txt'],
     ['GET', '/admin/users', 'page_admin_users'],
     ['GET|POST', '/admin/users/(\\d+)', 'page_admin_user'],
     ['POST', '/api/used', 'api_used'],
     ['GET', '/sw.js', 'service_worker'],
-    ['GET', '/robots.txt', function () { header('Content-Type: text/plain'); echo "User-agent: *\nDisallow: /setup\nSitemap: " . url('/sitemap.xml') . "\n"; }],
-    ['GET', '/sitemap.xml', function () {
-        header('Content-Type: application/xml');
-        echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
-        foreach (array_merge(['/'], array_map('tool_url', array_keys(tools())), ['/about', '/pricing', '/stats', '/privacy', '/terms']) as $p) echo '<url><loc>' . e(url($p)) . '</loc></url>';
-        echo '</urlset>';
-    }],
+    ['GET', '/robots.txt', 'robots_txt'],
+    ['GET', '/sitemap.xml', 'sitemap_xml'],
 ];
 
 foreach ($routes as [$m, $pattern, $handler]) {
     if (!in_array($method, explode('|', $m), true)) continue;
     if (preg_match('#^' . $pattern . '$#', $path, $args)) {
         array_shift($args);
+        // Count public page views (aggregate only), not admin, API or machine files.
+        if ($method === 'GET' && !preg_match('#^/(admin|api|account|setup|sw\.js|webhooks|embed|checkout|robots|sitemap|llms|blog/feed)#', $path)) {
+            try { track_view($path); } catch (Throwable $e) {}
+        }
         try { $handler(...$args); }
         catch (Throwable $e) { error_log('agints: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine()); abort(500); }
         exit;

@@ -34,6 +34,14 @@ The product, tool designs and privacy approach are original to Agints. Inside th
 
 Accounts are optional; the tools never need one. Free: 10 finished tasks a day (`free_daily_limit`), counted in the browser for guests and per account for signed-in users. Pro: unlimited. Business: unlimited plus embedding on the customer's own websites (embedded tools are unlimited for their visitors). Payments run through Polar: set `polar_*` in `config.php`, create a webhook endpoint at `https://agints.tech/webhooks/polar` for `subscription.*` and `order.paid` events, and list admin emails in `admin_emails`. The admin area is at `/admin`.
 
+## Blog, SEO and AI search
+
+Posts are Markdown files in `core/blog/` (`NN-slug.md` with `title`, `description`, `date`, `tool` front matter). A future `date` schedules a post. Every page has canonical, Open Graph and JSON-LD; tool pages add an FAQ. `/sitemap.xml`, `/blog/feed.xml`, `/llms.txt` and `/llms-full.txt` are generated.
+
+## Demo and admin
+
+`/demo` opens shared Pro, Business and read-only admin accounts for reviewers. The admin area (`/admin`) has a dashboard, analytics, users (search, plans, roles, block/unblock, password reset) and payment events.
+
 ## Usage numbers
 
 Anonymous daily counts per tool (page opens and finished tasks, tool name only) are public at https://agints.tech/stats.

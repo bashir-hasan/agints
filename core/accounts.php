@@ -38,7 +38,13 @@ function current_user(): ?array
     if (!accounts_on() || empty($_COOKIE['agints'])) return $u = null;
     start_session();
     $id = (int)($_SESSION['uid'] ?? 0);
-    return $u = $id ? one('SELECT * FROM users WHERE id = ?', [$id]) : null;
+    if (!$id) return $u = null;
+    $row = one('SELECT * FROM users WHERE id = ?', [$id]);
+    // Sessions end after 30 days idle (2 hours for admins and demo accounts), or at once if the account is blocked.
+    $idle = $row && ($row['role'] === 'admin' || $row['demo']) ? 7200 : 2592000;
+    if (!$row || $row['blocked'] || time() - (int)($_SESSION['seen'] ?? 0) > $idle) { unset($_SESSION['uid']); return $u = null; }
+    $_SESSION['seen'] = time();
+    return $u = $row;
 }
 function require_login(): array
 {
@@ -51,7 +57,7 @@ function require_admin(): array { $u = require_login(); if ($u['role'] !== 'admi
 function is_admin_email(string $email): bool { return in_array(strtolower($email), array_map('strtolower', (array)cfg('admin_emails', [])), true); }
 function log_in(array $u): void
 {
-    start_session(); session_regenerate_id(true); $_SESSION['uid'] = (int)$u['id'];
+    start_session(); session_regenerate_id(true); $_SESSION['uid'] = (int)$u['id']; $_SESSION['seen'] = time(); unset($_SESSION['csrf']);
     $role = is_admin_email($u['email']) ? 'admin' : $u['role'];
     q('UPDATE users SET last_login = ?, role = ? WHERE id = ?', [now(), $role, $u['id']]);
 }
@@ -85,7 +91,7 @@ function page_signup(): void
         check_csrf();
         $email = strtolower(str('email', 190)); $name = str('name', 120); $pass = (string)input('password');
         if (too_many('signup', 5, 60)) $err = 'Too many sign-ups from here. Please try again later.';
-        elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) $err = 'Please enter a valid email address.';
+        elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || str_ends_with($email, '.demo')) $err = 'Please enter a valid email address.';
         elseif (mb_strlen($pass) < 10) $err = 'Use a password of at least 10 characters.';
         elseif (val('SELECT id FROM users WHERE email = ?', [$email])) $err = 'There is already an account with this email. Log in instead.';
         elseif (!input('agree')) $err = 'Please accept the terms and privacy policy.';
@@ -109,10 +115,12 @@ function page_login(): void
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         check_csrf();
         $email = strtolower(str('email', 190)); $pass = (string)input('password');
-        if (too_many('login', 10, 15)) $err = 'Too many attempts. Please wait 15 minutes and try again.';
+        if (too_many('login', 10, 15) || too_many('login:' . $email, 8, 15)) $err = 'Too many attempts. Please wait 15 minutes and try again.';
         else {
-            $u = one('SELECT * FROM users WHERE email = ?', [$email]);
-            if (!$u || !password_verify($pass, $u['pass_hash'])) $err = 'That email and password don\'t match.';
+            $u = one('SELECT * FROM users WHERE email = ? AND demo = 0', [$email]);
+            $ok = password_verify($pass, $u['pass_hash'] ?? '$2y$10$X60MjzR5ooRvHONXBg6vGu9MX13tAVZWuDy7EMszKrkCZ7cDo.Msu'); // same work either way
+            if (!$u || !$ok) $err = 'That email and password don\'t match.';
+            elseif ($u['blocked']) $err = 'This account has been suspended. If you think this is a mistake, email hello@agints.tech.';
             else {
                 if (password_needs_rehash($u['pass_hash'], PASSWORD_DEFAULT)) q('UPDATE users SET pass_hash = ? WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $u['id']]);
                 log_in($u);
@@ -175,6 +183,7 @@ function page_account(): void
 function account_post(string $action): void
 {
     $u = require_login(); check_csrf();
+    if ($action !== 'resend') demo_guard($u);
     switch ($action) {
         case 'profile':
             $name = str('name', 120);
@@ -222,12 +231,17 @@ function user_used_today(int $uid): int { return (int)val('SELECT n FROM user_us
 function api_quota(): void
 {
     $u = current_user();
+    if ($u && !empty($u['demo'])) json_out(['unlimited' => false, 'plan' => 'demo', 'limit' => demo_limit(), 'used' => ip_used(), 'ipLeft' => null]);
     if ($u && plan_rank($u['plan']) >= 1) json_out(['unlimited' => true, 'plan' => $u['plan']]);
-    json_out(['unlimited' => false, 'plan' => $u ? 'free' : 'guest', 'limit' => free_limit(), 'used' => $u ? user_used_today((int)$u['id']) : null]);
+    // Free: a limit per device or account, and a higher one per network so new accounts or cleared browsers don't reset it.
+    json_out(['unlimited' => false, 'plan' => $u ? 'free' : 'guest', 'limit' => free_limit(), 'used' => $u ? user_used_today((int)$u['id']) : null, 'ipLeft' => max(0, free_ip_limit() - ip_used())]);
 }
 function count_user_task(): void
 {
-    if (!accounts_on() || !($u = current_user())) return;
+    if (!accounts_on()) return;
+    $u = current_user();
+    if (!$u || plan_rank($u['plan']) < 1 || !empty($u['demo'])) ip_count_task();
+    if (!$u) return;
     try { q('INSERT INTO user_usage (user_id, day, n) VALUES (?, UTC_DATE(), 1) ON DUPLICATE KEY UPDATE n = n + 1', [$u['id']]); } catch (Throwable $e) {}
 }
 
@@ -254,7 +268,7 @@ function plan_for_product(?string $pid): ?string
 }
 function page_checkout(string $plan): void
 {
-    $u = require_login(); check_csrf();
+    $u = require_login(); check_csrf(); demo_guard($u);
     $pid = (string)cfg('polar_product_' . $plan, '');
     if ($pid === '' || !cfg('polar_token')) { flash('Paid plans open very soon. We have noted your interest: thank you!'); q('INSERT INTO payments (event_id, user_id, type, created_at) VALUES (?, ?, ?, ?)', ['interest-' . token(8), $u['id'], 'interest.' . $plan, now()]); redirect('/pricing'); }
     if (plan_rank($u['plan']) >= plan_rank($plan) && in_array($u['plan_status'], ['active', 'trialing'], true)) { flash('You already have this plan.'); redirect('/account'); }
@@ -326,7 +340,9 @@ function page_embed(string $slug): void
     $all = tools(); if (!isset($all[$slug]) || !accounts_on()) abort(404);
     $u = one('SELECT * FROM users WHERE embed_key = ?', [preg_replace('/[^a-f0-9]/', '', (string)input('k'))]);
     if (!$u || plan_rank($u['plan']) < 2 || trim($u['embed_domains']) === '') abort(404);
-    $anc = implode(' ', array_map(fn($d) => 'https://' . $d, explode(' ', trim($u['embed_domains']))));
+    $own = (string)parse_url(base_url(), PHP_URL_HOST);
+    $anc = implode(' ', array_map(fn($d) => $d === $own ? rtrim(base_url(), '/') : 'https://' . $d, explode(' ', trim($u['embed_domains']))));
+    header_remove('X-Frame-Options'); header_remove('Cross-Origin-Opener-Policy');
     header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob: data:; worker-src 'self' blob:; frame-ancestors $anc; base-uri 'self'; form-action 'self'; object-src 'none'");
     [$name, $industry, $icon, , $blurb, , $scripts] = $all[$slug];
     stat_hit('e:' . substr($slug, 0, 18));
@@ -337,16 +353,17 @@ function page_embed(string $slug): void
 function page_admin(): void
 {
     require_admin();
-    $byPlan = []; foreach (all('SELECT plan, COUNT(*) n FROM users GROUP BY plan') as $r) $byPlan[$r['plan']] = (int)$r['n'];
+    $byPlan = []; foreach (all('SELECT plan, COUNT(*) n FROM users WHERE demo = 0 GROUP BY plan') as $r) $byPlan[$r['plan']] = (int)$r['n'];
     $price = fn($p) => (float)preg_replace('/[^\d.]/', '', (string)cfg('price_' . $p, $p === 'pro' ? '4' : '19'));
-    $paying = all("SELECT plan, COUNT(*) n FROM users WHERE plan <> 'free' AND plan_status IN ('active','trialing','canceling') GROUP BY plan");
+    $paying = all("SELECT plan, COUNT(*) n FROM users WHERE demo = 0 AND plan <> 'free' AND plan_status IN ('active','trialing','canceling') GROUP BY plan");
     $mrr = 0; foreach ($paying as $r) $mrr += $price($r['plan']) * (int)$r['n'];
     render('admin/index', ['title' => 'Admin', 'robots' => 'noindex',
-        'users' => (int)val('SELECT COUNT(*) FROM users'), 'new30' => (int)val('SELECT COUNT(*) FROM users WHERE created_at > UTC_TIMESTAMP() - INTERVAL 30 DAY'),
+        'users' => (int)val('SELECT COUNT(*) FROM users WHERE demo = 0'), 'new30' => (int)val('SELECT COUNT(*) FROM users WHERE demo = 0 AND created_at > UTC_TIMESTAMP() - INTERVAL 30 DAY'),
+        'blocked' => (int)val('SELECT COUNT(*) FROM users WHERE blocked = 1'), 'views30' => (int)val("SELECT COALESCE(SUM(n),0) FROM metrics WHERE k LIKE 'pv:%' AND day > UTC_DATE() - INTERVAL 30 DAY"),
         'byPlan' => $byPlan, 'mrr' => $mrr, 'rev30' => (int)val("SELECT COALESCE(SUM(amount),0) FROM payments WHERE type LIKE 'order.%' AND created_at > UTC_TIMESTAMP() - INTERVAL 30 DAY"),
         'revAll' => (int)val("SELECT COALESCE(SUM(amount),0) FROM payments WHERE type LIKE 'order.%'"),
         'interest' => all("SELECT type, COUNT(*) n FROM payments WHERE type LIKE 'interest.%' GROUP BY type"),
-        'recent' => all('SELECT id, email, plan, created_at FROM users ORDER BY id DESC LIMIT 8'),
+        'recent' => all('SELECT id, email, plan, created_at FROM users WHERE demo = 0 ORDER BY id DESC LIMIT 8'),
         'events' => all('SELECT p.*, u.email FROM payments p LEFT JOIN users u ON u.id = p.user_id ORDER BY p.id DESC LIMIT 10'),
         'usage' => usage()]);
 }
@@ -357,6 +374,8 @@ function page_admin_users(): void
     $sql = 'SELECT * FROM users WHERE 1'; $p = [];
     if ($s !== '') { $sql .= ' AND (email LIKE ? OR name LIKE ?)'; $p[] = "%$s%"; $p[] = "%$s%"; }
     if (isset(plans()[$plan])) { $sql .= ' AND plan = ?'; $p[] = $plan; }
+    if (input('blocked')) $sql .= ' AND blocked = 1';
+    if (!input('demo')) $sql .= ' AND demo = 0';
     render('admin/users', ['title' => 'Users · Admin', 'robots' => 'noindex', 'list' => all($sql . ' ORDER BY id DESC LIMIT 200', $p), 's' => $s, 'plan' => $plan]);
 }
 function page_admin_user(string $id): void
@@ -364,8 +383,10 @@ function page_admin_user(string $id): void
     $me = require_admin();
     $u = one('SELECT * FROM users WHERE id = ?', [(int)$id]); if (!$u) abort(404);
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-        check_csrf();
+        check_csrf(); demo_guard($me);
         $a = (string)input('a');
+        if ($a === 'block' && (int)$u['id'] !== (int)$me['id']) { q('UPDATE users SET blocked = 1, blocked_reason = ? WHERE id = ?', [str('reason', 255), $u['id']]); flash('User blocked. They are logged out and cannot log in.'); }
+        if ($a === 'unblock') { q("UPDATE users SET blocked = 0, blocked_reason = '' WHERE id = ?", [$u['id']]); flash('User unblocked.'); }
         if ($a === 'plan' && isset(plans()[input('plan')])) { q('UPDATE users SET plan = ?, plan_status = ? WHERE id = ?', [input('plan'), input('plan') === 'free' ? '' : 'manual', $u['id']]); flash('Plan changed.'); }
         elseif ($a === 'role' && in_array(input('role'), ['user', 'admin'], true) && (int)$u['id'] !== (int)$me['id']) { q('UPDATE users SET role = ? WHERE id = ?', [input('role'), $u['id']]); flash('Role changed.'); }
         elseif ($a === 'verify') { q('UPDATE users SET verified = 1, verify_token = NULL WHERE id = ?', [$u['id']]); flash('Marked as confirmed.'); }

@@ -15,7 +15,8 @@
 
   <div class="card" id="usage">
     <h3>Today's use</h3>
-    <?php if (plan_rank($u['plan']) >= 1): ?><p>Unlimited tasks on your plan. You've finished <?= (int)$used ?> today.</p>
+    <?php if (!empty($u['demo'])): ?><p>Demo accounts can use the tools for up to <?= demo_limit() ?> tasks a day per network.</p>
+    <?php elseif (plan_rank($u['plan']) >= 1): ?><p>Unlimited tasks on your plan. You've finished <?= (int)$used ?> today.</p>
     <?php else: ?><p>You've used <strong><?= min((int)$used, free_limit()) ?> of <?= free_limit() ?></strong> free tasks today. The count resets at midnight UTC.</p>
       <a class="btn sm coral" href="/pricing#pro">Get unlimited with Pro</a><?php endif; ?>
   </div>
@@ -32,6 +33,8 @@
       <?php if ($u['embed_key']): ?>
         <p class="small" style="margin-top:14px">Paste this where you want the tool. Change <code>sign-pdf</code> to any tool's address, for example <code>compress-pdf</code>, <code>redact-pdf</code> or <code>invoice</code>.</p>
         <div class="code">&lt;iframe src="<?= e(url('/embed/sign-pdf?k=' . $u['embed_key'])) ?>" style="width:100%;height:900px;border:0" title="Sign a PDF" allow="camera"&gt;&lt;/iframe&gt;</div>
+        <?php if (!empty($u['demo'])): ?><p class="small" style="margin-top:14px"><strong>Live preview</strong> of an embedded tool:</p>
+        <iframe src="<?= e('/embed/compress-pdf?k=' . $u['embed_key']) ?>" style="width:100%;height:620px;border:1px solid var(--line);border-radius:12px" title="Embedded Compress PDF preview"></iframe><?php endif; ?>
         <form method="post" action="/account/embed-key" style="margin-top:10px"><?= csrf_field() ?><button class="btn link small" type="submit">Create a new key (the old one stops working)</button></form>
       <?php endif; ?>
     <?php endif; ?>

@@ -12,14 +12,14 @@
     <div class="card"><div class="big"><?= number_format(array_sum($usage['done'])) ?></div><p class="small muted">tasks finished (all time)</p></div>
     <div class="card"><div class="big"><?= number_format($usage['done30']) ?></div><p class="small muted">tasks in 30 days</p></div>
     <div class="card"><div class="big"><?= number_format(array_sum($usage['opens'])) ?></div><p class="small muted">tool pages opened</p></div>
-    <div class="card"><div class="big"><?= $interest ? array_sum(array_column($interest, 'n')) : 0 ?></div><p class="small muted">upgrade clicks before payments were live</p></div>
+    <div class="card"><div class="big"><?= number_format($views30) ?></div><p class="small muted">page views in 30 days · <?= (int)$blocked ?> blocked users · <?= $interest ? array_sum(array_column($interest, 'n')) : 0 ?> early upgrade clicks</p></div>
   </div>
   <div class="row">
     <div class="card"><h3>Newest accounts</h3><div class="tbl-wrap"><table class="tbl">
-      <?php foreach ($recent as $r): ?><tr><td><a href="/admin/users/<?= (int)$r['id'] ?>"><?= e($r['email']) ?></a></td><td><span class="pill <?= e($r['plan']) ?>"><?= e($r['plan']) ?></span></td><td class="small muted"><?= e(substr($r['created_at'], 0, 10)) ?></td></tr><?php endforeach; ?>
+      <?php foreach ($recent as $r): ?><tr><td><a href="/admin/users/<?= (int)$r['id'] ?>"><?= e(shown_email($r['email'])) ?></a></td><td><span class="pill <?= e($r['plan']) ?>"><?= e($r['plan']) ?></span></td><td class="small muted"><?= e(substr($r['created_at'], 0, 10)) ?></td></tr><?php endforeach; ?>
       <?php if (!$recent): ?><tr><td class="muted">No accounts yet.</td></tr><?php endif; ?></table></div></div>
     <div class="card"><h3>Latest payment events</h3><div class="tbl-wrap"><table class="tbl">
-      <?php foreach ($events as $ev): ?><tr><td class="small"><?= e($ev['type']) ?></td><td class="small"><?= e($ev['email'] ?? '') ?></td><td class="small num"><?= $ev['amount'] ? $usd((int)$ev['amount']) : '' ?></td><td class="small muted"><?= e(substr($ev['created_at'], 0, 10)) ?></td></tr><?php endforeach; ?>
+      <?php foreach ($events as $ev): ?><tr><td class="small"><?= e($ev['type']) ?></td><td class="small"><?= e(shown_email((string)($ev['email'] ?? ''))) ?></td><td class="small num"><?= $ev['amount'] ? $usd((int)$ev['amount']) : '' ?></td><td class="small muted"><?= e(substr($ev['created_at'], 0, 10)) ?></td></tr><?php endforeach; ?>
       <?php if (!$events): ?><tr><td class="muted">None yet.</td></tr><?php endif; ?></table></div></div>
   </div>
   <div class="card"><h3>Tools</h3><div class="tbl-wrap"><table class="tbl"><tr><th>Tool</th><th class="num">Opened</th><th class="num">Finished</th></tr>
