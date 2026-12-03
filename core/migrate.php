@@ -2,7 +2,7 @@
 // Schema. Runs only when a database is configured, and only does work when the version changes.
 // Files are never stored. The database holds settings, anonymous daily counts, and (from v3) optional accounts:
 // email, hashed password, plan, embed settings and a daily task count. (The v3 `brand` column is unused.)
-const DB_VERSION = 6;
+const DB_VERSION = 7;
 
 function migrate(): void
 {
@@ -76,6 +76,13 @@ function migrate(): void
         // "Log out everywhere": bumping this number ends every other session of the account.
         try { db()->exec("ALTER TABLE users ADD COLUMN session_ver INT NOT NULL DEFAULT 1"); } catch (PDOException $e) {}
         try { db()->exec("ALTER TABLE users ADD COLUMN plan_period VARCHAR(10) NOT NULL DEFAULT ''"); } catch (PDOException $e) {}
+    }
+    if ($v < 7) {
+        // Beam: short-lived rooms that pass the WebRTC connection offer and answer between two devices. Files never pass through here.
+        db()->exec("CREATE TABLE IF NOT EXISTS beam_rooms (
+            code CHAR(8) NOT NULL PRIMARY KEY, token_a CHAR(32) NOT NULL, token_b CHAR(32) NULL,
+            offer MEDIUMTEXT NULL, answer MEDIUMTEXT NULL, created_at DATETIME NOT NULL, KEY (created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     }
     q("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);
 }

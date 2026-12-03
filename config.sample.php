@@ -31,6 +31,9 @@ return [
     'demo_daily_limit' => 20,               // tasks per day per network in demo accounts
     'price_pro'      => '$4',               // shown on the pricing page; set the real price in Polar
     'price_business' => '$19',
+    // Beam (device-to-device transfer). STUN servers help two devices find each other. Add a TURN server
+    // (for example from Cloudflare Calls or Metered) for networks that block direct connections:
+    // 'beam_ice' => [['urls' => ['stun:stun.cloudflare.com:3478']], ['urls' => ['turn:turn.example.com:3478'], 'username' => '...', 'credential' => '...']],
     'price_pro_yearly' => '$44',            // 1 month free
     'price_business_yearly' => '$190',      // 2 months free
 ];

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.0 (3 December 2026)
+
+- **Beam:** send files and text directly between two devices over an encrypted WebRTC data channel. Share an 8-character code, a link or a QR code; both screens show the same 4-digit safety number. Files go both ways, any type and number, with progress bars.
+- The server only relays the connection offer and answer (`POST /api/beam`, database v7 table `beam_rooms`). A room works once, is deleted as soon as the devices connect, and expires after 15 minutes. Joining is rate-limited per network.
+- STUN servers by default; add a TURN server in `beam_ice` (config) for networks that block direct connections.
+- Tested in two separate browser sessions: connected in about 1.5 seconds, files checked byte-for-byte in both directions.
+
 ## 2.8.0 (3 December 2026)
 
 - **Protect PDF:** 256-bit AES password, optional print/copy/edit restrictions, several PDFs at once. Uses QPDF compiled to WebAssembly (`assets/vendor/qpdf`, Apache-2.0 + ISC).

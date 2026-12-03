@@ -40,6 +40,7 @@ $routes = [
     ['GET', '/admin/users', 'page_admin_users'],
     ['GET|POST', '/admin/users/(\\d+)', 'page_admin_user'],
     ['POST', '/api/used', 'api_used'],
+    ['POST', '/api/beam', 'api_beam'],
     ['GET', '/sw.js', 'service_worker'],
     ['GET', '/robots.txt', 'robots_txt'],
     ['GET', '/sitemap.xml', 'sitemap_xml'],
