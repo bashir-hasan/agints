@@ -7,8 +7,12 @@
   </div>
   <aside class="privacy-card" aria-label="Privacy">
     <h3 style="margin-top:0">What happens to your file</h3>
+    <?php if ($slug === 'beam'): ?>
+    <ul><li>Goes directly between the two devices</li><li>Encrypted on the way</li><li>Never stored on any server</li><li>Only the tool name is counted</li></ul>
+    <?php else: ?>
     <ul><li>Read on this device only</li><li>Never uploaded or stored</li><li>Works offline once loaded</li><li>Only the tool name is counted</li></ul>
     <p class="small muted" style="margin:14px 0 0">Try it: load this page, turn on airplane mode, and it still works.</p>
+    <?php endif; ?>
   </aside>
 </section>
 <section class="wrap" style="padding-bottom:60px">

@@ -130,6 +130,10 @@ function tool_faq(string $slug): array
             ['Is my original changed?', 'No. You get a clean copy; the original file stays as it was.']],
         'magnifier' => [['Is the camera picture recorded?', 'No. The camera view is shown only on your screen and is never recorded or sent anywhere.']],
     ];
+    if ($slug === 'beam') return array_merge([
+        ["Is Beam free?", 'Yes. Sending and receiving is free; saving a received file counts as one of the ' . free_limit() . ' free daily tasks. Pro removes the limit.'],
+        ['Does it work offline?', 'No. Both devices need an internet connection to find each other. After that, files go directly between them.'],
+    ], $special[$slug]);
     return array_merge([
         ["Is $name free?", 'Yes. Everyone can use it free for ' . free_limit() . ' tasks a day without an account. Pro removes the limit.'],
         ['Is my file uploaded to a server?', "No. $name runs entirely in your browser. Your file is read and changed on your own device and saved straight back to it."],
