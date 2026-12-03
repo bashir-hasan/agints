@@ -284,3 +284,9 @@ document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.addEventListen
   });
   if (location.hash === '#tools' && q) setTimeout(() => q.focus({ preventScroll: true }), 300);
 })();
+
+// Copy buttons (invite link).
+document.querySelectorAll('[data-copy-btn]').forEach((b) => b.addEventListener('click', async () => {
+  const src = b.closest('.panel, .row, form, div').querySelector('[data-copy-src]') || document.querySelector('[data-copy-src]'); if (!src) return;
+  try { await navigator.clipboard.writeText(src.value); b.textContent = 'Copied'; } catch (e) { src.select(); }
+}));

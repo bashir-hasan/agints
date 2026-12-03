@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.14.0 (4 December 2026)
+
+- Invite friends: every free account has an invite link on its account page. When a friend signs up with it and confirms their email, both get 5 extra free tasks every day (up to 10 friends count). The bonus is set in Admin → Settings → General. Database v13.
+- Public changelog page (/changelog), linked in the footer as "What's new".
+
 ## 3.13.0 (4 December 2026)
 
 - Accessibility button in the top bar (Alt+A): text size up to 140%, high contrast, underlined links, readable font with WCAG 1.4.12 spacing, stop animations, big focus outline and a reading guide. Saved on the device and applied before the page draws.

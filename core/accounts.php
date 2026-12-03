@@ -5,6 +5,35 @@
 
 /* ---------- Plans ---------- */
 function free_limit(): int { return max(1, (int)cfg('free_daily_limit', 10)); }
+
+/* ---------- Invite friends ----------
+   Each friend who signs up with your link and confirms their email gives you both extra free tasks every day. */
+function invite_bonus_each(): int { return max(0, (int)cfg('invite_bonus', 5)); }
+function invite_code(int $uid): string { return base_convert((string)$uid, 10, 36) . '-' . substr(hash_hmac('sha256', 'invite' . $uid, cfg('secret', '')), 0, 6); }
+function invite_user(string $code): ?array
+{
+    if (!preg_match('/^([0-9a-z]{1,10})-([0-9a-f]{6})$/', $code, $m)) return null;
+    $uid = (int)base_convert($m[1], 36, 10); if (!$uid || !hash_equals(invite_code($uid), $code)) return null;
+    return one('SELECT id, name FROM users WHERE id = ? AND blocked = 0 AND demo = 0', [$uid]) ?: null;
+}
+function invites_confirmed(int $uid): int { return (int)val('SELECT COUNT(*) FROM users WHERE ref_by = ? AND verified = 1 AND blocked = 0', [$uid]); }
+function user_free_limit(?array $u): int
+{
+    if (!$u || !empty($u['demo'])) return free_limit();
+    $b = invite_bonus_each(); $mine = min(10, invites_confirmed((int)$u['id'])) * $b;
+    $given = (!empty($u['ref_by']) && !empty($u['verified'])) ? $b : 0;
+    return free_limit() + $mine + $given;
+}
+function page_invite(string $code): void
+{
+    $who = invite_user($code);
+    if ($who && !current_user()) {
+        setcookie('agref', $code, ['expires' => time() + 30 * 86400, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']);
+        flash(($who['name'] ? explode(' ', trim($who['name']))[0] : 'A friend') . ' invited you to Agints. Create a free account and confirm your email: you both get ' . invite_bonus_each() . ' extra free tasks every day.');
+        redirect('/signup');
+    }
+    redirect('/');
+}
 function plans(): array
 {
     $p = [
@@ -147,8 +176,10 @@ function page_signup(): void
         elseif (!input('agree')) $err = 'Please accept the terms and privacy policy.';
         else {
             $tok = token(24);
+            $ref = !empty($_COOKIE['agref']) ? invite_user((string)$_COOKIE['agref']) : null;
             $id = insert('users', ['email' => $email, 'name' => $name, 'pass_hash' => password_hash($pass, PASSWORD_DEFAULT),
-                'role' => is_admin_email($email) ? 'admin' : 'user', 'verify_token' => $tok, 'created_at' => now()]);
+                'role' => is_admin_email($email) ? 'admin' : 'user', 'verify_token' => $tok, 'created_at' => now(), 'ref_by' => $ref ? (int)$ref['id'] : null]);
+            if ($ref) setcookie('agref', '', ['expires' => time() - 3600, 'path' => '/']);
             send_mail($email, 'Confirm your Agints account', "Hi" . ($name ? " $name" : '') . ",\n\nConfirm your email address for Agints:\n" . url('/verify/' . $tok) . "\n\nIf you didn't sign up, you can ignore this email.\n\nAgints · Everyday tools that never upload your files");
             log_in(one('SELECT * FROM users WHERE id = ?', [$id]));
             flash('Welcome to Agints! We sent you an email to confirm your address.');
@@ -297,7 +328,7 @@ function api_quota(): void
     if ($u && !empty($u['demo'])) json_out(['unlimited' => false, 'plan' => 'demo', 'batch' => plan_rank($u['plan']) >= 1, 'limit' => demo_limit(), 'used' => ip_used(), 'ipLeft' => null]);
     if ($u && plan_rank($u['plan']) >= 1) json_out(['unlimited' => true, 'batch' => true, 'plan' => $u['plan']]);
     // Free: a limit per device or account, and a higher one per network so new accounts or cleared browsers don't reset it.
-    json_out(['unlimited' => false, 'batch' => false, 'plan' => $u ? 'free' : 'guest', 'limit' => free_limit(), 'used' => $u ? user_used_today((int)$u['id']) : null, 'ipLeft' => max(0, free_ip_limit() - ip_used())]);
+    json_out(['unlimited' => false, 'batch' => false, 'plan' => $u ? 'free' : 'guest', 'limit' => user_free_limit($u), 'used' => $u ? user_used_today((int)$u['id']) : null, 'ipLeft' => max(0, free_ip_limit() - ip_used())]);
 }
 function count_user_task(): void
 {

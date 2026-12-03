@@ -17,6 +17,7 @@ function settings_schema(): array
     return [
         'general' => ['General', [
             'free_daily_limit' => ['int', 'Free tasks a day per device or account', 1, 1000, 10],
+            'invite_bonus' => ['int', 'Extra free tasks a day for each friend invited (both people get them; up to 10 friends count)', 0, 100, 5],
             'free_ip_daily_limit' => ['int', 'Free tasks a day per network (shared Wi-Fi)', 1, 5000, 30],
             'business_seats' => ['int', 'Team seats on Business', 1, 100, 5],
             'demo_on' => ['bool', 'Show the demo accounts (/demo) for reviewers', true],

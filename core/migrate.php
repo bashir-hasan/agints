@@ -2,7 +2,7 @@
 // Schema. Runs only when a database is configured, and only does work when the version changes.
 // Files are never stored. The database holds settings, anonymous daily counts, and (from v3) optional accounts:
 // email, hashed password, plan, embed settings and a daily task count. (The v3 `brand` column is unused.)
-const DB_VERSION = 12;
+const DB_VERSION = 13;
 
 function migrate(): void
 {
@@ -116,6 +116,10 @@ function migrate(): void
     if ($v < 12) {
         // Two-step sign-in (authenticator app). The secret is encrypted; recovery codes are hashed.
         try { db()->exec("ALTER TABLE users ADD COLUMN totp_secret VARCHAR(255) NULL, ADD COLUMN totp_on TINYINT(1) NOT NULL DEFAULT 0, ADD COLUMN totp_last INT UNSIGNED NOT NULL DEFAULT 0, ADD COLUMN totp_recovery TEXT NULL"); } catch (PDOException $e) {}
+    }
+    if ($v < 13) {
+        // Who invited this user (invite links). Bonus free tasks are worked out from this.
+        try { db()->exec("ALTER TABLE users ADD COLUMN ref_by INT UNSIGNED NULL, ADD INDEX (ref_by)"); } catch (PDOException $e) {}
     }
     q("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);
 }

@@ -122,7 +122,7 @@ if ($isTool) {
 </main>
 <?php if (empty($bare)): ?><footer><div class="wrap">
   <div><strong>Agints</strong> · Everyday tools that never upload your files · No sign-up, no ads.</div>
-  <div><a href="/about">About</a><a href="/blog">Blog</a><a href="/pricing">Pricing</a><?php if (demo_on()): ?><a href="/demo">Demo</a><?php endif; ?><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a><a href="/games">Games</a><a href="/extension">Browser extension</a><a href="/accessibility">Accessibility</a><a href="/stats">Usage</a><a href="https://github.com/bashir-hasan/agints" rel="noopener">Source code</a></div>
+  <div><a href="/about">About</a><a href="/blog">Blog</a><a href="/pricing">Pricing</a><?php if (demo_on()): ?><a href="/demo">Demo</a><?php endif; ?><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a><a href="/games">Games</a><a href="/extension">Browser extension</a><a href="/accessibility">Accessibility</a><a href="/changelog">What's new</a><a href="/stats">Usage</a><a href="https://github.com/bashir-hasan/agints" rel="noopener">Source code</a></div>
 </div></footer><?php endif; ?>
 </body>
 </html>

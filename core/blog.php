@@ -177,7 +177,7 @@ function sitemap_xml(): void
     foreach (array_keys(tools()) as $s) $urls[] = [tool_url($s), $mod, '0.9'];
     $urls[] = ['/blog', $mod, '0.8'];
     foreach (blog_posts() as $p) $urls[] = ['/blog/' . $p['slug'], $p['updated'] ?: $p['date'], '0.7'];
-    foreach (['/games', '/extension', '/accessibility', '/lab', '/refund', '/pricing', '/about', '/stats', '/privacy', '/terms'] as $p) $urls[] = [$p, $mod, '0.5'];
+    foreach (['/games', '/extension', '/accessibility', '/changelog', '/lab', '/refund', '/pricing', '/about', '/stats', '/privacy', '/terms'] as $p) $urls[] = [$p, $mod, '0.5'];
     foreach ($urls as [$u, $d, $pr]) echo '<url><loc>' . e(url($u)) . '</loc><lastmod>' . e($d) . '</lastmod><priority>' . $pr . '</priority></url>';
     echo '</urlset>';
 }
@@ -201,4 +201,14 @@ function llms_full_txt(): void
         foreach (tool_faq($s) as [$q, $a]) echo "Q: $q\nA: $a\n\n";
     }
     foreach (blog_posts() as $p) echo "## {$p['title']}\n\nURL: " . url('/blog/' . $p['slug']) . "\n\n" . trim($p['body']) . "\n\n";
+}
+
+/* What's new: the CHANGELOG, as a public page. */
+function page_changelog(): void
+{
+    $md = (string)@file_get_contents(ROOT . '/CHANGELOG.md');
+    $md = preg_replace('/^# Changelog\s*/', '', $md);
+    $md = preg_replace('/^## (\d+\.\d+\.\d+) \(([^)]+)\)/m', '## Version $1 · $2', $md);
+    [$html] = md_render($md);
+    render('changelog', ['title' => "What's new", 'desc' => 'Every change to Agints, newest first.', 'html' => $html]);
 }

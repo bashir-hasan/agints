@@ -1,6 +1,6 @@
 <?php
 $p = plans()[$u['plan']] ?? plans()['free']; $paid = $u['plan'] !== 'free'; $unl = plan_rank($u['plan']) >= 1 || !empty($u['demo']);
-$lim = !empty($u['demo']) ? demo_limit() : free_limit(); $usedN = (int)$used; $frac = $unl ? 1 : min(1, $usedN / max(1, $lim));
+$lim = !empty($u['demo']) ? demo_limit() : user_free_limit($u); $usedN = (int)$used; $frac = $unl ? 1 : min(1, $usedN / max(1, $lim));
 $wmax = max(1, max($week)); $first = trim((string)$u['name']) !== '' ? explode(' ', trim($u['name']))[0] : '';
 $status = ['active' => 'Active', 'trialing' => 'Trial', 'canceling' => 'Cancelled', 'refunded' => 'Refunded', 'revoked' => 'Ended', 'manual' => 'Set by Agints', 'past_due' => 'Payment problem: please update your card', 'team' => 'Team seat'];
 ?>
@@ -59,6 +59,14 @@ $status = ['active' => 'Active', 'trialing' => 'Trial', 'canceling' => 'Cancelle
         <label class="small"><input type="checkbox" name="agree" value="1" required> I understand my paid plan ends now<?= $refund['left'] > 0 ? ' and the payment goes back to my card' : '' ?>.</label>
         <div><button class="btn sm" type="submit"><?= $refund['left'] > 0 ? 'Refund my payment' : 'End my plan now' ?></button></div>
       </form>
+    </div>
+    <?php endif; ?>
+
+    <?php if (empty($u['demo']) && plan_rank($u['plan']) < 1 && invite_bonus_each() > 0): $inv = url('/r/' . invite_code((int)$u['id'])); $nInv = invites_confirmed((int)$u['id']); ?>
+    <div class="panel reveal stack" id="invite">
+      <h2 style="font-size:1.3rem;margin:0">Invite friends, get more free tasks</h2>
+      <p class="muted" style="margin:0">For every friend who signs up with your link and confirms their email, you both get <strong><?= invite_bonus_each() ?> extra free tasks every day</strong>. <?= $nInv ? 'You have ' . $nInv . ' confirmed friend' . ($nInv === 1 ? '' : 's') . ': ' . user_free_limit($u) . ' free tasks a day.' : '' ?></p>
+      <div class="row" style="grid-template-columns:1fr auto;align-items:end"><div class="field" style="margin:0"><label for="inv-link">Your invite link</label><input id="inv-link" value="<?= e($inv) ?>" readonly data-copy-src></div><button class="btn sm" type="button" data-copy-btn>Copy link</button></div>
     </div>
     <?php endif; ?>
 
