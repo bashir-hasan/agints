@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.4.1 (4 December 2026)
+
+- **Fix: Upgrade and Billing buttons did nothing in Chrome.** The security policy only allowed forms to lead to agints.tech, and Chrome also applies that rule to the redirect to Polar's checkout and customer portal, so it silently stopped the payment step. Polar's addresses (`https://polar.sh`, `https://*.polar.sh`) are now allowed for form redirects. Found during the first live checkout test.
+
 ## 3.4.0 (4 December 2026)
 
 - **Admin → Settings** (`/admin/settings`): change the site without editing `config.php`. Saved values override `config.php`; "Reset" goes back to it. The database login, admin key and base URL stay file-only.

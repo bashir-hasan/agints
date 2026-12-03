@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '3.4.0';
+const APP_VERSION = '3.4.1';
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 
@@ -153,9 +153,10 @@ function analytics_hosts(): array
 function security_headers(): void
 {
     // No inline scripts, no CDNs. 'wasm-unsafe-eval' only allows WebAssembly (used by OCR), not eval().
+    // form-action includes Polar: Upgrade and Billing buttons post here and are then sent on to Polar's checkout and portal.
     // Analytics hosts are allowed only when an admin turned Google Analytics or Plausible on, and never on admin pages.
     [$as, $ac, $ai] = analytics_hosts();
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:$ai; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'$as; connect-src 'self' blob: data:$ac; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'");
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:$ai; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'$as; connect-src 'self' blob: data:$ac; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://polar.sh https://*.polar.sh; object-src 'none'");
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: DENY');
     header('Cross-Origin-Opener-Policy: same-origin');
