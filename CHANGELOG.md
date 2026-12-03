@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.5.0 (4 December 2026)
+
+- Refund policy: full refund within 24 hours of a payment, shown on the pricing page and in the terms.
+- Refunds from Polar (`order.refunded` webhook) are recorded in Admin as negative amounts, so "Paid, 30 days" and the daily revenue chart are net of refunds. Partial refunds are counted once.
+- A full refund ends the subscription straight away (Polar revokes it and the account returns to Free). Can be turned off in Admin → Settings → Payments.
+- Database v10: payments remember their Polar order.
+
 ## 3.4.2 (4 December 2026)
 
 - Account page: a cancelled plan now reads "Cancelled · ends 4 Jan 2027" instead of "… · renews …".

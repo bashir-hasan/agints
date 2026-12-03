@@ -2,7 +2,7 @@
 // Schema. Runs only when a database is configured, and only does work when the version changes.
 // Files are never stored. The database holds settings, anonymous daily counts, and (from v3) optional accounts:
 // email, hashed password, plan, embed settings and a daily task count. (The v3 `brand` column is unused.)
-const DB_VERSION = 9;
+const DB_VERSION = 10;
 
 function migrate(): void
 {
@@ -104,6 +104,10 @@ function migrate(): void
             description VARCHAR(320) NOT NULL DEFAULT '', body MEDIUMTEXT NULL, tool VARCHAR(40) NOT NULL DEFAULT '',
             date DATE NOT NULL, status VARCHAR(12) NOT NULL DEFAULT 'published', created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    }
+    if ($v < 10) {
+        // Which Polar order a payment event belongs to, so partial refunds are counted once.
+        try { db()->exec("ALTER TABLE payments ADD COLUMN ref VARCHAR(80) NULL, ADD INDEX (ref)"); } catch (PDOException $e) {}
     }
     q("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);
 }

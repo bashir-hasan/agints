@@ -1,4 +1,4 @@
-<?php $usd = fn($c) => '$' . number_format($c / 100, 2); ?>
+<?php $usd = fn($c) => ($c < 0 ? '−$' : '$') . number_format(abs($c) / 100, 2); ?>
 <?php
 $spark = function (array $vals, string $color): string {
     $max = max(1, ...$vals); $n = count($vals); $pts = [];

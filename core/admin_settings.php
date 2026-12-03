@@ -24,6 +24,7 @@ function settings_schema(): array
             'polar_sandbox' => ['bool', 'Use Polar sandbox (test payments)', false],
             'polar_token' => ['secret', 'Polar organization access token', ''],
             'polar_webhook_secret' => ['secret', 'Polar webhook secret (filled in automatically by "Create webhook")', ''],
+            'refund_revokes' => ['bool', 'A full refund in Polar ends the plan straight away', true],
             'polar_product_pro' => ['pattern', 'Pro monthly product ID', $id, ''],
             'polar_product_pro_yearly' => ['pattern', 'Pro yearly product ID', $id, ''],
             'polar_product_business' => ['pattern', 'Business monthly product ID', $id, ''],
@@ -121,7 +122,7 @@ function admin_polar(): void
             foreach ($r['items'] ?? [] as $w) $items[] = ['id' => $w['id'], 'url' => $w['url'], 'events' => count($w['events'] ?? []), 'enabled' => $w['enabled'] ?? true, 'ours' => rtrim($w['url'], '/') === $mine];
             json_out(['items' => $items, 'url' => $mine]);
         case 'create-webhook':
-            $events = ['subscription.created', 'subscription.updated', 'subscription.active', 'subscription.canceled', 'subscription.uncanceled', 'subscription.revoked', 'order.paid'];
+            $events = ['subscription.created', 'subscription.updated', 'subscription.active', 'subscription.canceled', 'subscription.uncanceled', 'subscription.revoked', 'order.paid', 'order.refunded'];
             $r = polar('POST', '/webhooks/endpoints', ['url' => url('/webhooks/polar'), 'format' => 'raw', 'events' => $events]);
             if (empty($r['id'])) json_out(['error' => 'Polar did not create the webhook. Your token needs the webhooks:write permission.'], 400);
             if (!empty($r['secret'])) cfg_save('polar_webhook_secret', (string)$r['secret']);

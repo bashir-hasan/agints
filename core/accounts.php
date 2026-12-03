@@ -361,7 +361,16 @@ function webhook_polar(): void
     }
     if ($type === 'order.paid' || $type === 'order.created') {
         $amt = (int)($d['total_amount'] ?? ($d['net_amount'] ?? ($d['amount'] ?? 0)));
-        q('UPDATE payments SET amount = ?, currency = ? WHERE event_id = ?', [$amt, strtolower((string)($d['currency'] ?? 'usd')), $id]);
+        q('UPDATE payments SET amount = ?, currency = ?, ref = ? WHERE event_id = ?', [$amt, strtolower((string)($d['currency'] ?? 'usd')), $d['id'] ?? null, $id]);
+    }
+    if ($type === 'order.refunded' && !empty($d['id'])) {
+        // Polar sends the order's total refunded so far; record only what is new, as a negative amount.
+        $total = (int)($d['refunded_amount'] ?? 0) + (int)($d['refunded_tax_amount'] ?? 0);
+        $before = -(int)val("SELECT COALESCE(SUM(amount),0) FROM payments WHERE ref = ? AND type = 'order.refunded'", [$d['id']]);
+        q('UPDATE payments SET amount = ?, currency = ?, ref = ? WHERE event_id = ?', [-max(0, $total - $before), strtolower((string)($d['currency'] ?? 'usd')), $d['id'], $id]);
+        // A full refund ends the subscription straight away; Polar then sends subscription.revoked and the account goes to Free.
+        if (($d['status'] ?? '') === 'refunded' && !empty($d['subscription_id']) && cfg('refund_revokes', true))
+            polar('DELETE', '/subscriptions/' . rawurlencode((string)$d['subscription_id']));
     }
     http_response_code(202);
 }
