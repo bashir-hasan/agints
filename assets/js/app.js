@@ -7,6 +7,18 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
 
+  // Anonymous usage count: when a task finishes, send only the tool's name. Never file names or content.
+  let lastUse = 0;
+  const used = () => {
+    const now = Date.now(); if (now - lastUse < 3000) return; lastUse = now;
+    const slug = location.pathname.replace(/^\/|\/$/g, ''); if (!slug || !navigator.sendBeacon) return;
+    try { navigator.sendBeacon('/api/used', new Blob([JSON.stringify({ t: slug })], { type: 'application/json' })); } catch (e) {}
+  };
+  window.agintsUsed = used;
+  const nativeClick = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () { if (this.download && /^blob:/.test(this.href)) used(); return nativeClick.call(this); };
+  document.addEventListener('click', (ev) => { const a = ev.target.closest && ev.target.closest('a[download]'); if (a && /^blob:/.test(a.href)) used(); }, true);
+
   // Service worker for offline use and installing as an app
   if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 

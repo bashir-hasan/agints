@@ -55,7 +55,7 @@ async function run(files) {
     const c = Math.round(conf / jobs.length);
     $('[data-conf]').textContent = !ta.value.trim() ? 'No text was found. Try a sharper, straighter photo with good light, or check the language.'
       : c < 60 ? `Low confidence (${c}%). Check the text carefully; a sharper photo or the right language helps.` : `Confidence ${c}%. Always check names and numbers.`;
-    progress(1, 'Done.'); result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    progress(1, 'Done.'); window.agintsUsed && window.agintsUsed(); result.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) { say(e.message && !/^\d/.test(e.message) ? e.message : 'Something went wrong reading that file.'); prog.classList.add('hidden'); }
   busy = false;
 }

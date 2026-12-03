@@ -13,12 +13,14 @@ $routes = [
     ['GET', '/terms', fn() => render('terms', ['title' => 'Terms'])],
     ['GET', '/about', fn() => render('about', ['title' => 'About'])],
     ['GET', '/setup', 'page_setup'],
+    ['GET', '/stats', 'page_stats'],
+    ['POST', '/api/used', 'api_used'],
     ['GET', '/sw.js', 'service_worker'],
     ['GET', '/robots.txt', function () { header('Content-Type: text/plain'); echo "User-agent: *\nDisallow: /setup\nSitemap: " . url('/sitemap.xml') . "\n"; }],
     ['GET', '/sitemap.xml', function () {
         header('Content-Type: application/xml');
         echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
-        foreach (array_merge(['/'], array_map('tool_url', array_keys(tools())), ['/about', '/privacy', '/terms']) as $p) echo '<url><loc>' . e(url($p)) . '</loc></url>';
+        foreach (array_merge(['/'], array_map('tool_url', array_keys(tools())), ['/about', '/stats', '/privacy', '/terms']) as $p) echo '<url><loc>' . e(url($p)) . '</loc></url>';
         echo '</urlset>';
     }],
 ];

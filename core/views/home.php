@@ -10,7 +10,8 @@ foreach (tools() as $slug => $t) $groups[] = [$slug, $t];
     <a class="btn coral" href="#tools">See all tools</a>
     <a class="btn ghost" href="/privacy">How it stays private</a>
   </div>
-  <div class="promise"><span>No account</span><span>Files never leave your device</span><span>Works offline once loaded</span><span>Open source</span></div>
+  <?php $u = usage(); $n = array_sum($u['done']); ?>
+  <div class="promise"><?php if ($n >= 100): ?><span><a href="/stats"><?= number_format($n) ?> tasks done so far</a></span><?php endif; ?><span>No account</span><span>Files never leave your device</span><span>Works offline once loaded</span><span>Open source</span></div>
 </div></section>
 
 <section class="wrap" id="tools">

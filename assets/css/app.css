@@ -282,3 +282,5 @@ input[type=color]{height:48px;padding:4px}
 .lptext{white-space:pre-wrap;line-height:1.5;font-weight:500;overflow-wrap:anywhere}
 .lp.yb{background:#000;color:#ffe14d;border-color:#000}
 .lp.yb .btn.ghost{color:#ffe14d;box-shadow:inset 0 0 0 1.5px #ffe14d}
+.big{font:800 2.2rem/1.1 'Bricolage Grotesque',sans-serif}
+.credits{font-size:.92rem}.credits td,.credits th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}

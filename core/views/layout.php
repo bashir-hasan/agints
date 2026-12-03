@@ -38,7 +38,7 @@
 </main>
 <footer><div class="wrap">
   <div><strong>Agints</strong> · Everyday tools that never upload your files · No sign-up, no ads.</div>
-  <div><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://github.com/bashir-hasan/agints" rel="noopener">Source code</a></div>
+  <div><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/stats">Usage</a><a href="https://github.com/bashir-hasan/agints" rel="noopener">Source code</a></div>
 </div></footer>
 </body>
 </html>

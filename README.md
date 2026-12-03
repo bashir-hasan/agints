@@ -23,6 +23,14 @@ Live at **https://agints.tech**.
 
 See the [CHANGELOG](CHANGELOG.md) for details.
 
+## What we built, and what we used
+
+The product, tool designs and privacy approach are original to Agints. Inside the tools, open-source libraries do the heavy lifting (pdf.js, pdf-lib, tesseract.js, Mediabunny, heic-to/libheif, exifr, qrcode-generator). Each is stored in `assets/vendor/` with its licence, used unmodified, and credited on https://agints.tech/about#built-with. Agints was built by its founder with help from AI coding assistants (Anthropic's Claude).
+
+## Usage numbers
+
+Anonymous daily counts per tool (page opens and finished tasks, tool name only) are public at https://agints.tech/stats.
+
 ## How it is built
 
 - PHP 8 + vanilla JavaScript, no frameworks.

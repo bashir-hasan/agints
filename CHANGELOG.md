@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0 (3 December 2026)
+
+- Public usage page `/stats`: anonymous counts of tool page opens and finished tasks (tool name only, no IPs or content). Homepage shows the total once it passes 100.
+- About page: who it helps, how it will sustain itself, roadmap, and a "built with" section crediting every library and disclosing AI-assisted development.
+- Privacy page updated to describe the finished-task count.
+
 ## 2.0.0 (3 December 2026)
 
 Agints is now a set of private, browser-only everyday tools.

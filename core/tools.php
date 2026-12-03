@@ -60,6 +60,33 @@ function page_tool(string $slug): void
     render('tools/' . $slug, ['title' => $name, 'desc' => $blurb, 'industry' => $industry, 'icon' => $icon, 'slug' => $slug, 'scripts' => $scripts]);
 }
 
+/* A finished task: the browser sends only the tool's name. */
+function api_used(): void
+{
+    $d = json_decode((string)file_get_contents('php://input', false, null, 0, 200), true);
+    $slug = is_array($d) ? (string)($d['t'] ?? '') : '';
+    if (isset(tools()[$slug])) stat_hit('d:' . $slug);
+    http_response_code(204);
+}
+
+/* Public usage numbers: evidence of real use, with nothing personal in them. */
+function usage(): array
+{
+    $u = ['opens' => [], 'done' => [], 'opens30' => 0, 'done30' => 0, 'since' => null];
+    if (!db_on()) return $u;
+    try {
+        foreach (all('SELECT agent, SUM(n) n, SUM(CASE WHEN day >= UTC_DATE() - INTERVAL 30 DAY THEN n ELSE 0 END) n30 FROM stats GROUP BY agent') as $r) {
+            $done = str_starts_with($r['agent'], 'd:'); $slug = $done ? substr($r['agent'], 2) : $r['agent'];
+            if (!isset(tools()[$slug])) continue;
+            $u[$done ? 'done' : 'opens'][$slug] = (int)$r['n'];
+            $u[$done ? 'done30' : 'opens30'] += (int)$r['n30'];
+        }
+        $u['since'] = val('SELECT MIN(day) FROM stats');
+    } catch (Throwable $e) {}
+    return $u;
+}
+function page_stats(): void { render('stats', ['title' => 'Usage', 'desc' => 'Live, anonymous usage numbers for every Agints tool.', 'u' => usage()]); }
+
 /* Admin: anonymous page counts, for the owner only. */
 function page_setup(): void
 {

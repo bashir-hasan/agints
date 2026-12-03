@@ -71,7 +71,7 @@
       lpt.textContent = text || 'No words were found. Hold the phone steady, use the light, and try again closer.';
       $('[data-lpnote]').textContent = text && data.confidence < 60 ? 'Some words may be wrong. Check important numbers, like doses, against the label.' : '';
       lp.classList.remove('hidden'); lpt.style.fontSize = size + 'em'; lp.scrollIntoView({ behavior: 'smooth' }); lpt.focus({ preventScroll: true });
-      ptext.textContent = 'Done.';
+      ptext.textContent = 'Done.'; window.agintsUsed && window.agintsUsed();
     } catch (e) { ptext.textContent = 'Could not read the text. Try again.'; }
     bRead.disabled = false;
   });

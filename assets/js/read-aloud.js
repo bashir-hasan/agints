@@ -75,7 +75,7 @@ function speakNext() {
 function play() {
   if (!synth) { voiceNote(); return; }
   if (!sents.length || ta.dataset.dirty) { const t = ta.value.trim(); if (!t) { note('Choose a file or paste some text first.'); return; } show(t); delete ta.dataset.dirty; }
-  note(''); synth.cancel(); playing = true; ui(); speakNext();
+  note(''); synth.cancel(); playing = true; ui(); speakNext(); window.agintsUsed && window.agintsUsed();
 }
 function restart() { synth.cancel(); setTimeout(speakNext, 50); }
 function stop() { playing = false; synth && synth.cancel(); ui(); sentsEl.querySelectorAll('.on').forEach(x => x.classList.remove('on')); }
