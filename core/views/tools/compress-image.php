@@ -4,7 +4,7 @@
     <p class="muted">Make JPG, PNG and WebP photos smaller for email, forms and websites. Pick a quality, or a size limit like "under 200 KB". <strong>Your photos never leave this device.</strong></p>
   </div>
   <div class="card stack">
-    <div class="drop" tabindex="0" role="button" data-pick><strong>Choose or drop photos</strong><br><span class="small muted">JPG, PNG, WebP · as many as you like</span><input type="file" accept="image/*" multiple hidden></div>
+    <div class="drop" tabindex="0" role="button" data-pick><strong>Choose or drop photos</strong><br><span class="small muted">JPG, PNG, WebP · up to 3 at a time free, any number with Pro</span><input type="file" accept="image/*" multiple hidden></div>
     <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="small" style="font-weight:600;margin-bottom:6px">How small?</legend>
       <div class="checks"><label><input type="radio" name="cmode" value="size" checked> Under a size limit</label><label><input type="radio" name="cmode" value="quality"> Choose a quality</label></div></fieldset>
     <div class="row">

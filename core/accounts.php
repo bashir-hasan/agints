@@ -10,12 +10,14 @@ function plans(): array
     return [
         'free' => ['name' => 'Free', 'price' => '$0', 'per' => 'forever', 'blurb' => 'Try every tool, no account needed.', 'features' => [
             free_limit() . ' free tasks a day',
+            'Up to 3 files at a time',
             'All ' . count(tools()) . ' tools',
             'No account needed',
             'Files never leave your device',
         ]],
         'pro' => ['name' => 'Pro', 'price' => (string)cfg('price_pro', '$4'), 'per' => 'per month', 'blurb' => 'For people who use it every day.', 'features' => [
             'Unlimited tasks',
+            'Batch mode: any number of files at once',
             'All ' . count(tools()) . ' tools',
             'Files never leave your device',
         ]],
@@ -243,10 +245,10 @@ function user_used_today(int $uid): int { return (int)val('SELECT n FROM user_us
 function api_quota(): void
 {
     $u = current_user();
-    if ($u && !empty($u['demo'])) json_out(['unlimited' => false, 'plan' => 'demo', 'limit' => demo_limit(), 'used' => ip_used(), 'ipLeft' => null]);
-    if ($u && plan_rank($u['plan']) >= 1) json_out(['unlimited' => true, 'plan' => $u['plan']]);
+    if ($u && !empty($u['demo'])) json_out(['unlimited' => false, 'plan' => 'demo', 'batch' => plan_rank($u['plan']) >= 1, 'limit' => demo_limit(), 'used' => ip_used(), 'ipLeft' => null]);
+    if ($u && plan_rank($u['plan']) >= 1) json_out(['unlimited' => true, 'batch' => true, 'plan' => $u['plan']]);
     // Free: a limit per device or account, and a higher one per network so new accounts or cleared browsers don't reset it.
-    json_out(['unlimited' => false, 'plan' => $u ? 'free' : 'guest', 'limit' => free_limit(), 'used' => $u ? user_used_today((int)$u['id']) : null, 'ipLeft' => max(0, free_ip_limit() - ip_used())]);
+    json_out(['unlimited' => false, 'batch' => false, 'plan' => $u ? 'free' : 'guest', 'limit' => free_limit(), 'used' => $u ? user_used_today((int)$u['id']) : null, 'ipLeft' => max(0, free_ip_limit() - ip_used())]);
 }
 function count_user_task(): void
 {

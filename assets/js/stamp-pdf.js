@@ -1,28 +1,34 @@
 // Page numbers & watermark: drawn onto the PDF with pdf-lib in your browser. Nothing is uploaded.
-import { kb, dropzone, saveLink } from '/assets/js/zip.js';
+import { makeZip, kb, dropzone, saveLink } from '/assets/js/zip.js';
 const $ = (s) => document.querySelector(s);
 const msg = $('[data-msg]'), run = $('[data-run]'), out = $('[data-out]');
-let bytes = null, base = 'document';
+let docs = []; // [{ name, bytes, pages }]
 const sync = () => { $('[data-nbox]').hidden = !$('[data-on-num]').checked; $('[data-wbox]').hidden = !$('[data-on-wm]').checked; };
 ['[data-on-num]', '[data-on-wm]'].forEach(s => $(s).addEventListener('change', sync)); sync();
 $('[data-op]').addEventListener('input', () => { $('[data-opv]').textContent = $('[data-op]').value + '%'; });
 
-dropzone($('[data-pick]'), async ([f]) => {
-  if (!f) return; out.replaceChildren(); bytes = null; run.disabled = true;
-  try {
-    const b = new Uint8Array(await f.arrayBuffer()), d = await PDFLib.PDFDocument.load(b);
-    bytes = b; base = f.name.replace(/\.pdf$/i, ''); msg.textContent = `${f.name} · ${kb(f.size)} · ${d.getPageCount()} pages`; run.disabled = false;
-  } catch (e) { msg.textContent = /encrypt/i.test(String(e)) ? 'This PDF is password-protected, so it can\'t be changed here.' : 'This file could not be opened as a PDF.'; }
+dropzone($('[data-pick]'), async (fs) => {
+  const pdfs = fs.filter(f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)); if (!pdfs.length) return;
+  if (!window.agintsBatch(pdfs.length)) return;
+  out.replaceChildren(); docs = []; run.disabled = true; const bad = [];
+  for (const f of pdfs) {
+    try { const b = new Uint8Array(await f.arrayBuffer()), d = await PDFLib.PDFDocument.load(b); docs.push({ name: f.name.replace(/\.pdf$/i, ''), bytes: b, pages: d.getPageCount(), size: f.size }); }
+    catch (e) { bad.push(f.name + (/encrypt/i.test(String(e)) ? ' (password-protected)' : ' (not a readable PDF)')); }
+  }
+  msg.textContent = docs.map(d => `${d.name}.pdf · ${kb(d.size)} · ${d.pages} pages`).join('\n') + (bad.length ? '\nSkipped: ' + bad.join(', ') : '');
+  msg.style.whiteSpace = 'pre-line'; run.disabled = !docs.length;
 });
 const hex = (h) => { const n = parseInt(h.slice(1), 16); return PDFLib.rgb((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
 
 run.addEventListener('click', async () => {
-  if (!bytes || !window.agintsAllow()) return;
+  if (!docs.length || !window.agintsAllow() || !window.agintsBatch(docs.length)) return;
   const doNum = $('[data-on-num]').checked, doWm = $('[data-on-wm]').checked;
   if (!doNum && !doWm) { msg.textContent = 'Choose page numbers, a watermark, or both.'; return; }
   run.disabled = true; out.replaceChildren();
+  const made = [];
   try {
-    const pdf = await PDFLib.PDFDocument.load(bytes), font = await pdf.embedFont(PDFLib.StandardFonts.Helvetica), bold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
+   for (const doc of docs) {
+    const pdf = await PDFLib.PDFDocument.load(doc.bytes), font = await pdf.embedFont(PDFLib.StandardFonts.Helvetica), bold = await pdf.embedFont(PDFLib.StandardFonts.HelveticaBold);
     const pages = pdf.getPages(), total = pages.length, start = Math.max(0, parseInt($('[data-start]').value, 10) || 1), skip = $('[data-skip]').checked;
     const fmt = $('[data-fmt]').value, pos = $('[data-pos]').value, fs = +$('[data-fs]').value;
     const text = $('[data-wtext]').value.trim(), wfs = +$('[data-wfs]').value, op = +$('[data-op]').value / 100, color = hex($('[data-wcol]').value), tile = $('[data-wlayout]').value === 'tile';
@@ -43,8 +49,12 @@ run.addEventListener('click', async () => {
         page.drawText(label, { x, y, size: fs, font, color: PDFLib.rgb(0.1, 0.1, 0.12) });
       }
     });
-    const blob = new Blob([await pdf.save()], { type: 'application/pdf' }), a = saveLink(blob, base + (doNum && doWm ? '-numbered-watermarked' : doNum ? '-numbered' : '-watermarked') + '.pdf');
-    a.classList.add('coral'); out.append(a); msg.textContent = `Done: ${total} pages, ${kb(blob.size)}.`; a.click();
+    const blob = new Blob([await pdf.save()], { type: 'application/pdf' });
+    made.push({ name: doc.name + (doNum && doWm ? '-numbered-watermarked' : doNum ? '-numbered' : '-watermarked') + '.pdf', data: blob });
+   }
+    if (made.length === 1) { const a = saveLink(made[0].data, made[0].name); a.classList.add('coral'); out.append(a); a.click(); }
+    else { for (const m of made) out.append(saveLink(m.data, m.name)); const z = saveLink(await makeZip(made), 'pdfs-numbered.zip', 'Download all as ZIP'); z.classList.add('coral'); out.prepend(z); }
+    msg.textContent = `Done: ${made.length} PDF${made.length > 1 ? 's' : ''}.`;
   } catch (e) {
     msg.textContent = e.message === 'wm' ? 'Type the watermark text first.' : /cannot encode|WinAnsi/i.test(String(e)) ? 'The watermark can only use Latin letters, numbers and common symbols for now.' : 'Something went wrong while changing this PDF.';
   }

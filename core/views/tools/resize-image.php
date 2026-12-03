@@ -4,7 +4,7 @@
     <p class="muted">Set an exact width and height, a percentage, or a ready-made size for Instagram, YouTube or a profile photo. Resize one photo or a whole batch. <strong>Your photos never leave this device.</strong></p>
   </div>
   <div class="card stack">
-    <div class="drop" tabindex="0" role="button" data-pick><strong>Choose or drop photos</strong><br><span class="small muted">JPG, PNG, WebP · as many as you like</span><input type="file" accept="image/*" multiple hidden></div>
+    <div class="drop" tabindex="0" role="button" data-pick><strong>Choose or drop photos</strong><br><span class="small muted">JPG, PNG, WebP · up to 3 at a time free, any number with Pro</span><input type="file" accept="image/*" multiple hidden></div>
     <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="small" style="font-weight:600;margin-bottom:6px">Resize by</legend>
       <div class="checks"><label><input type="radio" name="rmode" value="px" checked> Pixels</label><label><input type="radio" name="rmode" value="pct"> Percentage</label></div></fieldset>
     <div data-pxbox class="stack">

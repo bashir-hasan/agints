@@ -31,6 +31,20 @@
     d.showModal ? d.showModal() : d.setAttribute('open', '');
   }
   function toast(text) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; document.body.append(t); setTimeout(() => t.remove(), 4000); }
+  // Batch mode (Pro): free plans process up to FREE_BATCH files at once. Returns true if this many files may run together.
+  const FREE_BATCH = 3;
+  window.agintsBatch = (n) => {
+    if (embedded || quota.batch || n <= FREE_BATCH) return true;
+    let d = document.getElementById('batch-dlg');
+    if (!d) {
+      d = document.createElement('dialog'); d.id = 'batch-dlg'; d.className = 'sigdlg';
+      d.innerHTML = '<h3>Batch mode is part of Pro</h3><p class="muted"></p><div class="sbtns"><a class="btn coral" href="/pricing#pro">Get Pro</a><button class="btn ghost" type="button">OK</button></div>';
+      d.querySelector('button').addEventListener('click', () => d.close()); document.body.append(d);
+    }
+    d.querySelector('p').textContent = 'The free plan handles up to ' + FREE_BATCH + ' files at a time. You chose ' + n + '. Pro handles any number at once, with one ZIP download. Your files still never leave your device.';
+    d.showModal ? d.showModal() : d.setAttribute('open', ''); return false;
+  };
+  window.agintsBatchMax = () => (embedded || quota.batch) ? Infinity : FREE_BATCH;
   // Check before starting a task (does not count it)
   window.agintsAllow = () => { if (!onTool || quota.unlimited || withinTask() || left() > 0) return true; limitDialog(); return false; };
   // Count a finished task

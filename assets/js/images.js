@@ -71,11 +71,11 @@ function render() {
   $('[data-run]').disabled = !files.length;
   msg.textContent = files.length ? files.length + ' photo' + (files.length > 1 ? 's' : '') + ' ready.' : '';
 }
-dropzone($('[data-pick]'), (fs) => { const imgs = fs.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name)); if (imgs.length < fs.length) msg.textContent = 'Some files were skipped because they are not photos.'; files = files.concat(imgs); outs.length = 0; render(); });
+dropzone($('[data-pick]'), (fs) => { const imgs = fs.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif)$/i.test(f.name)); if (imgs.length < fs.length) msg.textContent = 'Some files were skipped because they are not photos.'; if (!window.agintsBatch(files.length + imgs.length)) return; files = files.concat(imgs); outs.length = 0; render(); });
 $('[data-clear]')?.addEventListener('click', () => { files = []; outs.length = 0; render(); $('[data-allbar]').hidden = true; });
 
 $('[data-run]').addEventListener('click', async () => {
-  if (!files.length || !window.agintsAllow()) return;
+  if (!files.length || !window.agintsAllow() || !window.agintsBatch(files.length)) return;
   const btn = $('[data-run]'); btn.disabled = true; outs.length = 0; list.replaceChildren();
   let saved = 0, before = 0, after = 0;
   for (const f of files) {

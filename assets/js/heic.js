@@ -32,7 +32,7 @@ function add(f) {
     } catch (e) { st.textContent = 'Could not convert this file. Is it really a HEIC photo?'; st.className = 'small bad'; }
   });
 }
-const take = (files) => { msg.innerHTML = ''; [...files].forEach(add); };
+const take = (files) => { msg.innerHTML = ''; if (!window.agintsBatch(list.children.length + files.length)) return; [...files].forEach(add); };
 pick.addEventListener('click', () => input.click());
 pick.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
 input.addEventListener('change', () => { take(input.files); input.value = ''; });

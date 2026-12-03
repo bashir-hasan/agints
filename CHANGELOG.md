@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.8.0 (3 December 2026)
+
+- **Protect PDF:** 256-bit AES password, optional print/copy/edit restrictions, several PDFs at once. Uses QPDF compiled to WebAssembly (`assets/vendor/qpdf`, Apache-2.0 + ISC).
+- **Unlock PDF:** removes the password from your own PDF only after QPDF confirms the typed password is the PDF's real open or permissions password. No guessing or cracking. Tested: wrong password refused, right password unlocks, author-restricted PDFs need the permissions password.
+- **Batch mode (Pro):** free plans process up to 3 files at a time; Pro and Business any number, with a ZIP download. In Compress image, Resize image, HEIC to JPG, Protect PDF, Unlock PDF and Page numbers & watermark (which now takes several PDFs). This is checked in the browser, like the daily limit.
+
 ## 2.7.0 (3 December 2026)
 
 - **New tools:** Document scanner (finds the page, straightens it, enhanced / black-and-white / greyscale looks, multi-page PDF or JPGs; keyboard-movable corners), Page numbers & watermark, Signature from a photo (see-through PNG, hands straight over to Sign PDF), Hidden data checker (PDF author/app/comments/attachments/scripts, photo GPS/phone/owner, Word/Excel/PowerPoint author, company, editing time, comments, tracked changes, hidden text and sheets; saves a clean copy).

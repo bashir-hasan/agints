@@ -4,7 +4,7 @@
     <p class="muted">Number the pages of a report, thesis or contract, and stamp "DRAFT", "CONFIDENTIAL" or "COPY" across every page. <strong>Your PDF never leaves this device.</strong></p>
   </div>
   <div class="card stack">
-    <div class="drop" tabindex="0" role="button" data-pick><strong>Choose or drop a PDF</strong><br><span class="small muted">Nothing is uploaded</span><input type="file" accept="application/pdf,.pdf" hidden></div>
+    <div class="drop" tabindex="0" role="button" data-pick><strong>Choose or drop PDFs</strong><br><span class="small muted">Up to 3 at a time free · any number with Pro</span><input type="file" accept="application/pdf,.pdf" multiple hidden></div>
     <div class="checks"><label><input type="checkbox" data-on-num checked> Page numbers</label><label><input type="checkbox" data-on-wm> Watermark</label></div>
     <fieldset data-nbox class="stack" style="border:1px solid var(--line);border-radius:16px;padding:16px"><legend style="font-weight:600;padding:0 6px">Page numbers</legend>
       <div class="row3">
