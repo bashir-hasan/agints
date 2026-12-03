@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.4.2 (4 December 2026)
+
+- Account page: a cancelled plan now reads "Cancelled · ends 4 Jan 2027" instead of "… · renews …".
+- Live payment test passed on agints.tech with a single-use 100% code: Upgrade → Polar checkout → back to the account page as Pro (webhook events subscription.created/active/updated and order.paid recorded and linked to the user); Billing and invoices opens the Polar customer portal; cancelling there turns the account to "Cancelled" through the webhook.
+
 ## 3.4.1 (4 December 2026)
 
 - **Fix: Upgrade and Billing buttons did nothing in Chrome.** The security policy only allowed forms to lead to agints.tech, and Chrome also applies that rule to the redirect to Polar's checkout and customer portal, so it silently stopped the payment step. Polar's addresses (`https://polar.sh`, `https://*.polar.sh`) are now allowed for form redirects. Found during the first live checkout test.

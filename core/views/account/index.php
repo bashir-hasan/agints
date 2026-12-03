@@ -2,7 +2,7 @@
 $p = plans()[$u['plan']] ?? plans()['free']; $paid = $u['plan'] !== 'free'; $unl = plan_rank($u['plan']) >= 1 || !empty($u['demo']);
 $lim = !empty($u['demo']) ? demo_limit() : free_limit(); $usedN = (int)$used; $frac = $unl ? 1 : min(1, $usedN / max(1, $lim));
 $wmax = max(1, max($week)); $first = trim((string)$u['name']) !== '' ? explode(' ', trim($u['name']))[0] : '';
-$status = ['active' => 'Active', 'trialing' => 'Trial', 'canceling' => 'Ends at the end of this period', 'manual' => 'Set by Agints', 'past_due' => 'Payment problem: please update your card', 'team' => 'Team seat'];
+$status = ['active' => 'Active', 'trialing' => 'Trial', 'canceling' => 'Cancelled', 'manual' => 'Set by Agints', 'past_due' => 'Payment problem: please update your card', 'team' => 'Team seat'];
 ?>
 <div class="wrap shell">
   <nav class="side" aria-label="Account sections">
@@ -37,7 +37,7 @@ $status = ['active' => 'Active', 'trialing' => 'Trial', 'canceling' => 'Ends at 
       <div class="panel dark reveal" style="transition-delay:.16s">
         <span class="eyebrow2" style="color:#c9c4ba">Plan</span>
         <div class="bignum" style="margin:10px 0 6px"><?= e($p['name']) ?></div>
-        <p class="small muted" style="margin:0"><?php if ($u['plan_status']): ?><?= e($status[$u['plan_status']] ?? ucfirst($u['plan_status'])) ?><?= ($u['plan_period'] ?? '') === 'year' ? ' · yearly' : '' ?><?= $u['plan_renews'] ? ' · renews ' . e(date('j M Y', strtotime($u['plan_renews']))) : '' ?><?php else: ?>Free forever. Upgrade any time.<?php endif; ?></p>
+        <p class="small muted" style="margin:0"><?php if ($u['plan_status']): ?><?= e($status[$u['plan_status']] ?? ucfirst($u['plan_status'])) ?><?= ($u['plan_period'] ?? '') === 'year' ? ' · yearly' : '' ?><?= $u['plan_renews'] ? ($u['plan_status'] === 'canceling' ? ' · ends ' : ' · renews ') . e(date('j M Y', strtotime($u['plan_renews']))) : '' ?><?php else: ?>Free forever. Upgrade any time.<?php endif; ?></p>
         <div class="v3ctas" style="margin-top:16px">
           <?php if ($u['plan'] !== 'business'): ?><a class="btn coral sm" href="#plan">Upgrade</a><?php endif; ?>
           <?php if ($paid && !in_array($u['plan_status'], ['manual', 'team'], true)): ?><form method="post" action="/account/billing"><?= csrf_field() ?><button class="btn sm ghost" style="color:#fff;box-shadow:inset 0 0 0 1.5px #fff" type="submit">Billing and invoices</button></form><?php endif; ?>
