@@ -56,6 +56,7 @@ if ($isTool) {
   <nav class="nav">
     <a href="/#tools" class="hide-sm">Tools</a>
     <a href="/about" class="hide-sm">About</a>
+    <?php if (demo_on() && empty($me0 = (accounts_on() ? current_user() : null))): ?><a href="/demo" class="navdemo">Demo</a><?php endif; ?>
     <a href="/blog" class="hide-sm">Blog</a>
     <a href="/pricing" class="hide-sm">Pricing</a>
     <?php if (accounts_on()): $me = current_user(); ?>

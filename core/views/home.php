@@ -8,12 +8,19 @@ foreach (tools() as $slug => $t) $groups[] = [$slug, $t];
   <p class="lead">Sign a PDF, make a CV, clean the location out of a photo, read a document aloud. Most free tool sites upload your passport, contract or payslip to their servers. Agints does the work on your own device instead.</p>
   <div class="ctas">
     <a class="btn coral" href="#tools">See all tools</a>
+    <?php if (demo_on()): ?><a class="btn" href="/demo">Try the live demo</a><?php endif; ?>
     <a class="btn ghost" href="/privacy">How it stays private</a>
   </div>
   <?php $u = usage(); $n = array_sum($u['done']); ?>
   <div class="promise"><?php if ($n >= 100): ?><span><a href="/stats"><?= number_format($n) ?> tasks done so far</a></span><?php endif; ?><span><?= free_limit() ?> free tasks a day</span><span>No account</span><span>Files never leave your device</span><span>Works offline once loaded</span><span>Open source</span></div>
 </div></section>
 
+<?php if (demo_on()): ?>
+<section class="wrap"><div class="demohero">
+  <div><strong>Reviewing Agints?</strong> Open ready-made Pro, Business and admin demo accounts in one click. No sign-up, nothing uploaded.</div>
+  <a class="btn coral sm" href="/demo">Open the demo</a>
+</div></section>
+<?php endif; ?>
 <section class="wrap" id="tools">
   <div class="agents">
     <?php foreach ($groups as [$slug, [$name, $industry, $icon, $tint, $blurb, $cta]]): ?>
