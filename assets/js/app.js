@@ -212,3 +212,11 @@
     if (document.readyState === 'complete') setTimeout(fill, 150); else window.addEventListener('load', () => setTimeout(fill, 150), { once: true });
   }
 })();
+
+// Dark / light mode switch (dark is the default). Saved on this device only.
+document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem('agints.theme', next); } catch (e) {}
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', next === 'dark' ? '#0f0e15' : '#f7f4ee');
+}));

@@ -676,3 +676,83 @@ body.admin{background:#f1ede4}
 .rbg-stage canvas{max-width:100%;height:auto;border-radius:14px;cursor:crosshair;box-shadow:var(--shadow,0 6px 20px rgba(0,0,0,.08))}
 .pp-wrap canvas{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px}
 .rbg-busy{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,255,255,.7);font-weight:700;border-radius:14px}
+
+/* ===================== Dark mode (default) =====================
+   html[data-theme=dark] is set before paint by boot.js. Paper-like previews (PDF pages, CV, invoice, signature pads,
+   passport photos) stay white on purpose, because that is what you will print or send. */
+.theme-btn{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);display:inline-grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.theme-btn:hover{border-color:var(--ink)}
+.theme-btn .sun{display:none}
+html[data-theme=dark] .theme-btn .sun{display:block}html[data-theme=dark] .theme-btn .moon{display:none}
+html[data-theme=dark]{color-scheme:dark;
+  --paper:#0f0e15;--card:#1a1923;--card2:#22212d;--ink:#f2eee7;--ink2:#d9d4cc;--muted:#a9a4b2;--line:#2f2d3b;--chip:#26242f;
+  --ok:#4fd1a1;--warn:#f2b552;--bad:#ff7b6b;--focus:#7ea2ff;
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 30px -12px rgba(0,0,0,.6);--shadow-lg:0 22px 48px -18px rgba(0,0,0,.7)}
+html[data-theme=dark] body{background:var(--paper)}
+html[data-theme=dark] .top{background:rgba(15,14,21,.86)}
+html[data-theme=dark] .brand .mark{background:#2a2836}
+/* buttons on light "ink" need dark text */
+html[data-theme=dark] .btn,html[data-theme=dark] .nav a.btn,html[data-theme=dark] .btn[aria-pressed=true],html[data-theme=dark] .qtabs button[aria-selected=true],
+html[data-theme=dark] .agent .badge,html[data-theme=dark] .steps li::before,html[data-theme=dark] .it .del,html[data-theme=dark] .it .sz button,html[data-theme=dark] .thnum,
+html[data-theme=dark] .toast,html[data-theme=dark] .skip,html[data-theme=dark] .btn.coral,html[data-theme=dark] .gdaily{color:#16151d}
+html[data-theme=dark] .btn.ghost,html[data-theme=dark] .btn.link,html[data-theme=dark] .top .btn.ghost{color:var(--ink)}
+html[data-theme=dark] .btn.coral:hover{background:#ff7550}
+html[data-theme=dark] .pill.business{background:#f2eee7;color:#16151d}
+/* surfaces that were white or cream */
+html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea,html[data-theme=dark] .checks label,html[data-theme=dark] .hero .eyebrow,
+html[data-theme=dark] .saved li a,html[data-theme=dark] .drop,html[data-theme=dark] .qtabs button,html[data-theme=dark] .thimg,html[data-theme=dark] .stage .doc{background:var(--card2);color:var(--ink)}
+html[data-theme=dark] .drop.over,html[data-theme=dark] .drop:hover{background:#2a1e1b}
+html[data-theme=dark] .nav a:hover,html[data-theme=dark] .nav a.on,html[data-theme=dark] .navlink:hover,html[data-theme=dark] .pill,html[data-theme=dark] .prog .bar,
+html[data-theme=dark] .tags li,html[data-theme=dark] .sent:hover,html[data-theme=dark] .vinfo,html[data-theme=dark] .thbar button,html[data-theme=dark] .prose code,
+html[data-theme=dark] .ht,html[data-theme=dark] .stage .doc i{background:var(--chip);color:var(--ink)}
+html[data-theme=dark] .flash{background:#2e2615;border-color:#5a4718;color:#f6e7c4}
+html[data-theme=dark] .err{background:#3a1c18;color:#ffc7bd}
+html[data-theme=dark] .demotip{background:#2e2615;color:var(--ink)}html[data-theme=dark] .demotip:hover{background:#3a3018}
+html[data-theme=dark] .verdict.scam{background:#3a1c18;border-color:#6b2d26}
+html[data-theme=dark] .verdict.careful{background:#33280f;border-color:#6a5220}
+html[data-theme=dark] .verdict.unclear{background:#14302a;border-color:#245a4b}
+html[data-theme=dark] .pill.ok,html[data-theme=dark] .tags li.ok,html[data-theme=dark] .stage .ok{background:#14302a;color:#7ee2bb}
+html[data-theme=dark] .pill.bad,html[data-theme=dark] .tags li.bad{background:#3a1c18;color:#ffab9e}
+html[data-theme=dark] .pill.warn,html[data-theme=dark] .tags li.warn{background:#33280f;color:#f6cf7d}
+html[data-theme=dark] .pill.pro{background:#3a2218;color:#ffb39c}
+html[data-theme=dark] .c1 .ico,html[data-theme=dark] .t1{background:#33201b}
+html[data-theme=dark] .c2 .ico,html[data-theme=dark] .t4{background:#1c2438}
+html[data-theme=dark] .c3 .ico,html[data-theme=dark] .t3{background:#152c25}
+html[data-theme=dark] .c4 .ico,html[data-theme=dark] .t5{background:#281d38}
+html[data-theme=dark] .c5 .ico{background:#331b26}
+html[data-theme=dark] .c6 .ico,html[data-theme=dark] .t2{background:#30291a}
+html[data-theme=dark] .t6{background:#26231e}
+html[data-theme=dark] .tcard .tg,html[data-theme=dark] .gttt button.o{color:#ff8a63}
+html[data-theme=dark] .th.sel,html[data-theme=dark] .plancard.hot{background:#2a1e1b}
+html[data-theme=dark] .gttt button.win{background:#3a2218}
+html[data-theme=dark] .sideout button:hover{background:#3a1c18}html[data-theme=dark] .sideout button{color:#ff8f80}
+html[data-theme=dark] .danger{border-color:#6b2d26}
+html[data-theme=dark] .wk i{background:#5a3a30}
+html[data-theme=dark] .vcol .v,html[data-theme=dark] .key.kv{background:#4a4656}
+html[data-theme=dark] body.admin{background:#0c0b11}
+html[data-theme=dark] .filled{background:#3a3018!important}
+html[data-theme=dark] .seg button[aria-pressed=true]{background:#33313f;color:var(--ink)}
+/* dark panels and bands stay dark but distinct from the page */
+html[data-theme=dark] .band,html[data-theme=dark] .darkband,html[data-theme=dark] .panel.dark{background:#1f1d2b;color:#f2eee7;border-color:#34314a}
+html[data-theme=dark] .panel.dark .btn.ghost{color:#f2eee7;box-shadow:inset 0 0 0 1.5px #f2eee7}
+html[data-theme=dark] .code{background:#07070b}
+/* games */
+html[data-theme=dark] .g2048{background:#2b2836}html[data-theme=dark] .g2048 div{background:#3a3647;color:#f2eee7}
+html[data-theme=dark] .gmem button{background:#2b2836}html[data-theme=dark] .gmem button.open{background:#3a3018}html[data-theme=dark] .gmem button.done{background:#14302a}
+html[data-theme=dark] .ft{background:var(--card2);border-color:#3a3747;color:var(--ink)}html[data-theme=dark] .ft.typed{border-color:#6b6678}
+html[data-theme=dark] .fkb button{background:#34313f;color:var(--ink)}
+html[data-theme=dark] .smboard button{background:var(--card2);border-color:#34313f;color:var(--ink)}html[data-theme=dark] .smboard button.given{background:#2c2a37}
+html[data-theme=dark] .zboard{background:var(--card2)}html[data-theme=dark] .zc{border-color:#2f2d3b}html[data-theme=dark] .zc b{background:#f2eee7;color:#16151d}
+html[data-theme=dark] .cc{color:#2a241e}
+html[data-theme=dark] .stube{background:rgba(255,255,255,.06);border-color:#8d8698}
+html[data-theme=dark] .gmode button[aria-pressed=true]{color:#16151d}
+html[data-theme=dark] .gtile{color:var(--ink)}
+html[data-theme=dark] .rbg-busy{background:rgba(15,14,21,.72);color:var(--ink)}
+/* things that stay paper-white: PDF pages, CV, invoice, signature pads, previews */
+html[data-theme=dark] .pg,html[data-theme=dark] .sigpad,html[data-theme=dark] .sheet,html[data-theme=dark] .inv,html[data-theme=dark] .sigstage{color-scheme:light}
+html[data-theme=dark] .inv{background:#fff;color:#1a1a1f}
+@media (max-width:860px){.top .theme-btn{margin-left:auto}.top .menu-btn{order:3}}
+html[data-theme=dark] .consent{background:#24222f;color:#f2eee7;border:1px solid #3a3747}
+html[data-theme=dark] .consent .btn.ghost{color:#f2eee7;box-shadow:inset 0 0 0 1.5px #f2eee7}
+html[data-theme=dark] .stage{background:#1c1a27}
+@media (max-width:860px){.top .menu-btn{margin-left:0}}

@@ -4,7 +4,7 @@
   <?php if ($secret === ''): ?><p class="muted">Your old recovery codes no longer work.</p><?php else: ?><p class="muted"><strong>Two-step sign-in is on.</strong> Other phones and computers have been signed out.</p><?php endif; ?>
   <div class="card stack">
     <p style="margin:0">If you lose your phone, each of these codes lets you log in once. Keep them somewhere safe, like a password manager or on paper. <strong>We can't show them again.</strong></p>
-    <pre class="codes" data-codes style="font:600 1.05rem/1.9 ui-monospace,Menlo,Consolas,monospace;columns:2;margin:0;padding:12px 16px;background:var(--paper2,#f3efe7);border-radius:12px;user-select:all"><?= e(implode("\n", $codes)) ?></pre>
+    <pre class="codes" data-codes style="font:600 1.05rem/1.9 ui-monospace,Menlo,Consolas,monospace;columns:2;margin:0;padding:12px 16px;background:var(--chip);border-radius:12px;user-select:all"><?= e(implode("\n", $codes)) ?></pre>
     <div class="v3ctas"><button class="btn sm" type="button" data-copy-codes hidden>Copy codes</button><a class="btn sm coral" href="/account#security">I've saved them</a></div>
   </div>
 <?php else: ?>

@@ -21,9 +21,9 @@ $status = ['active' => 'Active', 'trialing' => 'Trial', 'canceling' => 'Cancelle
         <span class="eyebrow2">Today</span>
         <div class="ringwrap" style="margin-top:12px">
           <svg width="110" height="110" viewBox="0 0 110 110" role="img" aria-label="<?= $unl ? 'Unlimited tasks' : e($usedN . ' of ' . $lim . ' tasks used today') ?>">
-            <circle cx="55" cy="55" r="48" fill="none" stroke="#efe8dc" stroke-width="10"/>
+            <circle cx="55" cy="55" r="48" fill="none" style="stroke:var(--chip)" stroke-width="10"/>
             <circle class="ring" cx="55" cy="55" r="48" fill="none" stroke="<?= $unl ? '#1f9d6a' : '#ff5b2e' ?>" stroke-width="10" stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="<?= round(302 * (1 - $frac)) ?>" transform="rotate(-90 55 55)"/>
-            <text x="55" y="62" text-anchor="middle" font-family="Bricolage, sans-serif" font-weight="800" font-size="24" fill="#16151d"><?= $unl ? '∞' : $usedN . '/' . $lim ?></text>
+            <text x="55" y="62" text-anchor="middle" font-family="Bricolage, sans-serif" font-weight="800" font-size="24" fill="var(--ink)" style="fill:var(--ink)"><?= $unl ? '∞' : $usedN . '/' . $lim ?></text>
           </svg>
           <div><strong><?= $unl ? 'Unlimited' : max(0, $lim - $usedN) . ' left' ?></strong><p class="small muted" style="margin:4px 0 0"><?= $unl ? e($usedN) . ' finished today.' : 'Resets at midnight UTC.' ?></p></div>
         </div>

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.12.0 (4 December 2026)
+
+- Dark mode, on by default, with a sun/moon switch in the top bar (and the admin sidebar). The choice is remembered on the device and applied before the page draws, so there is no flash. Every page, tool, game, account and admin screen has dark colours; documents you will print or send (PDF pages, CV, invoice, signature pads, passport photo) stay white. Embedded tools on other websites stay light.
+
 ## 3.11.0 (4 December 2026)
 
 - Browser extension for Chrome, Edge, Brave and Opera (/extension, download at /downloads/agints-extension.zip). Right-click an image (remove background, compress, convert, resize, passport photo, OCR, to PDF, strip location data, Beam), a PDF link or open PDF (compress, sign, to Word or JPG, organize, password, hidden data, Beam), a page (QR code) or selected text (read aloud, QR code). The toolbar popup searches all tools. Files go from the page into the Agints tab inside the browser; the extension asks per site before reading files from it, and has no tracking. Source in /extension.
