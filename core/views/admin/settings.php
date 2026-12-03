@@ -66,6 +66,13 @@
     <div data-polar-list></div>
     <input type="hidden" data-csrf value="<?= e(csrf()) ?>">
   </div>
+  <?php elseif ($tab === 'speed'): ?>
+  <form method="post" action="/admin/cache-clear" class="panel stack"><?= csrf_field() ?>
+    <h2>Clear caches</h2>
+    <p class="muted" style="margin:0">Use this after changing settings, plans or blog posts if visitors still see the old version. Browsers fetch fresh scripts and styles, the installed app updates itself, and the LiteSpeed server cache is emptied.</p>
+    <p class="small muted" style="margin:0">Scripts and styles are cached for a year and refreshed automatically on every new version (currently <code><?= e(asset_v()) ?></code>). Images, fonts and engine files are cached for 30 days.</p>
+    <div class="sbtns"><button class="btn coral sm" type="submit"<?= $demo ? ' disabled' : '' ?>>Clear all caches</button></div>
+  </form>
   <?php elseif ($tab === 'analytics'): ?>
   <div class="panel"><p class="small muted" style="margin:0">Google Analytics runs only on public pages, never inside the tools' file handling, never in embeds or the admin area. With the consent banner on, it loads only after a visitor taps "Allow". The privacy page updates itself to mention it. Plausible is cookie-free and needs no banner.</p></div>
   <?php endif; ?>

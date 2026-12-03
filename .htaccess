@@ -1,33 +1,58 @@
-Options -Indexes
+Options -Indexes -MultiViews
 DirectoryIndex index.php
+AddDefaultCharset utf-8
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # HTTPS only
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # Methods the site never uses
+  RewriteCond %{REQUEST_METHOD} ^(TRACE|TRACK|DEBUG|CONNECT|PROPFIND) [NC]
+  RewriteRule ^ - [F,L]
+
+  # Common probes: path tricks and script injection in the query string
+  RewriteCond %{QUERY_STRING} (\.\./|%2e%2e%2f|%2e%2e/|\.\.%2f) [NC,OR]
+  RewriteCond %{QUERY_STRING} (etc/passwd|proc/self/environ|base64_(en|de)code\(|GLOBALS(=|\[)|_REQUEST(=|\[)) [NC,OR]
+  RewriteCond %{QUERY_STRING} (<|%3C)\s*script [NC]
+  RewriteRule ^ - [F,L]
+
+  # Hidden files (.git, .env, .cpanel.yml) and everything that is not meant to be public
   RewriteRule (^|/)\. - [F,L]
-  RewriteRule ^(core/|tests/|tools/|config\.php|config\.sample\.php|error_log|README|\.cpanel\.yml) - [F,L,NC]
+  RewriteRule ^(core/|tests/|tools/|wordpress-plugin/|config\.php|config\.sample\.php|error_log|README|CHANGELOG|composer\.|package(-lock)?\.json) - [F,L,NC]
+  # Only index.php runs PHP; any other .php address is refused
+  RewriteCond %{REQUEST_URI} !^/index\.php$
+  RewriteRule \.(php\d?|phtml|phar)$ - [F,L,NC]
+
+  # App scripts and styles are loaded with ?v=<version>, so they can be cached for a year
+  RewriteCond %{QUERY_STRING} (^|&)v=
+  RewriteRule ^assets/(js|css)/ - [E=AG_VERSIONED:1]
 
   RewriteCond %{REQUEST_FILENAME} -f
   RewriteRule ^ - [L]
   RewriteRule ^ index.php [L,QSA]
 </IfModule>
 
-<FilesMatch "\.(sql|md|log|ini|env|bak|sh|zip)$">
+<FilesMatch "\.(sql|md|log|ini|env|bak|old|orig|swp|sh|zip|tar|gz|yml|yaml|lock|dist)$">
   Require all denied
 </FilesMatch>
+# OCR language data is the one .gz file that must stay public
+<FilesMatch "\.traineddata\.gz$">
+  Require all granted
+</FilesMatch>
 
-<IfModule mod_headers.c>
-  <FilesMatch "\.(css|js|mjs|wasm|woff2|png|svg|ico|gz|task)$">
-    Header set Cache-Control "public, max-age=604800"
-  </FilesMatch>
-</IfModule>
 AddType application/manifest+json .webmanifest
 AddType text/javascript .mjs
 AddType application/wasm .wasm
 AddType application/octet-stream .task
+AddType font/woff2 .woff2
+AddType image/svg+xml .svg
+AddType image/webp .webp
+AddType image/avif .avif
+
 # OCR language data is already gzipped; serve it as-is so the library can unpack it.
 <FilesMatch "\.traineddata\.gz$">
   ForceType application/octet-stream
@@ -37,7 +62,33 @@ AddType application/octet-stream .task
   </IfModule>
 </FilesMatch>
 
-# Compress big engine files on the way out (the X-ray engine is about half the size when compressed).
+# Compression (Brotli where the server has it, otherwise gzip)
+<IfModule mod_brotli.c>
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/plain text/xml text/javascript application/javascript application/json application/manifest+json application/xml application/rss+xml image/svg+xml application/wasm application/octet-stream
+</IfModule>
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE application/wasm application/octet-stream text/javascript application/javascript
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml text/javascript application/javascript application/json application/manifest+json application/xml application/rss+xml image/svg+xml application/wasm application/octet-stream
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Security headers for files served directly (PHP pages set their own, stricter set)
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
+
+  # Static file caching. Pages (HTML) are not cached here: PHP decides, and account, admin,
+  # checkout, login, webhook and API addresses are always sent as no-store.
+  <FilesMatch "\.(css|js|mjs)$">
+    Header set Cache-Control "public, max-age=86400, stale-while-revalidate=604800"
+    Header set Cache-Control "public, max-age=31536000, immutable" env=AG_VERSIONED
+    Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_AG_VERSIONED
+  </FilesMatch>
+  <FilesMatch "\.(woff2|png|jpe?g|webp|avif|gif|svg|ico|wasm|task|data|bcmap|pfb|ttf|gz)$">
+    Header set Cache-Control "public, max-age=2592000, stale-while-revalidate=604800"
+  </FilesMatch>
+  <FilesMatch "\.webmanifest$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
 </IfModule>

@@ -137,9 +137,8 @@ function page_login(): void
             elseif ($u['blocked']) $err = 'This account has been suspended. If you think this is a mistake, email hello@agints.tech.';
             else {
                 if (password_needs_rehash($u['pass_hash'], PASSWORD_DEFAULT)) q('UPDATE users SET pass_hash = ? WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $u['id']]);
-                log_in($u);
                 $to = $_SESSION['after_login'] ?? '/account'; unset($_SESSION['after_login']);
-                redirect(str_starts_with($to, '/') && !str_starts_with($to, '//') ? $to : '/account');
+                finish_login($u, str_starts_with($to, '/') && !str_starts_with($to, '//') ? $to : '/account');
             }
         }
     }
@@ -182,7 +181,7 @@ function page_reset(string $tok): void
         if (mb_strlen($pass) < 10) $err = 'Use a password of at least 10 characters.';
         else {
             q('UPDATE users SET pass_hash = ?, reset_token = NULL, reset_expires = NULL, verified = 1 WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $u['id']]);
-            log_in($u); flash('Your password has been changed.'); redirect('/account');
+            finish_login($u, '/account', 'Your password has been changed.');
         }
     }
     render('auth/reset', ['title' => 'Choose a new password', 'err' => $err, 'tok' => $tok, 'robots' => 'noindex']);
@@ -237,6 +236,7 @@ function account_post(string $action): void
         case 'team-invite': case 'team-remove': case 'team-leave': case 'brand':
             team_post($u, $action);
         case 'refund': account_refund($u); break;
+        case '2fa-off': case '2fa-codes': account_2fa_post($u, $action); break;
         case 'billing':
             $r = polar('POST', '/customer-sessions/', ['external_customer_id' => 'u' . $u['id'], 'return_url' => url('/account')]);
             if (!empty($r['customer_portal_url'])) redirect($r['customer_portal_url']);
@@ -301,6 +301,15 @@ function period_for_product(?string $pid): string
 function page_checkout(string $plan): void
 {
     $u = require_login(); check_csrf(); demo_guard($u);
+    if (empty($u['verified'])) {
+        $tok = $u['verify_token'] ?: token(24);
+        if (!too_many('resend:' . $u['id'], 3, 60)) {
+            q('UPDATE users SET verify_token = ? WHERE id = ?', [$tok, $u['id']]);
+            send_mail($u['email'], 'Confirm your Agints account', "Confirm your email address for Agints:\n" . url('/verify/' . $tok) . "\n\nThen you can upgrade your plan.\n\nAgints");
+        }
+        flash('Please confirm your email address before upgrading. We have sent you a link: check your inbox (and spam folder), click it, then come back and upgrade.');
+        redirect('/account');
+    }
     $yearly = input('period') === 'year';
     $pid = (string)cfg('polar_product_' . $plan . ($yearly ? '_yearly' : ''), '');
     if ($pid === '' || !cfg('polar_token')) { flash('Paid plans open very soon. We have noted your interest: thank you!'); q('INSERT INTO payments (event_id, user_id, type, created_at) VALUES (?, ?, ?, ?)', ['interest-' . token(8), $u['id'], 'interest.' . $plan, now()]); redirect('/pricing'); }
@@ -465,6 +474,7 @@ function page_admin_user(string $id): void
         if ($a === 'unblock') { q("UPDATE users SET blocked = 0, blocked_reason = '' WHERE id = ?", [$u['id']]); flash('User unblocked.'); }
         if ($a === 'plan' && isset(plans()[input('plan')])) { q('UPDATE users SET plan = ?, plan_status = ? WHERE id = ?', [input('plan'), input('plan') === 'free' ? '' : 'manual', $u['id']]); flash('Plan changed.'); }
         elseif ($a === 'role' && in_array(input('role'), ['user', 'admin'], true) && (int)$u['id'] !== (int)$me['id']) { q('UPDATE users SET role = ? WHERE id = ?', [input('role'), $u['id']]); flash('Role changed.'); }
+        elseif ($a === '2fa-off') { q('UPDATE users SET totp_secret = NULL, totp_on = 0, totp_last = 0, totp_recovery = NULL WHERE id = ?', [$u['id']]); send_mail($u['email'], 'Two-step sign-in is off for your Agints account', "We turned off two-step sign-in for your Agints account, as you asked. You can turn it on again under Account → Security.\n\nIf you didn't ask for this, reply to this email straight away.\n\nAgints"); flash('Two-step sign-in turned off for this user.'); }
         elseif ($a === 'verify') { q('UPDATE users SET verified = 1, verify_token = NULL WHERE id = ?', [$u['id']]); flash('Marked as confirmed.'); }
         elseif ($a === 'reset') { $tok = token(24); q('UPDATE users SET reset_token = ?, reset_expires = UTC_TIMESTAMP() + INTERVAL 1 HOUR WHERE id = ?', [hash('sha256', $tok), $u['id']]); send_mail($u['email'], 'Reset your Agints password', "Choose a new password here (the link works for 1 hour):\n" . url('/reset/' . $tok) . "\n\nAgints"); flash('Password reset email sent.'); }
         elseif ($a === 'delete' && (int)$u['id'] !== (int)$me['id'] && input('confirm') === $u['email']) { q('DELETE FROM users WHERE id = ?', [$u['id']]); flash('User deleted.'); redirect('/admin/users'); }

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '3.6.0';
+const APP_VERSION = '3.7.0';
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 
@@ -132,6 +132,7 @@ function check_csrf(): void
 }
 function flash(?string $msg = null): ?string
 {
+    if ($msg === null && session_status() !== PHP_SESSION_ACTIVE && empty($_COOKIE['agints'])) return null; // no session yet: nothing to show, and no cookie needed
     start_session();
     if ($msg !== null) { $_SESSION['flash'] = $msg; return null; }
     $m = $_SESSION['flash'] ?? null; unset($_SESSION['flash']); return $m;
@@ -150,6 +151,40 @@ function analytics_hosts(): array
     if (cfg('plausible_domain', '')) { $s .= ' https://plausible.io'; $c .= ' https://plausible.io'; }
     return [$s, $c, $i];
 }
+function asset_v(): string { $r = (int)cfg('cache_rev', 0); return APP_VERSION . ($r ? '.' . $r : ''); }
+
+/* Page caching. Payment, account, admin, login, webhook and API addresses, form posts, and any response for a
+   signed-in visitor or one that sets a cookie are never cached. Public pages for signed-out visitors may be cached
+   by the browser (and by LiteSpeed, if turned on in Admin → Settings → Speed and cache). */
+function cache_headers(): void
+{
+    header_register_callback(function () {
+        $hl = headers_list(); $has = fn($n) => (bool)array_filter($hl, fn($h) => stripos($h, $n . ':') === 0);
+        if ($has('Cache-Control') && !$has('Set-Cookie')) { if (!$has('X-LiteSpeed-Cache-Control')) header('X-LiteSpeed-Cache-Control: no-cache'); return; } // the route chose
+        $path = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+        $private = preg_match('#^/(account|admin|checkout|login|logout|signup|forgot|reset|verify|webhooks|api|team|embed|demo|downloads)(/|$)#', $path)
+            || !empty($_COOKIE['agints']) || ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' || $has('Set-Cookie') || http_response_code() !== 200;
+        $sec = (int)cfg('page_cache', 300);
+        if ($private || $sec === 0) {
+            header('Cache-Control: ' . ($private ? 'no-store, private' : 'no-cache'));
+            header('X-LiteSpeed-Cache-Control: no-cache');
+            return;
+        }
+        header("Cache-Control: public, max-age=$sec, stale-while-revalidate=" . ($sec * 2));
+        header('Vary: Accept-Encoding, Cookie');
+        if (cfg('ls_cache', false)) { header('X-LiteSpeed-Cache-Control: public, max-age=' . (int)cfg('ls_cache_ttl', 600)); header('X-LiteSpeed-Vary: cookie=agints'); }
+        else header('X-LiteSpeed-Cache-Control: no-cache');
+    });
+}
+function admin_cache_clear(): void
+{
+    $u = require_admin(); check_csrf(); demo_guard($u);
+    cfg_save('cache_rev', (int)cfg('cache_rev', 0) + 1);
+    header('X-LiteSpeed-Purge: *');
+    flash('Caches cleared. Visitors get fresh pages, scripts and styles on their next visit, and the offline app updates itself.');
+    redirect('/admin/settings?tab=speed');
+}
+
 function security_headers(): void
 {
     // No inline scripts, no CDNs. 'wasm-unsafe-eval' only allows WebAssembly (used by OCR), not eval().
@@ -166,11 +201,13 @@ function security_headers(): void
     header_remove('X-Powered-By');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
+    cache_headers();
 }
 
 require APP . '/migrate.php';
 require APP . '/tools.php';
 require APP . '/accounts.php';
+require APP . '/twofa.php';
 require APP . '/insights.php';
 require APP . '/blog.php';
 require APP . '/beam.php';

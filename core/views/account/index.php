@@ -145,6 +145,18 @@ $status = ['active' => 'Active', 'trialing' => 'Trial', 'canceling' => 'Cancelle
         <form method="post" action="/logout"><?= csrf_field() ?><button class="btn sm ghost" type="submit">Log out</button></form>
       </div>
       <p class="hint" style="margin:0">"Log out everywhere else" signs out every other phone, tablet and computer using this account. You stay signed in here.</p>
+      <h3 style="margin:14px 0 0">Two-step sign-in</h3>
+      <?php if (twofa_on($u)): $left = count(json_decode((string)($u['totp_recovery'] ?? '[]'), true) ?: []); ?>
+      <p class="muted" style="margin:0"><strong style="color:var(--ink)">On.</strong> You type a code from your authenticator app when you log in. <?= $left ?> recovery code<?= $left === 1 ? '' : 's' ?> left.</p>
+      <form method="post" action="/account/2fa-codes" class="stack" style="gap:10px"><?= csrf_field() ?>
+        <div class="field"><label for="tf-p1">Your password</label><input id="tf-p1" name="password" type="password" required autocomplete="current-password"></div>
+        <div class="field"><label for="tf-c1">Code from your app</label><input id="tf-c1" name="code" required inputmode="numeric" maxlength="12" autocomplete="one-time-code"><p class="hint">Or one of your recovery codes.</p></div>
+        <div class="v3ctas"><button class="btn sm" type="submit">Get new recovery codes</button><button class="btn sm ghost" type="submit" formaction="/account/2fa-off">Turn off</button></div>
+      </form>
+      <?php else: ?>
+      <p class="muted" style="margin:0">Off. Add a code from an authenticator app (like Google Authenticator) when you log in, so a stolen password isn't enough to get in.</p>
+      <div><a class="btn sm coral" href="/account/2fa">Turn on two-step sign-in</a></div>
+      <?php endif; ?>
     </div>
 
   <form class="danger stack reveal" id="danger" method="post" action="/account/delete"><?= csrf_field() ?>

@@ -192,13 +192,13 @@ function service_worker(): void
 {
     header('Content-Type: text/javascript; charset=utf-8');
     header('Cache-Control: no-cache');
-    $shell = ['/', '/privacy', '/about', '/assets/css/app.css?v=' . APP_VERSION, '/assets/js/app.js?v=' . APP_VERSION, '/assets/js/boot.js?v=' . APP_VERSION, '/assets/img/logo.svg', '/assets/img/icon-192.png', '/favicon.svg'];
+    $shell = ['/', '/privacy', '/about', '/assets/css/app.css?v=' . asset_v(), '/assets/js/app.js?v=' . asset_v(), '/assets/js/boot.js?v=' . asset_v(), '/assets/img/logo.svg', '/assets/img/icon-192.png', '/favicon.svg'];
     foreach (tools() as $slug => $t) {
         $shell[] = tool_url($slug);
-        foreach ($t[6] as [$src]) $shell[] = $src . (str_starts_with($src, '/assets/js/') ? '?v=' . APP_VERSION : '');
+        foreach ($t[6] as [$src]) $shell[] = $src . (str_starts_with($src, '/assets/js/') ? '?v=' . asset_v() : '');
     }
     $shell = array_values(array_unique($shell));
-    $v = 'agints-' . APP_VERSION . '-' . substr(md5(implode('|', $shell)), 0, 6);
+    $v = 'agints-' . asset_v() . '-' . substr(md5(implode('|', $shell)), 0, 6);
     echo "// Agints service worker: every tool works offline after its first visit. Large models are cached the first time they are used.\n";
     echo 'const V = ' . json_encode($v) . ";\nconst SHELL = " . json_encode($shell, JSON_UNESCAPED_SLASHES) . ";\n";
     readfile(APP . '/sw-body.js');

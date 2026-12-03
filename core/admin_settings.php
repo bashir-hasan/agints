@@ -20,6 +20,11 @@ function settings_schema(): array
             'ga_consent' => ['bool', 'Ask visitors before loading Google Analytics (cookie banner). Recommended; required in the EU and UK.', true],
             'plausible_domain' => ['pattern', 'Plausible Analytics domain (cookie-free, no banner needed)', '/^([a-z0-9-]+\.)+[a-z]{2,}$/', ''],
         ]],
+        'speed' => ['Speed and cache', [
+            'page_cache' => ['int', 'Browser cache for public pages (home, tools, blog, pricing), in seconds. 0 = always fresh. Account, admin, checkout, login and payment pages are never cached.', 0, 3600, 300],
+            'ls_cache' => ['bool', 'Server cache for public pages (LiteSpeed). Faster first visits. Only pages for signed-out visitors are cached; signed-in visitors always get fresh pages.', false],
+            'ls_cache_ttl' => ['int', 'Server cache time, in seconds', 60, 86400, 600],
+        ]],
         'payments' => ['Payments (Polar)', [
             'polar_sandbox' => ['bool', 'Use Polar sandbox (test payments)', false],
             'polar_token' => ['secret', 'Polar organization access token', ''],

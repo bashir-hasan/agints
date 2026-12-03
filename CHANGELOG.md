@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.7.0 (4 December 2026)
+
+- Email confirmation is required before buying a plan. Pressing Upgrade with an unconfirmed address sends a fresh confirmation link and explains what to do.
+- Two-step sign-in with an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password and others): set up under Account → Security with a QR code, 10 one-time recovery codes, codes can't be reused, 6 tries per 15 minutes, email alerts when it is turned on or off or a recovery code is used. Password reset still asks for the code. Turning it off needs the password and a code. Admins can turn it off for a user who lost their phone. Database v12.
+- Caching: public pages for signed-out visitors may be cached by the browser for 5 minutes; account, admin, checkout, login, signup, password reset, webhook, API, team, embed and demo addresses, form posts and every signed-in page are sent as no-store. Pages no longer start a session (cookie) just to check for a message.
+- Admin → Settings → Speed and cache: browser cache time for public pages, optional LiteSpeed server cache (signed-out visitors only), and a "Clear all caches" button that refreshes scripts, styles, the installed app and the LiteSpeed cache.
+- .htaccess hardening: only index.php can run PHP; blocks TRACE/TRACK and similar methods, common path and script-injection probes, hidden files, source folders and backup/config file types; nosniff and HSTS on static files; Brotli or gzip compression for text, JSON, SVG and engine files; versioned scripts and styles cached for a year, images, fonts and engine files for 30 days.
+
 ## 3.6.0 (4 December 2026)
 
 - Self-serve refunds: for 24 hours after a payment, the account page shows "Refund my payment". One tick and one click refund the payment in full through Polar and end the plan straight away. The window is set in Admin → Settings → Payments (0 turns it off).
