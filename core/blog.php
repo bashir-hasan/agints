@@ -110,6 +110,12 @@ function tool_faq(string $slug): array
         'heic-to-jpg' => [['Does converting keep the photo location?', 'No. The converted JPG or PNG does not include the hidden location data of the original photo.']],
         'qr-code' => [['Will my QR code ever stop working?', 'No. These are static QR codes: your link or details are stored in the code itself, with no redirect through our servers, so there is nothing to expire.']],
         'video-compressor' => [['Which browsers can compress video?', 'Recent Chrome, Edge and Safari (16.4 or newer). It uses the browser\'s WebCodecs support and your device\'s video hardware.']],
+        'pdf-to-word' => [['How close to the original will the Word file look?', 'Text, headings, bold, italics, lists and page breaks are kept. Tables, columns and text boxes come out as plain paragraphs, and pictures on text pages are not copied, so complex layouts need some tidying.'],
+            ['Can it convert a scanned PDF?', 'Yes. Pages with no text inside can be read with OCR in 12 languages, or kept as pictures in the Word file.']],
+        'pdf-to-jpg' => [['What quality should I choose?', '150 DPI is sharp on screens and in slides. Choose 300 DPI for printing. Higher quality means bigger files.']],
+        'jpg-to-pdf' => [['Can I change the order of the photos?', 'Yes. Use the arrows next to each photo before making the PDF. Each photo goes on its own page.']],
+        'compress-image' => [['How small can a photo get?', 'Set a limit like 100 KB and it lowers the quality, then the size in pixels if needed, until the photo fits. Very small limits make photos blurry.']],
+        'resize-image' => [['Will resizing stretch my photo?', 'No. With "Keep the shape" on, the photo fits inside your size. Turn it off to crop the edges so it fills the exact size instead.']],
         'magnifier' => [['Is the camera picture recorded?', 'No. The camera view is shown only on your screen and is never recorded or sent anywhere.']],
     ];
     return array_merge([

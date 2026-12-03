@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.0 (3 December 2026)
+
+- **New tools:** PDF to Word (.docx with headings, bold, italics, lists and page breaks; scanned pages read with OCR or kept as pictures), PDF to JPG/PNG (page ranges, 96/150/300 DPI), JPG to PDF (reorder, A4/Letter/fit, margins), Compress image (quality or size limit such as "under 200 KB", JPG/WebP), Resize image (pixels, percentage, social-media presets, fit or crop).
+- Shared `zip.js`: small in-browser ZIP writer for "Download all as ZIP" and for building Word files.
+- Tested: Word output opens in LibreOffice and python-docx; complex tables and columns come out as plain paragraphs (stated on the page).
+
 ## 2.5.0 (3 December 2026)
 
 - **Redesign** of the whole site: new header with an accessible mobile menu and skip link, animated homepage (hero animation, tool ticker, filterable tool grid, how-it-works, sensitive-paperwork section), new tool page shell with a live "free tasks left" badge, privacy panel and related tools.
