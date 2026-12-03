@@ -18,6 +18,9 @@ Live at **https://agints.tech**.
 | Image to text (OCR) | Work & office | tesseract.js (Apache-2.0), 12 languages |
 | QR codes that never expire | Shops & small business | qrcode-generator (MIT) |
 | Magnifier & large print | Health & accessibility | camera, tesseract.js, browser speech |
+| Compress PDF | Online forms & uploads | pdf.js, pdf-lib |
+| Organize PDF pages | Office & admin | pdf.js, pdf-lib |
+| Redact PDF | Legal & privacy | pdf.js, pdf-lib (redacted pages rebuilt, text removed) |
 | Private file tools (merge PDFs, photos to PDF, shrink photo, ID/visa photo) | Travel & visas | pdf-lib (MIT), canvas |
 | Subscription finder | Banking | plain JavaScript |
 

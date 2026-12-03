@@ -298,3 +298,8 @@ input[type=color]{height:48px;padding:4px}
 .thbar{display:flex;justify-content:space-between;margin-top:6px}
 .thbar button{border:0;background:#f1ede4;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:.95rem}
 .thbar button:hover{background:var(--sun)}
+
+/* redact */
+.pg.redact{cursor:crosshair;touch-action:none}
+.rbox{position:absolute;background:#000;border-radius:1px;pointer-events:none}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500}
