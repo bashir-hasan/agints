@@ -1,0 +1,73 @@
+<div class="stack">
+  <div class="rise"><span class="eyebrow2">Admin</span><h1 style="font-size:clamp(2rem,4vw,3rem);margin:6px 0 0">Settings</h1></div>
+  <?php require APP . '/views/admin/_nav.php'; ?>
+  <div class="filters" role="tablist" aria-label="Settings sections">
+    <?php foreach ($schema as $k => [$label]): ?><a class="btn sm<?= $tab === $k ? '' : ' ghost' ?>" href="/admin/settings?tab=<?= e($k) ?>"<?= $tab === $k ? ' aria-current="page"' : '' ?>><?= e($label) ?></a><?php endforeach; ?>
+    <a class="btn sm<?= $tab === 'plans' ? '' : ' ghost' ?>" href="/admin/settings?tab=plans"<?= $tab === 'plans' ? ' aria-current="page"' : '' ?>>Plans</a>
+  </div>
+  <p class="small muted" style="margin:0">Changes here take effect immediately and override <code>config.php</code>. "Reset" goes back to the value in <code>config.php</code>. The database login and admin key can only be changed in <code>config.php</code>.</p>
+
+<?php if ($tab === 'plans'): ?>
+  <form method="post" action="/admin/settings" class="stack"><?= csrf_field() ?><input type="hidden" name="tab" value="plans">
+    <div class="g3">
+      <?php foreach (plans() as $k => $p): ?>
+      <fieldset class="panel stack" style="margin:0">
+        <legend class="pill <?= e($k) ?>" style="padding:4px 12px"><?= e($p['name']) ?></legend>
+        <div class="field"><label for="pl-<?= e($k) ?>-n">Name</label><input id="pl-<?= e($k) ?>-n" name="<?= e($k) ?>_name" maxlength="30" value="<?= e($p['name']) ?>"></div>
+        <div class="field"><label for="pl-<?= e($k) ?>-b">Short description</label><input id="pl-<?= e($k) ?>-b" name="<?= e($k) ?>_blurb" maxlength="160" value="<?= e($p['blurb']) ?>"></div>
+        <div class="field"><label for="pl-<?= e($k) ?>-f">Features (one per line)</label><textarea id="pl-<?= e($k) ?>-f" name="<?= e($k) ?>_features" rows="8"><?= e(implode("\n", $p['features'])) ?></textarea></div>
+        <p class="small muted" style="margin:0">Price: <?= e($p['price']) ?> <?= e($p['per']) ?><?= $k !== 'free' ? ' (change it under Payments)' : '' ?></p>
+        <?php if (!empty($plansText[$k])): ?><label class="small"><input type="checkbox" name="reset_<?= e($k) ?>" value="1"> Reset to the original text</label><?php endif; ?>
+      </fieldset>
+      <?php endforeach; ?>
+    </div>
+    <p class="hint" style="margin:0">What each plan actually allows (task limits, batch mode, embeds, team seats) is set by the code and the General settings; this only changes the wording people see.</p>
+    <div class="sbtns"><button class="btn coral" type="submit"<?= $demo ? ' disabled' : '' ?>>Save plans</button></div>
+  </form>
+<?php else: [$label, $fields] = $schema[$tab]; ?>
+  <form method="post" action="/admin/settings" class="panel stack" autocomplete="off"><?= csrf_field() ?><input type="hidden" name="tab" value="<?= e($tab) ?>">
+    <h2><?= e($label) ?></h2>
+    <?php foreach ($fields as $k => $f): [$type, $lab] = $f; $id = 'st-' . $k; $src = cfg_source($k); $val = cfg($k, $type === 'pattern' ? $f[3] : ($type === 'int' ? $f[4] : ($f[2] ?? ''))); ?>
+      <div class="field">
+        <?php if ($type === 'bool'): ?>
+          <label style="font-weight:500"><input type="checkbox" name="<?= e($k) ?>" value="1"<?= $val ? ' checked' : '' ?>> <?= e($lab) ?></label>
+        <?php else: ?>
+          <label for="<?= e($id) ?>"><?= e($lab) ?></label>
+          <?php if ($type === 'secret'): ?>
+            <input id="<?= e($id) ?>" name="<?= e($k) ?>" type="password" placeholder="<?= $demo ? 'Hidden in the demo' : 'Paste a new value to replace it' ?>" autocomplete="new-password">
+            <p class="hint"><?= $demo ? 'Hidden in the demo.' : e(secret_hint($k)) ?></p>
+          <?php elseif ($type === 'emails'): ?>
+            <textarea id="<?= e($id) ?>" name="<?= e($k) ?>" rows="3"><?= e($demo ? 'admin@agints.demo' : implode("\n", (array)$val)) ?></textarea>
+          <?php elseif ($type === 'json'): ?>
+            <textarea id="<?= e($id) ?>" name="<?= e($k) ?>" rows="4" spellcheck="false" style="font-family:ui-monospace,monospace" placeholder='[{"urls":["stun:stun.cloudflare.com:3478"]},{"urls":["turn:turn.example.com:3478"],"username":"...","credential":"..."}]'><?= e($val ? json_encode($val, JSON_UNESCAPED_SLASHES) : '') ?></textarea>
+          <?php else: ?>
+            <input id="<?= e($id) ?>" name="<?= e($k) ?>" value="<?= e((string)$val) ?>"<?= $type === 'int' ? ' type="number" min="' . (int)$f[2] . '" max="' . (int)$f[3] . '" inputmode="numeric"' : ($type === 'email' ? ' type="email"' : '') ?><?= str_starts_with($k, 'polar_product') ? ' data-product' : '' ?>>
+          <?php endif; ?>
+        <?php endif; ?>
+        <?php if ($src === 'admin'): ?><label class="small muted"><input type="checkbox" name="reset_<?= e($k) ?>" value="1"> Reset (use config.php)</label><?php endif; ?>
+      </div>
+    <?php endforeach; ?>
+    <div class="sbtns"><button class="btn coral" type="submit"<?= $demo ? ' disabled' : '' ?>>Save <?= e(strtolower($label)) ?></button></div>
+    <?php if ($demo): ?><p class="small muted" style="margin:0">Read-only demo: saving is turned off.</p><?php endif; ?>
+  </form>
+
+  <?php if ($tab === 'payments'): ?>
+  <div class="panel stack" data-polar>
+    <h2>Polar tools</h2>
+    <p class="muted" style="margin:0">After saving your access token: test it, pick your products from Polar, and create the webhook with one click.</p>
+    <div class="sbtns">
+      <button class="btn sm" type="button" data-polar-do="test">Test connection</button>
+      <button class="btn sm" type="button" data-polar-do="products">Load products from Polar</button>
+      <button class="btn sm" type="button" data-polar-do="webhooks">Check webhooks</button>
+      <button class="btn sm coral" type="button" data-polar-do="create-webhook">Create webhook</button>
+    </div>
+    <p class="small muted" style="margin:0">Webhook address: <code><?= e(url('/webhooks/polar')) ?></code></p>
+    <div class="out" data-polar-out role="status" aria-live="polite"></div>
+    <div data-polar-list></div>
+    <input type="hidden" data-csrf value="<?= e(csrf()) ?>">
+  </div>
+  <?php elseif ($tab === 'analytics'): ?>
+  <div class="panel"><p class="small muted" style="margin:0">Google Analytics runs only on public pages, never inside the tools' file handling, never in embeds or the admin area. With the consent banner on, it loads only after a visitor taps "Allow". The privacy page updates itself to mention it. Plausible is cookie-free and needs no banner.</p></div>
+  <?php endif; ?>
+<?php endif; ?>
+</div>

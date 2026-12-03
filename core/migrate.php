@@ -2,7 +2,7 @@
 // Schema. Runs only when a database is configured, and only does work when the version changes.
 // Files are never stored. The database holds settings, anonymous daily counts, and (from v3) optional accounts:
 // email, hashed password, plan, embed settings and a daily task count. (The v3 `brand` column is unused.)
-const DB_VERSION = 8;
+const DB_VERSION = 9;
 
 function migrate(): void
 {
@@ -95,6 +95,14 @@ function migrate(): void
             id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, owner_id INT UNSIGNED NOT NULL, email VARCHAR(190) NOT NULL,
             user_id INT UNSIGNED NULL, token CHAR(48) NULL, created_at DATETIME NOT NULL, accepted_at DATETIME NULL,
             UNIQUE KEY owner_email (owner_id, email), KEY (user_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    }
+    if ($v < 9) {
+        // Blog posts written or edited in Admin → Blog. They override the Markdown files with the same address.
+        db()->exec("CREATE TABLE IF NOT EXISTS posts (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, slug VARCHAR(90) NOT NULL UNIQUE, title VARCHAR(160) NOT NULL DEFAULT '',
+            description VARCHAR(320) NOT NULL DEFAULT '', body MEDIUMTEXT NULL, tool VARCHAR(40) NOT NULL DEFAULT '',
+            date DATE NOT NULL, status VARCHAR(12) NOT NULL DEFAULT 'published', created_at DATETIME NOT NULL, updated_at DATETIME NOT NULL
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     }
     q("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);

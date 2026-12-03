@@ -45,6 +45,8 @@ if ($isTool) {
 <?php foreach ($ld as $block): ?><script type="application/ld+json"><?= json_encode($block, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php endforeach; ?>
 <script src="/assets/js/boot.js?v=<?= APP_VERSION ?>"></script>
+<?php if (analytics_on() && ($ga = cfg('ga4_id', '')) !== ''): ?><script src="/assets/js/analytics.js?v=<?= APP_VERSION ?>" data-ga="<?= e($ga) ?>" data-consent="<?= cfg('ga_consent', true) ? '1' : '0' ?>" defer></script><?php endif; ?>
+<?php if (analytics_on() && ($pd = cfg('plausible_domain', '')) !== ''): ?><script src="https://plausible.io/js/script.js" data-domain="<?= e($pd) ?>" defer></script><?php endif; ?>
 <link rel="stylesheet" href="/assets/css/app.css?v=<?= APP_VERSION ?>">
 <script src="/assets/js/app.js?v=<?= APP_VERSION ?>" defer></script>
 <?php foreach (($scripts ?? []) as [$src, $module]): $src .= str_starts_with($src, '/assets/js/') ? '?v=' . APP_VERSION : ''; ?>

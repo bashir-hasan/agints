@@ -2,19 +2,36 @@
 // Blog: Markdown files in core/blog/*.md with a small front matter block.
 // A post with a date in the future stays hidden until that day (so posts can be scheduled).
 
+// The Markdown files shipped with the site (core/blog/NN-slug.md).
+function blog_file_posts(): array
+{
+    static $files = null;
+    if ($files !== null) return $files;
+    $files = [];
+    foreach (glob(APP . '/blog/*.md') ?: [] as $file) {
+        $raw = (string)file_get_contents($file);
+        if (!preg_match('/^---\R(.*?)\R---\R(.*)$/s', $raw, $m)) continue;
+        $meta = [];
+        foreach (preg_split('/\R/', $m[1]) as $line) if (preg_match('/^(\w+):\s*(.*)$/', $line, $kv)) $meta[$kv[1]] = trim($kv[2], " \"'");
+        $slug = preg_replace('/^\d+-/', '', basename($file, '.md'));
+        $files[$slug] = $meta + ['slug' => $slug, 'body' => $m[2], 'title' => $slug, 'description' => '', 'date' => '2026-12-03', 'tool' => '', 'updated' => '', 'source' => 'file'];
+    }
+    return $files;
+}
+
 function blog_posts(bool $includeFuture = false): array
 {
     static $all = null;
     if ($all === null) {
-        $all = [];
-        foreach (glob(APP . '/blog/*.md') ?: [] as $file) {
-            $raw = (string)file_get_contents($file);
-            if (!preg_match('/^---\R(.*?)\R---\R(.*)$/s', $raw, $m)) continue;
-            $meta = [];
-            foreach (preg_split('/\R/', $m[1]) as $line) if (preg_match('/^(\w+):\s*(.*)$/', $line, $kv)) $meta[$kv[1]] = trim($kv[2], " \"'");
-            $slug = preg_replace('/^\d+-/', '', basename($file, '.md'));
-            $all[$slug] = $meta + ['slug' => $slug, 'body' => $m[2], 'title' => $slug, 'description' => '', 'date' => '2026-12-03', 'tool' => '', 'updated' => ''];
-        }
+        $all = blog_file_posts();
+        // Posts saved in Admin → Blog override files with the same address; "hidden" removes a post from the site.
+        if (db_on()) try {
+            foreach (all('SELECT * FROM posts') as $r) {
+                if ($r['status'] !== 'published') { unset($all[$r['slug']]); continue; }
+                $all[$r['slug']] = ['slug' => $r['slug'], 'title' => $r['title'], 'description' => $r['description'], 'body' => (string)$r['body'], 'date' => $r['date'], 'tool' => $r['tool'],
+                    'updated' => substr($r['updated_at'], 0, 10), 'source' => isset($all[$r['slug']]) ? 'edited' : 'admin'];
+            }
+        } catch (Throwable $e) {}
         uasort($all, fn($a, $b) => strcmp($b['date'], $a['date']) ?: strcmp($a['slug'], $b['slug']));
     }
     if ($includeFuture) return $all;

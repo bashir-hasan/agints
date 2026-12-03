@@ -69,7 +69,7 @@ Accounts are optional; the tools never need one. Payments run through [Polar](ht
 ## For reviewers
 
 - **Demo:** `/demo` opens shared Pro, Business and read-only admin accounts with one click.
-- **Admin area:** dashboard with revenue and usage charts, analytics (pages, devices, countries, referrers, UTM), user search, plans, roles, blocking and payment events.
+- **Admin area:** dashboard with revenue and usage charts, analytics (pages, devices, countries, referrers, UTM), users (search, plans, roles, blocking), payment events, a **blog manager** (write, edit, schedule, hide, delete) and **settings** for limits, Google Analytics/Plausible, Polar keys, products, one-click webhook, plan wording and Beam servers.
 - **Public usage numbers:** https://agints.tech/stats shows daily counts per tool (tool name only).
 - **Blog:** 19 guides at `/blog`, with an RSS feed.
 
@@ -104,11 +104,11 @@ Agints was built by its founder, Md Bashir Hasan Saikat, with help from AI codin
 
 1. Add `agints.tech` as a domain. Its folder should be `$HOME/agints.tech/` (or edit `.cpanel.yml`).
 2. Git Version Control → Create → clone `https://github.com/bashir-hasan/agints.git`. Then Manage → Pull or Deploy → **Deploy HEAD Commit**.
-3. In the web root, copy `config.sample.php` to `config.php` and fill in:
+3. In the web root, copy `config.sample.php` to `config.php` and fill in the database details and `admin_emails`. Everything else (Polar keys and products, webhook, analytics, limits, plan wording) can then be set in **Admin → Settings**, or in `config.php`:
    - the database details
    - `admin_emails`
    - the Polar keys and product IDs, including the yearly `polar_product_pro_yearly` and `polar_product_business_yearly`
-4. In Polar, add a webhook to `https://agints.tech/webhooks/polar` for `subscription.*` and `order.paid`.
+4. In **Admin → Settings → Payments**, save your Polar access token and press **Create webhook** (or add `https://agints.tech/webhooks/polar` in Polar yourself for `subscription.*` and `order.paid`).
 5. Optional: add a TURN server to `beam_ice` so Beam also connects on networks that block direct connections.
 6. Make sure AutoSSL has issued a certificate.
 

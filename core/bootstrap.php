@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '3.3.0';
+const APP_VERSION = '3.4.0';
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 
@@ -17,7 +17,32 @@ date_default_timezone_set('UTC');
 ini_set('display_errors', '0');
 error_reporting(E_ALL & ~E_DEPRECATED);
 
-function cfg(string $k, $default = null) { global $CONFIG; return $CONFIG[$k] ?? $default; }
+// Settings: config.php first, then any value an admin saved in Admin → Settings (stored as settings.k = 'cfg:<key>').
+// Database login and the admin key always come from config.php, so a bad setting can never lock you out.
+const CFG_FILE_ONLY = ['db_host', 'db_name', 'db_user', 'db_pass', 'db_port', 'admin_key', 'base_url', 'force_https', 'trust_cloudflare'];
+$GLOBALS['CFG_DB'] = null;
+function cfg(string $k, $default = null)
+{
+    global $CONFIG;
+    if (!in_array($k, CFG_FILE_ONLY, true)) {
+        if ($GLOBALS['CFG_DB'] === null) {
+            $GLOBALS['CFG_DB'] = [];
+            if (($CONFIG['db_name'] ?? '') !== '') {
+                try { foreach (db()->query("SELECT k, v FROM settings WHERE k LIKE 'cfg:%'") as $r) $GLOBALS['CFG_DB'][substr($r['k'], 4)] = json_decode((string)$r['v'], true); } catch (Throwable $e) {}
+            }
+        }
+        if (array_key_exists($k, $GLOBALS['CFG_DB'])) return $GLOBALS['CFG_DB'][$k];
+    }
+    return $CONFIG[$k] ?? $default;
+}
+function cfg_save(string $k, $v): void
+{
+    if (in_array($k, CFG_FILE_ONLY, true)) return;
+    if ($v === null) q('DELETE FROM settings WHERE k = ?', ['cfg:' . $k]);
+    else q('REPLACE INTO settings (k, v) VALUES (?, ?)', ['cfg:' . $k, json_encode($v)]);
+    $GLOBALS['CFG_DB'] = null;
+}
+function cfg_source(string $k): string { global $CONFIG; cfg($k); return array_key_exists($k, $GLOBALS['CFG_DB'] ?? []) ? 'admin' : (array_key_exists($k, $CONFIG) ? 'config.php' : 'default'); }
 
 /* ---------- Database (optional: only used for anonymous daily page counts) ---------- */
 function db_on(): bool { return (string)cfg('db_name', '') !== ''; }
@@ -73,7 +98,7 @@ function admin_shell(string $content): string
     $path = '/' . trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
     $blk = isset($_GET['blocked']);
     $links = [['/admin', 'Dashboard', $path === '/admin'], ['/admin/analytics', 'Analytics', $path === '/admin/analytics'],
-        ['/admin/users', 'Users', str_starts_with($path, '/admin/users') && !$blk], ['/admin/users?blocked=1', 'Blocked', $blk], ['/stats', 'Public usage', false], ['/', 'Back to site', false], ['/account', 'My account', false]];
+        ['/admin/users', 'Users', str_starts_with($path, '/admin/users') && !$blk], ['/admin/users?blocked=1', 'Blocked', $blk], ['/admin/blog', 'Blog', str_starts_with($path, '/admin/blog')], ['/admin/settings', 'Settings', $path === '/admin/settings'], ['/stats', 'Public usage', false], ['/', 'Back to site', false], ['/account', 'My account', false]];
     $h = '<div class="admin-shell"><nav class="aside" aria-label="Admin"><a class="brand" href="/admin"><span class="mark" aria-hidden="true"><i></i></span>agints <em>admin</em></a>';
     foreach ($links as [$href, $label, $on]) $h .= '<a href="' . e($href) . '"' . ($on ? ' class="on" aria-current="page"' : '') . '>' . e($label) . '</a>';
     return $h . '</nav><div class="admin-main">' . $content . '</div></div>';
@@ -112,10 +137,25 @@ function flash(?string $msg = null): ?string
     $m = $_SESSION['flash'] ?? null; unset($_SESSION['flash']); return $m;
 }
 
+function analytics_on(): bool
+{
+    $p = (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    return !preg_match('#^/(admin|account|embed|api|webhooks|checkout|demo/)#', $p);
+}
+function analytics_hosts(): array
+{
+    if (!analytics_on()) return ['', '', ''];
+    $s = $c = $i = '';
+    if (cfg('ga4_id', '')) { $s .= ' https://www.googletagmanager.com'; $c .= ' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com'; $i .= ' https://*.google-analytics.com https://www.googletagmanager.com'; }
+    if (cfg('plausible_domain', '')) { $s .= ' https://plausible.io'; $c .= ' https://plausible.io'; }
+    return [$s, $c, $i];
+}
 function security_headers(): void
 {
     // No inline scripts, no CDNs. 'wasm-unsafe-eval' only allows WebAssembly (used by OCR), not eval().
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob: data:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'");
+    // Analytics hosts are allowed only when an admin turned Google Analytics or Plausible on, and never on admin pages.
+    [$as, $ac, $ai] = analytics_hosts();
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:$ai; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'$as; connect-src 'self' blob: data:$ac; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'");
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: DENY');
     header('Cross-Origin-Opener-Policy: same-origin');
@@ -134,4 +174,6 @@ require APP . '/insights.php';
 require APP . '/blog.php';
 require APP . '/beam.php';
 require APP . '/business.php';
+require APP . '/admin_settings.php';
+require APP . '/admin_blog.php';
 if (db_on()) { try { migrate(); } catch (Throwable $e) { error_log('agints migrate: ' . $e->getMessage()); } }

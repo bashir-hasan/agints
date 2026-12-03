@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.4.0 (4 December 2026)
+
+- **Admin → Settings** (`/admin/settings`): change the site without editing `config.php`. Saved values override `config.php`; "Reset" goes back to it. The database login, admin key and base URL stay file-only.
+  - **General:** free limits (per device and per network), team seats, demo on/off and limit, sender email, admin emails.
+  - **Analytics:** Google Analytics 4 ID, with a consent banner (on by default, so it loads only after "Allow"); Plausible domain. The security policy allows the analytics hosts only when one is set, and never on admin, account, embed or API pages. The privacy page and homepage wording update themselves.
+  - **Payments (Polar):** sandbox switch, access token and webhook secret (never shown back, only the last 4 characters), product IDs and shown prices. Tools: test the connection, load products from Polar into the fields, check webhooks, and **Create webhook**, which registers `https://…/webhooks/polar` for the subscription and order events and saves the secret automatically.
+  - **Plans:** plan names, descriptions and feature lists.
+  - **Beam:** STUN/TURN servers as JSON.
+- **Admin → Blog** (`/admin/blog`): write new posts (Markdown), edit any post, schedule with a future date, save drafts, hide and show posts, undo edits on the original posts, delete posts written in admin. Stored in the database (v9 table `posts`), so deploys never overwrite them.
+- Demo admin can view these pages but not save; secrets are hidden in the demo.
+
 ## 3.3.0 (4 December 2026)
 
 - **Agints Lab** (`/lab`, in the menu and on the homepage): camera effects and games, all on the device.

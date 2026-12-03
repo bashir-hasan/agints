@@ -7,7 +7,7 @@
 function free_limit(): int { return max(1, (int)cfg('free_daily_limit', 10)); }
 function plans(): array
 {
-    return [
+    $p = [
         'free' => ['name' => 'Free', 'price' => '$0', 'per' => 'forever', 'blurb' => 'Try every tool, no account needed.', 'features' => [
             free_limit() . ' free tasks a day',
             'Up to 3 files at a time',
@@ -32,6 +32,9 @@ function plans(): array
             'WordPress plugin',
         ]],
     ];
+    // Names, descriptions and feature lists edited in Admin → Settings → Plans.
+    foreach (plans_text() as $k => $t) if (isset($p[$k])) foreach (['name', 'blurb', 'features'] as $f) if (!empty($t[$f])) $p[$k][$f] = $t[$f];
+    return $p;
 }
 function plan_prices(): array
 {
