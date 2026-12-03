@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.7.1 (4 December 2026)
+
+- The service worker (/sw.js) is always checked for updates instead of being cached for a day.
+
 ## 3.7.0 (4 December 2026)
 
 - Email confirmation is required before buying a plan. Pressing Upgrade with an unconfirmed address sends a fresh confirmation link and explains what to do.

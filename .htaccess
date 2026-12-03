@@ -88,6 +88,10 @@ AddType image/avif .avif
   <FilesMatch "\.(woff2|png|jpe?g|webp|avif|gif|svg|ico|wasm|task|data|bcmap|pfb|ttf|gz)$">
     Header set Cache-Control "public, max-age=2592000, stale-while-revalidate=604800"
   </FilesMatch>
+  # The service worker must always be checked for updates
+  <Files "sw.js">
+    Header set Cache-Control "no-cache"
+  </Files>
   <FilesMatch "\.webmanifest$">
     Header set Cache-Control "public, max-age=86400"
   </FilesMatch>
