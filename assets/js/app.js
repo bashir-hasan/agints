@@ -15,7 +15,8 @@
   const today = () => new Date().toISOString().slice(0, 10);
   const local = () => { const d = store.get('agints.uses', {}); return d.day === today() ? d.n : 0; };
   let quota = { unlimited: embedded, limit: 10, used: null }, lastCount = 0;
-  if (onTool && !embedded) fetch('/api/quota', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(q => { if (q) quota = q; }).catch(() => {});
+  const badge = () => { const b = document.querySelector('[data-quota]'); if (!b) return; const l = left(); b.hidden = false; b.textContent = l === Infinity ? 'Unlimited tasks' : Math.max(0, l) + ' of ' + quota.limit + ' free tasks left today'; };
+  if (onTool && !embedded) fetch('/api/quota', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(q => { if (q) quota = q; badge(); }).catch(badge);
   const used = () => quota.plan === 'demo' ? (quota.used || 0) : Math.max(local(), quota.used || 0);
   const left = () => quota.unlimited ? Infinity : Math.min(quota.limit - used(), quota.ipLeft == null ? Infinity : quota.ipLeft - (quota.ipSpent || 0));
   const withinTask = () => Date.now() - lastCount < 60000;
@@ -36,7 +37,7 @@
   window.agintsUsed = () => {
     if (!onTool || withinTask()) return;
     lastCount = Date.now();
-    if (!quota.unlimited) { store.set('agints.uses', { day: today(), n: local() + 1 }); if (quota.used !== null) quota.used++; quota.ipSpent = (quota.ipSpent || 0) + 1; const l = left(); if (l <= 3 && l >= 0) toast(l === 0 ? 'That was your last free task today.' : l + ' free task' + (l > 1 ? 's' : '') + ' left today'); }
+    if (!quota.unlimited) { store.set('agints.uses', { day: today(), n: local() + 1 }); if (quota.used !== null) quota.used++; quota.ipSpent = (quota.ipSpent || 0) + 1; const l = left(); badge(); if (l <= 3 && l >= 0) toast(l === 0 ? 'That was your last free task today.' : l + ' free task' + (l > 1 ? 's' : '') + ' left today'); }
     try { navigator.sendBeacon && navigator.sendBeacon('/api/used', new Blob([JSON.stringify({ t: slug })], { type: 'application/json' })); } catch (e) {}
   };
   // Saving a result counts as a task
@@ -124,4 +125,44 @@
   if (tz) { try { const z = Intl.DateTimeFormat().resolvedOptions().timeZone; if (z && [...tz.options].some(o => o.value === z || o.text === z)) tz.value = z; } catch (e) {} }
   $$('[data-today]').forEach(i => { if (!i.value) i.value = new Date().toISOString().slice(0, 10); });
   const res = $('#result'); if (res) res.focus();
+})();
+
+/* v3 interface: mobile menu, scroll reveal, tool filters, billing switch, drag-over */
+(function () {
+  'use strict';
+  function ready(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+  ready(function () {
+    var btn = document.querySelector('[data-menu]'), nav = document.getElementById('nav');
+    if (btn && nav) {
+      var set = function (open) { nav.classList.toggle('open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };
+      btn.addEventListener('click', function () { set(!nav.classList.contains('open')); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); btn.focus(); } });
+      nav.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+    }
+    var items = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+      items.forEach(function (el) { io.observe(el); });
+    } else items.forEach(function (el) { el.classList.add('in'); });
+    document.querySelectorAll('[data-filter]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var g = b.getAttribute('data-filter');
+        document.querySelectorAll('[data-filter]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        document.querySelectorAll('.tcard[data-group]').forEach(function (c) { c.hidden = !!g && c.getAttribute('data-group') !== g; if (!c.hidden) c.classList.add('in'); });
+      });
+    });
+    document.querySelectorAll('[data-period]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = b.getAttribute('data-period');
+        document.querySelectorAll('[data-period]').forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-period') === p ? 'true' : 'false'); });
+        document.querySelectorAll('[data-month][data-year]').forEach(function (el) { el.textContent = el.getAttribute('data-' + p); });
+        document.querySelectorAll('input[name=period]').forEach(function (i) { i.value = p; });
+        document.querySelectorAll('[data-save]').forEach(function (el) { el.hidden = p !== 'year'; });
+      });
+    });
+    document.querySelectorAll('.drop').forEach(function (d) {
+      ['dragenter', 'dragover'].forEach(function (t) { d.addEventListener(t, function () { d.classList.add('over'); }); });
+      ['dragleave', 'drop'].forEach(function (t) { d.addEventListener(t, function () { d.classList.remove('over'); }); });
+    });
+  });
 })();

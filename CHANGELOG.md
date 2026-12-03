@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.5.0 (3 December 2026)
+
+- **Redesign** of the whole site: new header with an accessible mobile menu and skip link, animated homepage (hero animation, tool ticker, filterable tool grid, how-it-works, sensitive-paperwork section), new tool page shell with a live "free tasks left" badge, privacy panel and related tools.
+- **Account area:** section navigation, today's task ring, last-7-days chart, plan card, plans with a Monthly/Yearly switch, security section.
+- **Admin area:** dark sidebar layout, KPI cards with 30-day sparklines, 30-day chart.
+- **Log out everywhere:** ends every other session of an account (database v6 adds `users.session_ver`).
+- **Yearly plans:** Pro $44/year (one month free), Business $190/year (two months free). New config keys `polar_product_pro_yearly`, `polar_product_business_yearly`, `price_pro_yearly`, `price_business_yearly`. Estimated MRR counts yearly plans as 1/12.
+- All motion respects "reduce motion"; content never stays hidden if JavaScript is off.
+
 ## 2.4.0 (3 December 2026)
 
 - **Blog** with 20 guides (Markdown files in `core/blog/`, future-dated posts stay hidden until their date), RSS feed, reading time, table of contents, tool call-to-action and related guides.

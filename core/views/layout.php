@@ -44,37 +44,44 @@ if ($isTool) {
 <meta name="twitter:image" content="<?= e(url('/assets/img/og.png')) ?>">
 <?php foreach ($ld as $block): ?><script type="application/ld+json"><?= json_encode($block, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php endforeach; ?>
+<script src="/assets/js/boot.js?v=<?= APP_VERSION ?>"></script>
 <link rel="stylesheet" href="/assets/css/app.css?v=<?= APP_VERSION ?>">
 <script src="/assets/js/app.js?v=<?= APP_VERSION ?>" defer></script>
 <?php foreach (($scripts ?? []) as [$src, $module]): $src .= str_starts_with($src, '/assets/js/') ? '?v=' . APP_VERSION : ''; ?>
 <?php if ($module): ?><script type="module" src="<?= e($src) ?>"></script><?php else: ?><script src="<?= e($src) ?>" defer></script><?php endif; ?>
 <?php endforeach; ?>
 </head>
-<body>
+<body<?= !empty($bodyClass) ? ' class="' . e($bodyClass) . '"' : '' ?>>
+<a class="skip" href="#main">Skip to content</a>
+<?php if (empty($bare)): ?>
 <header class="top"><div class="wrap">
-  <a class="brand" href="/"><img src="/assets/img/logo.svg" alt="" width="32" height="32">agints</a>
-  <nav class="nav">
-    <a href="/#tools" class="hide-sm">Tools</a>
-    <a href="/about" class="hide-sm">About</a>
-    <?php if (demo_on() && empty($me0 = (accounts_on() ? current_user() : null))): ?><a href="/demo" class="navdemo">Demo</a><?php endif; ?>
-    <a href="/blog" class="hide-sm">Blog</a>
-    <a href="/pricing" class="hide-sm">Pricing</a>
-    <?php if (accounts_on()): $me = current_user(); ?>
-      <?php if ($me): ?><?php if ($me['role'] === 'admin'): ?><a href="/admin" class="hide-sm">Admin</a><?php endif; ?><a href="/account" class="btn sm ghost">Account</a>
-      <?php else: ?><a href="/login" class="hide-sm">Log in</a><a href="/signup" class="btn sm ghost">Sign up</a><?php endif; ?>
+  <a class="brand" href="/" aria-label="Agints home"><span class="mark" aria-hidden="true"><i></i></span>agints</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu" data-menu><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav class="nav" id="nav" aria-label="Main">
+    <a href="/#tools">Tools</a>
+    <a href="/blog">Blog</a>
+    <a href="/pricing"<?= $reqPath === '/pricing' ? ' class="on" aria-current="page"' : '' ?>>Pricing</a>
+    <a href="/about">About</a>
+    <?php $me = accounts_on() ? current_user() : null; ?>
+    <?php if (demo_on() && !$me): ?><a href="/demo" class="navdemo">Live demo</a><?php endif; ?>
+    <?php if (accounts_on()): ?>
+      <?php if ($me): ?><?php if ($me['role'] === 'admin'): ?><a href="/admin">Admin</a><?php endif; ?><a href="/account" class="btn sm ghost">Account</a>
+      <?php else: ?><a href="/login">Log in</a><a href="/signup" class="btn sm coral">Start free</a><?php endif; ?>
     <?php endif; ?>
-    <a href="#" class="btn sm coral" data-install hidden>Install app</a>
+    <a href="#" class="btn sm" data-install hidden>Install app</a>
   </nav>
 </div></header>
-<main>
+<?php endif; ?>
+<main id="main">
 <?php if (accounts_on() && ($dm = current_user()) && !empty($dm['demo'])): ?><div class="demobar">Demo account · changes are disabled · <a href="/demo">switch demo</a> · <form method="post" action="/logout" style="display:inline"><?= csrf_field() ?><button class="btn link small" type="submit">leave demo</button></form></div><?php endif; ?>
 <?php if ($f): ?><div class="wrap narrow" style="padding-top:18px"><div class="flash" role="status"><?= e($f) ?></div></div><?php endif; ?>
+<?php if ($isTool) { $tagPos = strpos($content, '<span class="tag">'); if ($tagPos !== false) $content = substr_replace($content, '<div class="toolstrip"><span class="tag">' . tool_icon($slug, 16), $tagPos, strlen('<span class="tag">')); $content = preg_replace('~(<div class="toolstrip"><span class="tag">.*?</span>)~s', '$1<span class="quota" data-quota hidden aria-live="polite"></span></div>', $content, 1); } ?>
 <?= $content ?>
 <?php if ($isTool) require APP . '/views/tools/_faq.php'; ?>
 </main>
-<footer><div class="wrap">
+<?php if (empty($bare)): ?><footer><div class="wrap">
   <div><strong>Agints</strong> · Everyday tools that never upload your files · No sign-up, no ads.</div>
   <div><a href="/about">About</a><a href="/blog">Blog</a><a href="/pricing">Pricing</a><?php if (demo_on()): ?><a href="/demo">Demo</a><?php endif; ?><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/stats">Usage</a><a href="https://github.com/bashir-hasan/agints" rel="noopener">Source code</a></div>
-</div></footer>
+</div></footer><?php endif; ?>
 </body>
 </html>

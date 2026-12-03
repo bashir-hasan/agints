@@ -52,18 +52,25 @@ function track_view(string $path): void
     if (preg_match('/[?&]utm_source=([\w.-]{1,40})/', (string)($_SERVER['QUERY_STRING'] ? '?' . $_SERVER['QUERY_STRING'] : ''), $m)) metric('utm:' . strtolower($m[1]));
 }
 
-function page_admin_analytics(): void
+function daily_series(int $days): array
 {
-    require_admin();
-    $days = in_array((int)input('days'), [7, 30, 90], true) ? (int)input('days') : 30;
     $since = "UTC_DATE() - INTERVAL " . ($days - 1) . " DAY";
-    $top = fn(string $prefix, int $limit = 12) => all("SELECT SUBSTRING(k, " . (strlen($prefix) + 1) . ") name, SUM(n) n FROM metrics WHERE day >= $since AND k LIKE ? GROUP BY k ORDER BY n DESC LIMIT $limit", [$prefix . '%']);
     $daily = [];
     for ($i = $days - 1; $i >= 0; $i--) $daily[gmdate('Y-m-d', strtotime("-$i day"))] = ['views' => 0, 'tasks' => 0, 'opens' => 0, 'signups' => 0, 'paid' => 0];
     foreach (all("SELECT day, SUM(n) n FROM metrics WHERE day >= $since AND k LIKE 'pv:%' GROUP BY day") as $r) $daily[$r['day']]['views'] = (int)$r['n'];
     foreach (all("SELECT day, SUM(CASE WHEN agent LIKE 'd:%' THEN n ELSE 0 END) t, SUM(CASE WHEN agent NOT LIKE 'd:%' AND agent NOT LIKE 'e:%' THEN n ELSE 0 END) o FROM stats WHERE day >= $since GROUP BY day") as $r) { $daily[$r['day']]['tasks'] = (int)$r['t']; $daily[$r['day']]['opens'] = (int)$r['o']; }
     foreach (all("SELECT DATE(created_at) day, COUNT(*) n FROM users WHERE created_at >= $since AND demo = 0 GROUP BY DATE(created_at)") as $r) if (isset($daily[$r['day']])) $daily[$r['day']]['signups'] = (int)$r['n'];
     foreach (all("SELECT DATE(created_at) day, SUM(amount) n FROM payments WHERE created_at >= $since AND type LIKE 'order.%' GROUP BY DATE(created_at)") as $r) if (isset($daily[$r['day']])) $daily[$r['day']]['paid'] = (int)$r['n'];
+    return $daily;
+}
+
+function page_admin_analytics(): void
+{
+    require_admin();
+    $days = in_array((int)input('days'), [7, 30, 90], true) ? (int)input('days') : 30;
+    $since = "UTC_DATE() - INTERVAL " . ($days - 1) . " DAY";
+    $top = fn(string $prefix, int $limit = 12) => all("SELECT SUBSTRING(k, " . (strlen($prefix) + 1) . ") name, SUM(n) n FROM metrics WHERE day >= $since AND k LIKE ? GROUP BY k ORDER BY n DESC LIMIT $limit", [$prefix . '%']);
+    $daily = daily_series($days);
     render('admin/analytics', ['title' => 'Analytics · Admin', 'robots' => 'noindex', 'days' => $days, 'daily' => $daily,
         'pages' => $top('pv:', 15), 'refs' => $top('ref:'), 'countries' => $top('cc:'), 'devices' => $top('dev:', 3), 'bots' => $top('bot:'), 'utm' => $top('utm:'),
         'tools' => all("SELECT REPLACE(agent, 'd:', '') name, SUM(n) n FROM stats WHERE day >= $since AND agent LIKE 'd:%' GROUP BY agent ORDER BY n DESC"),

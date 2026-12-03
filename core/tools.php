@@ -60,6 +60,34 @@ function tools(): array
 
 function tool_url(string $slug): string { return '/' . $slug; }
 
+// Line icons (24x24 stroke paths) and filter groups for the redesigned grid.
+function tool_meta(string $slug): array
+{
+    $m = [
+        'sign-pdf' => ['pdf', 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4'],
+        'compress-pdf' => ['pdf', 'M8 3v6H2M16 3v6h6M8 21v-6H2M16 21v-6h6'],
+        'organize-pdf' => ['pdf', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
+        'redact-pdf' => ['pdf', 'M4 6h16M4 12h10M4 18h16M15 10h5v4h-5z'],
+        'resume' => ['work', 'M6 3h9l3 3v15H6zM9 10h6M9 14h6M9 18h4'],
+        'photo-privacy' => ['photos', 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z'],
+        'read-aloud' => ['access', 'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6'],
+        'invoice' => ['work', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'],
+        'video-compressor' => ['photos', 'M3 6h13v12H3zM16 10l5-3v10l-5-3'],
+        'heic-to-jpg' => ['photos', 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4'],
+        'ocr' => ['work', 'M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M8 10h8M8 14h5'],
+        'qr-code' => ['work', 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z'],
+        'magnifier' => ['access', 'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM15 15l5 5'],
+        'files' => ['pdf', 'M4 6h6l2 2h8v11H4z'],
+        'subscriptions' => ['work', 'M4 12a8 8 0 0 1 14-5M20 12a8 8 0 0 1-14 5M18 3v4h-4M6 21v-4h4'],
+    ];
+    return $m[$slug] ?? ['work', 'M5 5h14v14H5z'];
+}
+function tool_groups(): array { return ['pdf' => 'PDF', 'photos' => 'Photos & video', 'work' => 'Work & money', 'access' => 'Accessibility']; }
+function tool_icon(string $slug, int $size = 24): string
+{
+    return '<svg width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . e(tool_meta($slug)[1]) . '"/></svg>';
+}
+
 function page_tool(string $slug): void
 {
     $all = tools();
@@ -111,7 +139,7 @@ function service_worker(): void
 {
     header('Content-Type: text/javascript; charset=utf-8');
     header('Cache-Control: no-cache');
-    $shell = ['/', '/privacy', '/about', '/assets/css/app.css?v=' . APP_VERSION, '/assets/js/app.js?v=' . APP_VERSION, '/assets/img/logo.svg', '/assets/img/icon-192.png', '/favicon.svg'];
+    $shell = ['/', '/privacy', '/about', '/assets/css/app.css?v=' . APP_VERSION, '/assets/js/app.js?v=' . APP_VERSION, '/assets/js/boot.js?v=' . APP_VERSION, '/assets/img/logo.svg', '/assets/img/icon-192.png', '/favicon.svg'];
     foreach (tools() as $slug => $t) {
         $shell[] = tool_url($slug);
         foreach ($t[6] as [$src]) $shell[] = $src . (str_starts_with($src, '/assets/js/') ? '?v=' . APP_VERSION : '');

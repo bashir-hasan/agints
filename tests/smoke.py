@@ -8,7 +8,7 @@ bad = 0
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     for name, vp in [('desktop', {'width': 1280, 'height': 900}), ('tablet', {'width': 820, 'height': 1180}), ('mobile', {'width': 390, 'height': 844}), ('small', {'width': 320, 'height': 640})]:
-        ctx = b.new_context(viewport=vp, device_scale_factor=1, is_mobile=name in ('mobile', 'small'), has_touch=name in ('mobile', 'small', 'tablet'))
+        ctx = b.new_context(reduced_motion='reduce', viewport=vp, device_scale_factor=1, is_mobile=name in ('mobile', 'small'), has_touch=name in ('mobile', 'small', 'tablet'))
         for path in paths:
             pg = ctx.new_page(); errs = []
             pg.on('console', lambda m: errs.append(m.text) if m.type in ('error', 'warning') else None)

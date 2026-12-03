@@ -1,62 +1,104 @@
 <?php
-$groups = [];
-foreach (tools() as $slug => $t) $groups[] = [$slug, $t];
+$u = usage(); $n = array_sum($u['done']);
+$tints = ['pdf' => 't1', 'photos' => 't3', 'work' => 't2', 'access' => 't5'];
 ?>
-<section class="hero"><div class="wrap">
-  <span class="eyebrow"><i></i> Free to start · No sign-up · Works on any phone or computer</span>
-  <h1>Everyday tools that <em>never upload</em> your files.</h1>
-  <p class="lead">Sign a PDF, make a CV, clean the location out of a photo, read a document aloud. Most free tool sites upload your passport, contract or payslip to their servers. Agints does the work on your own device instead.</p>
-  <div class="ctas">
-    <a class="btn coral" href="#tools">See all tools</a>
-    <?php if (demo_on()): ?><a class="btn" href="/demo">Try the live demo</a><?php endif; ?>
-    <a class="btn ghost" href="/privacy">How it stays private</a>
+<section class="v3hero"><div class="wrap grid">
+  <div class="rise">
+    <span class="chipline"><span class="dot" aria-hidden="true"></span> <?= count(tools()) ?> free tools · no sign-up · works offline</span>
+    <h1>Your files stay <span class="scrib">yours<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 Q 60 2 110 10 T 197 7" stroke="#ffc83d" stroke-width="6" fill="none" stroke-linecap="round"/></svg></span>.<br>Always.</h1>
+    <p class="lead">Sign, compress, redact and convert PDFs, photos and videos right in your browser. Most free tool sites upload your passport or payslip to their servers. Agints never does.</p>
+    <div class="v3ctas">
+      <a class="btn coral lg" href="#tools">Pick a tool</a>
+      <?php if (demo_on()): ?><a class="btn ghost lg" href="/demo">Try the live demo</a><?php else: ?><a class="btn ghost lg" href="/privacy">How it stays private</a><?php endif; ?>
+    </div>
+    <ul class="stdchips" aria-label="Built for">
+      <li>No uploads</li><li>Works offline</li><li>WCAG 2.2 AA target</li><li>Open source</li><?php if ($n >= 100): ?><li><a href="/stats"><?= number_format($n) ?> tasks done</a></li><?php endif; ?>
+    </ul>
   </div>
-  <?php $u = usage(); $n = array_sum($u['done']); ?>
-  <div class="promise"><?php if ($n >= 100): ?><span><a href="/stats"><?= number_format($n) ?> tasks done so far</a></span><?php endif; ?><span><?= free_limit() ?> free tasks a day</span><span>No account</span><span>Files never leave your device</span><span>Works offline once loaded</span><span>Open source</span></div>
+  <div class="stage rise" style="animation-delay:.15s" aria-hidden="true">
+    <div class="phone">
+      <div class="doc"><b>PDF</b> lease-2026.pdf<i></i><i></i><div class="sig">B. Hasan</div></div>
+      <div class="ok">Signed on this device</div>
+    </div>
+    <div class="path"></div><div class="packet"></div>
+    <div class="server">their<br>server</div>
+    <div class="zero">0 bytes<small>sent to any server</small></div>
+  </div>
 </div></section>
 
+<div class="marquee" aria-hidden="true"><div>
+  <?php for ($k = 0; $k < 2; $k++) foreach (tools() as $t): ?><span><?= e($t[0]) ?></span><?php endforeach; ?>
+</div></div>
+
 <?php if (demo_on()): ?>
-<section class="wrap"><div class="demohero">
+<section class="wrap" style="padding-top:36px"><div class="demohero reveal">
   <div><strong>Reviewing Agints?</strong> Open ready-made Pro, Business and admin demo accounts in one click. No sign-up, nothing uploaded.</div>
   <a class="btn coral sm" href="/demo">Open the demo</a>
 </div></section>
 <?php endif; ?>
-<section class="wrap" id="tools">
-  <div class="agents">
-    <?php foreach ($groups as [$slug, [$name, $industry, $icon, $tint, $blurb, $cta]]): ?>
-    <a class="agent c<?= (int)$tint ?>" href="<?= e(tool_url($slug)) ?>"><span class="ind"><?= e($industry) ?></span><div class="ico" aria-hidden="true"><?= $icon ?></div><h3><?= e($name) ?></h3>
-      <p><?= e($blurb) ?></p><span class="go"><?= e($cta) ?></span></a>
+
+<section class="v3tools" id="tools"><div class="wrap">
+  <div class="head">
+    <h2>Every tool runs on your device.</h2>
+    <div class="filters" role="group" aria-label="Filter tools">
+      <button type="button" aria-pressed="true" data-filter="">All</button>
+      <?php foreach (tool_groups() as $k => $label): ?><button type="button" aria-pressed="false" data-filter="<?= e($k) ?>"><?= e($label) ?></button><?php endforeach; ?>
+    </div>
+  </div>
+  <div class="tgrid">
+    <?php $i = 0; foreach (tools() as $slug => [$name, $industry, $icon, $tint, $blurb, $cta]): $g = tool_meta($slug)[0]; ?>
+    <a class="tcard lift reveal" style="transition-delay:<?= min($i++ * 40, 400) ?>ms" href="<?= e(tool_url($slug)) ?>" data-group="<?= e($g) ?>">
+      <span class="ti <?= $tints[$g] ?? 't6' ?>"><?= tool_icon($slug) ?></span>
+      <span class="ta"><?= e($industry) ?></span>
+      <span class="tn"><?= e($name) ?></span>
+      <span class="tb"><?= e($blurb) ?></span>
+      <span class="tg"><?= e($cta) ?> →</span>
+    </a>
     <?php endforeach; ?>
   </div>
-</section>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <h2 class="reveal" style="font-size:clamp(1.8rem,3.6vw,2.8rem);max-width:720px">How a website works without uploading.</h2>
+  <div class="steps3">
+    <div class="stepc reveal"><div class="n">01</div><h3>Open a tool</h3><p>Your browser downloads the tool, not the other way round. It is cached so it opens instantly next time.</p></div>
+    <div class="stepc reveal" style="transition-delay:.1s"><div class="n">02</div><h3>Drop your file</h3><p>Code running on your phone or computer reads it. Turn on airplane mode and it still works. Try it.</p></div>
+    <div class="stepc reveal" style="transition-delay:.2s"><div class="n">03</div><h3>Save the result</h3><p>The finished file goes straight to your Downloads. Nothing is stored, logged or sent anywhere.</p></div>
+  </div>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="darkband reveal">
+    <div>
+      <span class="newtag">For sensitive paperwork</span>
+      <h2>Contracts, IDs, payslips and medical letters.</h2>
+      <p>Because files never reach our servers, there is nothing for us to store, leak or hand over. No health information, ID scans or bank statements ever reach Agints.</p>
+      <a class="btn coral" href="/privacy">Read the privacy page</a>
+    </div>
+    <div class="privacy-card" style="background:#24222c;border-color:#24222c">
+      <ul style="color:#efe9df">
+        <li>No file uploads, ever</li><li>No ads and no tracking pixels</li><li>Works offline once loaded</li><li>Strict security headers on every page</li><li>Source code public on GitHub</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
 
 <?php $latest = array_slice(blog_posts(), 0, 4); if ($latest): ?>
-<section class="wrap" style="padding-bottom:30px">
-  <h2 style="font-size:1.6rem">Guides</h2>
-  <div class="agents" style="padding-top:8px"><?php foreach ($latest as $p): ?><a class="card post-card" href="/blog/<?= e($p['slug']) ?>" style="text-decoration:none;color:inherit"><h3 style="font-size:1.05rem;margin:0 0 6px"><?= e($p['title']) ?></h3><p class="small muted" style="margin:0"><?= e($p['description']) ?></p></a><?php endforeach; ?></div>
-  <a class="btn ghost sm" href="/blog">All guides</a>
-</section>
+<section class="section"><div class="wrap">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px"><h2 style="margin:0">Guides</h2><a class="btn ghost sm" href="/blog">All guides</a></div>
+  <div class="tgrid">
+    <?php foreach ($latest as $p): ?><a class="tcard lift reveal" href="/blog/<?= e($p['slug']) ?>"><span class="ta">Guide</span><span class="tn" style="font-size:1.1rem"><?= e($p['title']) ?></span><span class="tb"><?= e($p['description']) ?></span><span class="tg">Read →</span></a><?php endforeach; ?>
+  </div>
+</div></section>
 <?php endif; ?>
 
-<section class="wrap">
-  <div class="band">
-    <div>
-      <h2>How can a website work without uploading?</h2>
-      <p>When you open a tool, your browser downloads the tool itself, not the other way round. Your file is read by code running on your phone or computer, and the result is saved straight back to it. You can check this yourself: load a tool, turn on airplane mode, and it still works.</p>
-      <a class="btn" href="/privacy">Read the privacy page</a>
-    </div>
-    <div class="phone" aria-hidden="true">
-      <div class="bubble">📄 passport-scan.pdf<br><small>Stays on this device</small></div>
-      <div class="bubble me">✍️ Signed and filled on your phone</div>
-      <div class="bubble">⬇️ Saved to Downloads. Nothing sent to any server.</div>
+<section class="section" style="padding-bottom:80px"><div class="wrap">
+  <div class="ctaband reveal">
+    <h2>Start with <?= free_limit() ?> free tasks a day.</h2>
+    <div class="v3ctas" style="margin:0">
+      <a class="btn lg" href="#tools">Pick a tool</a>
+      <a class="btn ghost lg" href="/pricing">See plans</a>
+      <a href="#" class="btn ghost lg" data-install hidden>Install app</a>
     </div>
   </div>
-</section>
-
-<section class="wrap">
-  <div class="agents" style="padding-top:0">
-    <div class="card"><h3>📱 Install it like an app</h3><p class="muted">On iPhone, tap Share, then "Add to Home Screen". On Android or desktop, tap "Install app". No app store, no account.</p><a href="#" class="btn sm" data-install hidden>Install now</a></div>
-    <div class="card"><h3>✈️ Works offline</h3><p class="muted">Once you have opened a tool, it keeps working without a connection. Useful at the visa office, on a train or with slow data.</p></div>
-    <div class="card"><h3>🔓 Open source</h3><p class="muted">The code is public on GitHub, so anyone can check that files are never sent anywhere.</p><a class="btn sm ghost" href="https://github.com/bashir-hasan/agints" rel="noopener">View the code</a></div>
-  </div>
-</section>
+</div></section>

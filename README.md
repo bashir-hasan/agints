@@ -32,7 +32,7 @@ The product, tool designs and privacy approach are original to Agints. Inside th
 
 ## Accounts, plans and payments
 
-Accounts are optional; the tools never need one. Free: 10 finished tasks a day (`free_daily_limit`), counted in the browser for guests and per account for signed-in users. Pro: unlimited. Business: unlimited plus embedding on the customer's own websites (embedded tools are unlimited for their visitors). Payments run through Polar: set `polar_*` in `config.php`, create a webhook endpoint at `https://agints.tech/webhooks/polar` for `subscription.*` and `order.paid` events, and list admin emails in `admin_emails`. The admin area is at `/admin`.
+Accounts are optional; the tools never need one. Free: 10 finished tasks a day (`free_daily_limit`), counted in the browser for guests and per account for signed-in users. Pro: unlimited. Business: unlimited plus embedding on the customer's own websites (embedded tools are unlimited for their visitors). Payments run through Polar: set `polar_*` in `config.php`, create a webhook endpoint at `https://agints.tech/webhooks/polar` for `subscription.*` and `order.paid` events, and list admin emails in `admin_emails`. For yearly billing (Pro $44 with one month free, Business $190 with two months free) create two more Polar products and put their IDs in `polar_product_pro_yearly` and `polar_product_business_yearly`; the pricing page's Monthly/Yearly switch sends people to the right one. The admin area is at `/admin`.
 
 ## Blog, SEO and AI search
 

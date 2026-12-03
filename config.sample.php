@@ -22,6 +22,8 @@ return [
     'polar_webhook_secret'   => '',         // from the webhook endpoint you add for https://agints.tech/webhooks/polar
     'polar_product_pro'      => '',         // Product ID of the Pro subscription
     'polar_product_business' => '',         // Product ID of the Business subscription
+    'polar_product_pro_yearly'      => '',  // Product ID of Pro, yearly
+    'polar_product_business_yearly' => '',  // Product ID of Business, yearly
     'free_daily_limit' => 10,               // free tasks per day per device or account (Pro and Business are unlimited)
     'free_ip_daily_limit' => 30,            // free tasks per day per network (stops resets by clearing the browser or making new accounts)
     'trust_cloudflare' => false,            // true only if the site is behind Cloudflare (uses its real visitor IP and country)
@@ -29,4 +31,6 @@ return [
     'demo_daily_limit' => 20,               // tasks per day per network in demo accounts
     'price_pro'      => '$4',               // shown on the pricing page; set the real price in Polar
     'price_business' => '$19',
+    'price_pro_yearly' => '$44',            // 1 month free
+    'price_business_yearly' => '$190',      // 2 months free
 ];

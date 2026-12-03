@@ -22,7 +22,7 @@ $routes = [
     ['GET|POST', '/reset/([a-f0-9]{48})', 'page_reset'],
     ['GET', '/verify/([a-f0-9]{48})', 'page_verify'],
     ['GET', '/account', 'page_account'],
-    ['POST', '/account/(profile|resend|embed|embed-key|billing|delete)', 'account_post'],
+    ['POST', '/account/(profile|resend|embed|embed-key|billing|delete|logout-all)', 'account_post'],
     ['GET', '/api/quota', 'api_quota'],
     ['POST', '/checkout/(pro|business)', 'page_checkout'],
     ['GET', '/checkout/done', 'page_checkout_done'],

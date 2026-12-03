@@ -1,4 +1,4 @@
-<section class="page"><div class="wrap stack">
+<div class="stack">
   <h1>Users</h1>
   <?php require APP . '/views/admin/_nav.php'; ?>
   <form method="get" action="/admin/users" class="sbtns"><input name="q" value="<?= e($s) ?>" placeholder="Search email or name" style="max-width:280px">
@@ -13,4 +13,4 @@
       <td class="small muted"><?= e(substr($r['created_at'], 0, 10)) ?></td><td class="small muted"><?= e(substr((string)$r['last_login'], 0, 10)) ?></td></tr><?php endforeach; ?>
     <?php if (!$list): ?><tr><td class="muted">No users found.</td></tr><?php endif; ?>
   </table></div>
-</div></section>
+</div>

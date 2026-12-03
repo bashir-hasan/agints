@@ -1,2 +1,1 @@
-<div class="sbtns" style="margin-bottom:6px"><a class="btn sm ghost" href="/admin">Dashboard</a><a class="btn sm ghost" href="/admin/analytics">Analytics</a><a class="btn sm ghost" href="/admin/users">Users</a><a class="btn sm ghost" href="/admin/users?blocked=1">Blocked</a><a class="btn sm ghost" href="/stats">Public usage</a></div>
-<?php if (!empty(current_user()['demo'])): ?><p class="small muted">Read-only demo: customer emails are hidden and actions are disabled.</p><?php endif; ?>
+<?php if (!empty(current_user()['demo'])): ?><p class="small muted" style="margin:0">Read-only demo: customer emails are hidden and actions are disabled.</p><?php endif; ?>

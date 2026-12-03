@@ -2,7 +2,7 @@
 // Schema. Runs only when a database is configured, and only does work when the version changes.
 // Files are never stored. The database holds settings, anonymous daily counts, and (from v3) optional accounts:
 // email, hashed password, plan, embed settings and a daily task count. (The v3 `brand` column is unused.)
-const DB_VERSION = 5;
+const DB_VERSION = 6;
 
 function migrate(): void
 {
@@ -71,6 +71,11 @@ function migrate(): void
         // Aggregate analytics: page views, referrer domains, countries, devices. Counts only.
         db()->exec("CREATE TABLE IF NOT EXISTS metrics (day DATE NOT NULL, k VARCHAR(120) NOT NULL, n INT NOT NULL DEFAULT 0, PRIMARY KEY (day, k)) $t");
         db()->exec("DELETE FROM attempts");
+    }
+    if ($v < 6) {
+        // "Log out everywhere": bumping this number ends every other session of the account.
+        try { db()->exec("ALTER TABLE users ADD COLUMN session_ver INT NOT NULL DEFAULT 1"); } catch (PDOException $e) {}
+        try { db()->exec("ALTER TABLE users ADD COLUMN plan_period VARCHAR(10) NOT NULL DEFAULT ''"); } catch (PDOException $e) {}
     }
     q("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);
 }

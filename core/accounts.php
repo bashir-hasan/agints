@@ -27,6 +27,11 @@ function plans(): array
         ]],
     ];
 }
+function plan_prices(): array
+{
+    return ['pro' => ['month' => (string)cfg('price_pro', '$4'), 'year' => (string)cfg('price_pro_yearly', '$44'), 'save' => '1 month free'],
+            'business' => ['month' => (string)cfg('price_business', '$19'), 'year' => (string)cfg('price_business_yearly', '$190'), 'save' => '2 months free']];
+}
 function plan_rank(string $p): int { return ['free' => 0, 'pro' => 1, 'business' => 2][$p] ?? 0; }
 
 /* ---------- Users and sessions ---------- */
@@ -42,7 +47,7 @@ function current_user(): ?array
     $row = one('SELECT * FROM users WHERE id = ?', [$id]);
     // Sessions end after 30 days idle (2 hours for admins and demo accounts), or at once if the account is blocked.
     $idle = $row && ($row['role'] === 'admin' || $row['demo']) ? 7200 : 2592000;
-    if (!$row || $row['blocked'] || time() - (int)($_SESSION['seen'] ?? 0) > $idle) { unset($_SESSION['uid']); return $u = null; }
+    if (!$row || $row['blocked'] || time() - (int)($_SESSION['seen'] ?? 0) > $idle || (int)($_SESSION['sv'] ?? 1) !== (int)($row['session_ver'] ?? 1)) { unset($_SESSION['uid']); return $u = null; }
     $_SESSION['seen'] = time();
     return $u = $row;
 }
@@ -57,7 +62,7 @@ function require_admin(): array { $u = require_login(); if ($u['role'] !== 'admi
 function is_admin_email(string $email): bool { return in_array(strtolower($email), array_map('strtolower', (array)cfg('admin_emails', [])), true); }
 function log_in(array $u): void
 {
-    start_session(); session_regenerate_id(true); $_SESSION['uid'] = (int)$u['id']; $_SESSION['seen'] = time(); unset($_SESSION['csrf']);
+    start_session(); session_regenerate_id(true); $_SESSION['uid'] = (int)$u['id']; $_SESSION['seen'] = time(); $_SESSION['sv'] = (int)($u['session_ver'] ?? 1); unset($_SESSION['csrf']);
     $role = is_admin_email($u['email']) ? 'admin' : $u['role'];
     q('UPDATE users SET last_login = ?, role = ? WHERE id = ?', [now(), $role, $u['id']]);
 }
@@ -178,7 +183,10 @@ function page_reset(string $tok): void
 function page_account(): void
 {
     $u = require_login();
-    render('account/index', ['title' => 'Your account', 'u' => $u, 'used' => user_used_today((int)$u['id']), 'robots' => 'noindex']);
+    $week = [];
+    for ($i = 6; $i >= 0; $i--) $week[gmdate('Y-m-d', strtotime("-$i day"))] = 0;
+    foreach (all('SELECT day, n FROM user_usage WHERE user_id = ? AND day > UTC_DATE() - INTERVAL 7 DAY', [$u['id']]) as $r) if (isset($week[$r['day']])) $week[$r['day']] = (int)$r['n'];
+    render('account/index', ['title' => 'Your account', 'u' => $u, 'used' => user_used_today((int)$u['id']), 'week' => $week, 'robots' => 'noindex']);
 }
 function account_post(string $action): void
 {
@@ -194,6 +202,10 @@ function account_post(string $action): void
                 q('UPDATE users SET pass_hash = ? WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $u['id']]);
             }
             flash('Saved.'); redirect('/account#profile');
+        case 'logout-all':
+            q('UPDATE users SET session_ver = session_ver + 1 WHERE id = ?', [$u['id']]);
+            $_SESSION['sv'] = (int)$u['session_ver'] + 1; $_SESSION['seen'] = time();
+            flash('Done. You are logged out on every other device.'); redirect('/account#security');
         case 'resend':
             $tok = $u['verify_token'] ?: token(24);
             q('UPDATE users SET verify_token = ? WHERE id = ?', [$tok, $u['id']]);
@@ -263,17 +275,23 @@ function polar(string $method, string $path, ?array $body = null): array
 }
 function plan_for_product(?string $pid): ?string
 {
-    foreach (['pro', 'business'] as $p) if ($pid && $pid === cfg('polar_product_' . $p)) return $p;
+    foreach (['pro', 'business'] as $p) foreach (['', '_yearly'] as $sfx) if ($pid && $pid === cfg('polar_product_' . $p . $sfx)) return $p;
     return null;
+}
+function period_for_product(?string $pid): string
+{
+    foreach (['pro', 'business'] as $p) if ($pid && $pid === cfg('polar_product_' . $p . '_yearly')) return 'year';
+    return 'month';
 }
 function page_checkout(string $plan): void
 {
     $u = require_login(); check_csrf(); demo_guard($u);
-    $pid = (string)cfg('polar_product_' . $plan, '');
+    $yearly = input('period') === 'year';
+    $pid = (string)cfg('polar_product_' . $plan . ($yearly ? '_yearly' : ''), '');
     if ($pid === '' || !cfg('polar_token')) { flash('Paid plans open very soon. We have noted your interest: thank you!'); q('INSERT INTO payments (event_id, user_id, type, created_at) VALUES (?, ?, ?, ?)', ['interest-' . token(8), $u['id'], 'interest.' . $plan, now()]); redirect('/pricing'); }
     if (plan_rank($u['plan']) >= plan_rank($plan) && in_array($u['plan_status'], ['active', 'trialing'], true)) { flash('You already have this plan.'); redirect('/account'); }
     $r = polar('POST', '/checkouts/', ['products' => [$pid], 'external_customer_id' => 'u' . $u['id'], 'customer_email' => $u['email'], 'customer_name' => $u['name'] ?: null,
-        'success_url' => url('/checkout/done?checkout_id={CHECKOUT_ID}'), 'metadata' => ['user_id' => (string)$u['id'], 'plan' => $plan]]);
+        'success_url' => url('/checkout/done?checkout_id={CHECKOUT_ID}'), 'metadata' => ['user_id' => (string)$u['id'], 'plan' => $plan, 'period' => $yearly ? 'year' : 'month']]);
     if (!empty($r['url'])) redirect($r['url']);
     flash('Checkout could not start. Please try again in a minute, or email hello@agints.tech.'); redirect('/pricing');
 }
@@ -323,8 +341,8 @@ function webhook_polar(): void
         if ($type === 'subscription.revoked' || in_array($status, ['revoked', 'incomplete_expired', 'unpaid'], true))
             q("UPDATE users SET plan = 'free', plan_status = ?, plan_renews = NULL WHERE id = ?", [$status ?: 'revoked', $u['id']]);
         elseif ($plan && in_array($status, ['active', 'trialing'], true))
-            q('UPDATE users SET plan = ?, plan_status = ?, plan_renews = ?, polar_sub_id = ?, polar_customer_id = ? WHERE id = ?',
-                [$plan, !empty($d['cancel_at_period_end']) ? 'canceling' : $status, $renews, $d['id'] ?? null, $cust['id'] ?? ($d['customer_id'] ?? null), $u['id']]);
+            q('UPDATE users SET plan = ?, plan_status = ?, plan_renews = ?, polar_sub_id = ?, polar_customer_id = ?, plan_period = ? WHERE id = ?',
+                [$plan, !empty($d['cancel_at_period_end']) ? 'canceling' : $status, $renews, $d['id'] ?? null, $cust['id'] ?? ($d['customer_id'] ?? null), period_for_product($d['product_id'] ?? ($d['product']['id'] ?? null)), $u['id']]);
         else q('UPDATE users SET plan_status = ? WHERE id = ?', [$status, $u['id']]);
     }
     if ($type === 'order.paid' || $type === 'order.created') {
@@ -355,8 +373,9 @@ function page_admin(): void
     require_admin();
     $byPlan = []; foreach (all('SELECT plan, COUNT(*) n FROM users WHERE demo = 0 GROUP BY plan') as $r) $byPlan[$r['plan']] = (int)$r['n'];
     $price = fn($p) => (float)preg_replace('/[^\d.]/', '', (string)cfg('price_' . $p, $p === 'pro' ? '4' : '19'));
-    $paying = all("SELECT plan, COUNT(*) n FROM users WHERE demo = 0 AND plan <> 'free' AND plan_status IN ('active','trialing','canceling') GROUP BY plan");
-    $mrr = 0; foreach ($paying as $r) $mrr += $price($r['plan']) * (int)$r['n'];
+    $yprice = fn($p) => (float)preg_replace('/[^\d.]/', '', (string)cfg('price_' . $p . '_yearly', $p === 'pro' ? '44' : '190'));
+    $paying = all("SELECT plan, plan_period, COUNT(*) n FROM users WHERE demo = 0 AND plan <> 'free' AND plan_status IN ('active','trialing','canceling') GROUP BY plan, plan_period");
+    $mrr = 0; foreach ($paying as $r) $mrr += ($r['plan_period'] === 'year' ? $yprice($r['plan']) / 12 : $price($r['plan'])) * (int)$r['n'];
     render('admin/index', ['title' => 'Admin', 'robots' => 'noindex',
         'users' => (int)val('SELECT COUNT(*) FROM users WHERE demo = 0'), 'new30' => (int)val('SELECT COUNT(*) FROM users WHERE demo = 0 AND created_at > UTC_TIMESTAMP() - INTERVAL 30 DAY'),
         'blocked' => (int)val('SELECT COUNT(*) FROM users WHERE blocked = 1'), 'views30' => (int)val("SELECT COALESCE(SUM(n),0) FROM metrics WHERE k LIKE 'pv:%' AND day > UTC_DATE() - INTERVAL 30 DAY"),
@@ -365,7 +384,7 @@ function page_admin(): void
         'interest' => all("SELECT type, COUNT(*) n FROM payments WHERE type LIKE 'interest.%' GROUP BY type"),
         'recent' => all('SELECT id, email, plan, created_at FROM users WHERE demo = 0 ORDER BY id DESC LIMIT 8'),
         'events' => all('SELECT p.*, u.email FROM payments p LEFT JOIN users u ON u.id = p.user_id ORDER BY p.id DESC LIMIT 10'),
-        'usage' => usage()]);
+        'usage' => usage(), 'daily' => daily_series(30)]);
 }
 function page_admin_users(): void
 {

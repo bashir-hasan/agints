@@ -1,7 +1,7 @@
 <section class="page"><div class="wrap narrow stack">
   <h1 style="font-size:1.6rem;overflow-wrap:anywhere"><?= e(shown_email($u['email'])) ?></h1>
   <?php require APP . '/views/admin/_nav.php'; ?>
-  <div class="card"><table class="tbl">
+  <div class="panel"><table class="tbl">
     <tr><td>Name</td><td><?= e(!empty($me['demo']) && !$u['demo'] ? '' : $u['name']) ?></td></tr>
     <tr><td>Status</td><td><?= $u['blocked'] ? '<span class="pill" style="background:#ffe9e5;color:#8a1c06">blocked</span> ' . e($u['blocked_reason']) : 'Active' ?></td></tr>
     <tr><td>Plan</td><td><span class="pill <?= e($u['plan']) ?>"><?= e($u['plan']) ?></span> <?= e($u['plan_status']) ?><?= $u['plan_renews'] ? ' · renews ' . e($u['plan_renews']) : '' ?></td></tr>
@@ -24,5 +24,5 @@
     <?php endif; ?><?php endif; ?>
     <?php if ((int)$u['id'] !== (int)$me['id']): ?><form method="post" class="sbtns"><?= csrf_field() ?><input type="hidden" name="a" value="delete"><input name="confirm" placeholder="Type the full email to delete" style="max-width:280px"><button class="btn sm ghost" type="submit">Delete user</button></form><?php endif; ?>
   </div>
-  <div class="card"><h3>Payment events</h3><table class="tbl"><?php foreach ($events as $ev): ?><tr><td class="small"><?= e($ev['type']) ?></td><td class="small num"><?= $ev['amount'] ? '$' . number_format($ev['amount'] / 100, 2) : '' ?></td><td class="small muted"><?= e($ev['created_at']) ?></td></tr><?php endforeach; ?><?php if (!$events): ?><tr><td class="muted">None.</td></tr><?php endif; ?></table></div>
-</div></section>
+  <div class="panel"><h3>Payment events</h3><table class="tbl"><?php foreach ($events as $ev): ?><tr><td class="small"><?= e($ev['type']) ?></td><td class="small num"><?= $ev['amount'] ? '$' . number_format($ev['amount'] / 100, 2) : '' ?></td><td class="small muted"><?= e($ev['created_at']) ?></td></tr><?php endforeach; ?><?php if (!$events): ?><tr><td class="muted">None.</td></tr><?php endif; ?></table></div>
+</div>
