@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '3.10.1';
+const APP_VERSION = '3.10.2';
+const GA4_DEFAULT = 'G-Q71LXWR4Y3'; // Agints.tech Google Analytics 4 property
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 
@@ -148,7 +149,7 @@ function analytics_hosts(): array
 {
     if (!analytics_on()) return ['', '', ''];
     $s = $c = $i = '';
-    if (cfg('ga4_id', '')) { $s .= ' https://www.googletagmanager.com'; $c .= ' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com'; $i .= ' https://*.google-analytics.com https://www.googletagmanager.com'; }
+    if (cfg('ga4_id', GA4_DEFAULT)) { $s .= ' https://www.googletagmanager.com'; $c .= ' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com'; $i .= ' https://*.google-analytics.com https://www.googletagmanager.com'; }
     if (cfg('plausible_domain', '')) { $s .= ' https://plausible.io'; $c .= ' https://plausible.io'; }
     return [$s, $c, $i];
 }

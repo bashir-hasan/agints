@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.10.2 (4 December 2026)
+
+- Google Analytics 4 property for agints.tech (G-Q71LXWR4Y3) built in. It loads only on public pages and only after a visitor allows it (cookie banner). Can be changed or turned off in Admin → Settings → Analytics.
+
 ## 3.10.1 (4 December 2026)
 
 - Google Search Console verification tag for agints.tech built in (can still be changed in Admin → Settings → Analytics).

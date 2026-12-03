@@ -8,7 +8,7 @@
   <h3>Camera</h3><p>The magnifier, document scanner and Lab ask for your camera. The picture is shown on your screen only and is never recorded or sent anywhere.</p>
   <h3>Accounts are optional</h3><p>You never need an account to use the tools. If you create one, we store your email address, a securely hashed password, your plan, the encrypted key for two-step sign-in if you turn it on and how many tasks you finished each day (for the free daily limit). A login cookie keeps you signed in. Your documents, photos and videos are never stored, on any plan. You can delete your account and everything in it from your account page.</p>
   <h3>Payments</h3><p>Paid plans are sold by Polar (polar.sh), which acts as the merchant and handles card details, sales tax and invoices. We never see your card number. Polar tells us your plan and payment status.</p>
-  <?php $ga = cfg('ga4_id', ''); $pl = cfg('plausible_domain', ''); ?>
+  <?php $ga = cfg('ga4_id', GA4_DEFAULT); $pl = cfg('plausible_domain', ''); ?>
   <?php if ($ga || $pl): ?>
   <h3 id="analytics">Analytics</h3><p><?php if ($ga): ?>We use Google Analytics to understand which pages people visit.<?= cfg('ga_consent', true) ? ' It loads only if you tap "Allow" on the cookie banner, and you can change your mind by clearing this site\'s data in your browser.' : ' It sets cookies to count visits.' ?> Google Analytics never runs inside the tools' file handling, in embedded tools or in your account, and it never receives your files or anything you type into a tool. <?php endif; ?><?php if ($pl): ?>We use Plausible Analytics, which counts page visits without cookies and without collecting personal data. <?php endif; ?></p>
   <?php endif; ?>

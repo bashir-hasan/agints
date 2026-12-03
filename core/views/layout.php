@@ -45,7 +45,7 @@ if ($isTool) {
 <?php foreach ($ld as $block): ?><script type="application/ld+json"><?= json_encode($block, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php endforeach; ?>
 <script src="/assets/js/boot.js?v=<?= asset_v() ?>"></script>
-<?php if (analytics_on() && ($ga = cfg('ga4_id', '')) !== ''): ?><script src="/assets/js/analytics.js?v=<?= asset_v() ?>" data-ga="<?= e($ga) ?>" data-consent="<?= cfg('ga_consent', true) ? '1' : '0' ?>" defer></script><?php endif; ?>
+<?php if (analytics_on() && ($ga = cfg('ga4_id', GA4_DEFAULT)) !== ''): ?><script src="/assets/js/analytics.js?v=<?= asset_v() ?>" data-ga="<?= e($ga) ?>" data-consent="<?= cfg('ga_consent', true) ? '1' : '0' ?>" defer></script><?php endif; ?>
 <?php if (analytics_on() && ($pd = cfg('plausible_domain', '')) !== ''): ?><script src="https://plausible.io/js/script.js" data-domain="<?= e($pd) ?>" defer></script><?php endif; ?>
 <?php if (($gsv = (string)cfg('gsc_verify', '730Z00RtcfkFVKwnbnW-QgBwmKj-Xk49vMtvD_FJFv0')) !== ''): ?><meta name="google-site-verification" content="<?= e($gsv) ?>">
 <?php endif; ?><link rel="stylesheet" href="/assets/css/app.css?v=<?= asset_v() ?>">

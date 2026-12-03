@@ -25,7 +25,7 @@ function settings_schema(): array
             'admin_emails' => ['emails', 'Admin email addresses (one per line); these accounts become admins', ''],
         ]],
         'analytics' => ['Analytics', [
-            'ga4_id' => ['pattern', 'Google Analytics 4 measurement ID (G-XXXXXXX)', '/^G-[A-Z0-9]{4,15}$/', ''],
+            'ga4_id' => ['pattern', 'Google Analytics 4 measurement ID (G-XXXXXXX); leave empty to turn it off', '/^G-[A-Z0-9]{4,15}$/', GA4_DEFAULT],
             'ga_consent' => ['bool', 'Ask visitors before loading Google Analytics (cookie banner). Recommended; required in the EU and UK.', true],
             'gsc_verify' => ['pattern', 'Google Search Console verification code (the content="…" part of the HTML tag)', '/^[A-Za-z0-9_-]{20,80}$/', ''],
             'plausible_domain' => ['pattern', 'Plausible Analytics domain (cookie-free, no banner needed)', '/^([a-z0-9-]+\.)+[a-z]{2,}$/', ''],
