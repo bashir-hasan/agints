@@ -180,3 +180,35 @@
     });
   });
 })();
+
+// Files and text handed over by the Agints browser extension. The extension's helper on this site posts the file
+// into this page; nothing goes through a server. Tools can listen for "agints-file" and call preventDefault();
+// otherwise the file is put into the tool's own file picker.
+(() => {
+  const toPicker = (file) => {
+    const ev = new CustomEvent('agints-file', { detail: file, cancelable: true });
+    window.dispatchEvent(ev); if (ev.defaultPrevented) return;
+    const input = document.querySelector('[data-pick] input[type=file], .drop input[type=file], input[type=file]');
+    if (!input) return;
+    try { const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files; input.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+  };
+  window.addEventListener('message', (e) => {
+    if (e.source !== window || !e.data || e.data.type !== 'agints-ext-file' || !(e.data.file instanceof Blob)) return;
+    const go = () => setTimeout(() => toPicker(e.data.file), 150);
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+    window.postMessage({ type: 'agints-ext-ack' }, location.origin);
+  });
+  // Text or a link from the extension: #agints-text=...
+  const m = location.hash.match(/^#agints-text=(.*)$/);
+  if (m) {
+    let text = ''; try { text = decodeURIComponent(m[1]).slice(0, 5000); } catch (e) {}
+    history.replaceState(null, '', location.pathname + location.search);
+    const fill = () => {
+      const isUrl = /^https?:\/\/\S+$/.test(text);
+      let el = isUrl && document.querySelector('[data-f="url"]');
+      if (!el) { const tb = document.querySelector('[data-tabs] [data-t="text"]'); if (tb) tb.click(); el = document.querySelector('[data-f="text"], [data-text], textarea'); }
+      if (!el) return; el.value = text; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); el.focus();
+    };
+    if (document.readyState === 'complete') setTimeout(fill, 150); else window.addEventListener('load', () => setTimeout(fill, 150), { once: true });
+  }
+})();

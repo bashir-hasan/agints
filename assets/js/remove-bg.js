@@ -91,4 +91,4 @@ input.addEventListener('change', () => { load(input.files[0]); input.value = '';
 ['dragover', 'dragenter'].forEach(t => pick.addEventListener(t, (e) => { e.preventDefault(); pick.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(t => pick.addEventListener(t, (e) => { e.preventDefault(); pick.classList.remove('over'); }));
 pick.addEventListener('drop', (e) => load(e.dataTransfer.files[0]));
-window.addEventListener('agints-file', (e) => load(e.detail)); // from the browser extension
+window.addEventListener('agints-file', (e) => { e.preventDefault(); load(e.detail); }); // from the browser extension

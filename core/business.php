@@ -104,6 +104,28 @@ function page_team_join(string $tok): void
 }
 
 /* ---------- WordPress plugin download (built from the current tool list) ---------- */
+/* The browser extension (Chrome, Edge, Brave, Opera), zipped with the current tool list. */
+function extension_files(): array
+{
+    $dir = ROOT . '/extension'; $out = [];
+    $tools = []; foreach (tools() as $slug => $t) { $b = preg_split('/(?<=[.!?])\s/', $t[4])[0]; $tools[] = ['slug' => $slug, 'name' => $t[0], 'icon' => $t[2], 'blurb' => $b]; }
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS)) as $f) {
+        $rel = substr($f->getPathname(), strlen($dir) + 1); $s = (string)file_get_contents($f->getPathname());
+        if ($rel === 'tools.js') { $s = str_replace("'https://agints.tech'", var_export(rtrim(base_url(), '/'), true), $s); $s = preg_replace('~/\*TOOLS\*/.*?/\*END\*/~s', json_encode($tools, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $s, 1); }
+        $out['agints-extension/' . str_replace('\\', '/', $rel)] = $s;
+    }
+    ksort($out); return $out;
+}
+function page_extension_zip(): void
+{
+    if (!class_exists('ZipArchive')) abort(404);
+    $tmp = tempnam(sys_get_temp_dir(), 'agext'); $z = new ZipArchive(); $z->open($tmp, ZipArchive::OVERWRITE);
+    foreach (extension_files() as $name => $s) $z->addFromString($name, $s);
+    $z->close(); stat_hit('dl:extension');
+    header('Content-Type: application/zip'); header('Content-Disposition: attachment; filename="agints-extension.zip"');
+    header('Content-Length: ' . filesize($tmp)); header('Cache-Control: no-store'); readfile($tmp); @unlink($tmp); exit;
+}
+
 function page_wp_plugin(): void
 {
     if (!class_exists('ZipArchive')) abort(404);

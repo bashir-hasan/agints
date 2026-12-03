@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.11.0 (4 December 2026)
+
+- Browser extension for Chrome, Edge, Brave and Opera (/extension, download at /downloads/agints-extension.zip). Right-click an image (remove background, compress, convert, resize, passport photo, OCR, to PDF, strip location data, Beam), a PDF link or open PDF (compress, sign, to Word or JPG, organize, password, hidden data, Beam), a page (QR code) or selected text (read aloud, QR code). The toolbar popup searches all tools. Files go from the page into the Agints tab inside the browser; the extension asks per site before reading files from it, and has no tracking. Source in /extension.
+- Any tool can now receive a file or text from the extension (it lands in the tool's own file picker or text box).
+
 ## 3.10.2 (4 December 2026)
 
 - Google Analytics 4 property for agints.tech (G-Q71LXWR4Y3) built in. It loads only on public pages and only after a visitor allows it (cookie banner). Can be changed or turned off in Admin → Settings → Analytics.

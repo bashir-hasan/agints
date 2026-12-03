@@ -46,4 +46,4 @@ input.addEventListener('change', () => { take(input.files); input.value = ''; })
 ['dragleave', 'drop'].forEach(t => pick.addEventListener(t, (e) => { e.preventDefault(); pick.classList.remove('over'); }));
 pick.addEventListener('drop', (e) => take(e.dataTransfer.files));
 $('[data-all]').addEventListener('click', async () => { for (const a of done) { a.click(); await new Promise(r => setTimeout(r, 350)); } });
-window.addEventListener('agints-file', (e) => take([e.detail]));
+window.addEventListener('agints-file', (e) => { e.preventDefault(); take([e.detail]); });

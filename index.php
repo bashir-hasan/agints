@@ -59,6 +59,8 @@ $routes = [
     ['POST', '/api/beam', 'api_beam'],
     ['GET', '/(translate|transcribe|ask-pdf|video-compressor)', 'page_moved_home'],
     ['GET', '/downloads/agints-tools.zip', 'page_wp_plugin'],
+    ['GET', '/downloads/agints-extension.zip', 'page_extension_zip'],
+    ['GET', '/extension', fn() => render('extension', ['title' => 'Browser extension: right-click to use Agints', 'desc' => 'Right-click any image, PDF or page to compress, convert, remove a background, sign or make a QR code. Files stay on your device. For Chrome, Edge, Brave and Opera.'])],
     ['GET', '/sw.js', 'service_worker'],
     ['GET', '/robots.txt', 'robots_txt'],
     ['GET', '/sitemap.xml', 'sitemap_xml'],
