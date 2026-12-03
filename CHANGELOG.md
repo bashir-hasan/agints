@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.2.1 (4 December 2026)
+
+- **Beam: live speed.** Both devices show the speed (MB/s or GB/s, plus Mbps), amount done, total and time left, then the total time and average speed.
+- **Beam: faster transfers.** Files are read as a stream and sent in the largest pieces the other browser accepts (256 KB in Chrome instead of 64 KB), with a bigger send queue that stays under Chrome's 16 MB limit. Measured with 300 MB between two browsers on one computer: 13 s (23 MB/s) before, 10 s (30 MB/s) after, file checked intact.
+- **Beam: connection type** shown once connected: same network (fastest), directly over the internet, or through a relay server.
+
 ## 3.2.0 (3 December 2026)
 
 - Removed the on-device AI tools (Private translator, Transcribe audio & video, Ask your PDF), the Admin → AI models page and the AI library. The models ran in visitors' browsers and needed a 77–115 MB download first, which was too slow; shared cPanel hosting can't run them on the server instead. They remain in git history (3.0.0) for a future server that can run them.

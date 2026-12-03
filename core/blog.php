@@ -120,6 +120,7 @@ function tool_faq(string $slug): array
             ['What if the PDF has no fillable boxes?', 'Then use Sign PDF, which lets you type text anywhere on any PDF.']],
         'beam' => [['Do my files go through your server?', 'No. Our server only helps the two devices find each other for a few minutes. The files go directly between the devices over an encrypted WebRTC connection.'],
             ['Is there a size limit?', 'No fixed limit. Very large files need enough free memory on the receiving device, and both pages must stay open until the transfer finishes.'],
+            ['How fast is it?', 'As fast as the network between the two devices allows. On the same Wi-Fi it is usually tens of megabytes per second; over the internet it is limited by the sender\'s upload speed. The live speed, amount sent and time left are shown while files move, and the page says whether the devices are connected on the same network, over the internet or through a relay.'],
             ['Why does it sometimes not connect?', 'Some mobile and office networks block direct connections between devices. Putting both devices on the same Wi-Fi almost always works.']],
         'protect-pdf' => [['How strong is the protection?', 'PDFs are encrypted with 256-bit AES, the strongest standard PDF encryption. A long password matters most.'],
             ['Can you recover a password I forget?', 'No. The password never leaves your device, so nobody, including us, can recover it.']],

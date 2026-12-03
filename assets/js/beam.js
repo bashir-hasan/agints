@@ -2,7 +2,7 @@
 // The server only passes the connection offer and answer between the two devices. File contents never reach it.
 import { kb, saveLink } from '/assets/js/zip.js';
 const $ = (s) => document.querySelector(s);
-const CHUNK = 64 * 1024, HIGH = 8 * 1024 * 1024;
+const HIGH = 10 * 1024 * 1024, LOW = 4 * 1024 * 1024; // keep the connection busy, well under Chrome's 16 MB send-queue limit
 const ui = { start: $('[data-start]'), wait: $('[data-wait]'), join: $('[data-join]'), live: $('[data-live]'), status: $('[data-status]'), code: $('[data-code]'), qr: $('[data-qr]'), safety: $('[data-safety]'), inbox: $('[data-inbox]'), outbox: $('[data-outbox]') };
 let pc = null, dc = null, room = null, polling = false;
 
@@ -32,7 +32,7 @@ function makePc(ice) {
   return pc;
 }
 function wire(channel) {
-  dc = channel; dc.binaryType = 'arraybuffer'; dc.bufferedAmountLowThreshold = 1024 * 1024;
+  dc = channel; dc.binaryType = 'arraybuffer'; dc.bufferedAmountLowThreshold = LOW;
   dc.addEventListener('open', onOpen); dc.addEventListener('message', onMessage);
   if (dc.readyState === 'open') onOpen();
 }
@@ -40,6 +40,7 @@ async function onOpen() {
   polling = false; show('live');
   const code = await safetyCode(pc.localDescription.sdp, pc.remoteDescription.sdp);
   ui.safety.textContent = code; status('Connected. Check that both screens show the same number, then send files from either device.');
+  route().then(r => { if (r) status('Connected ' + r + '. Check that both screens show the same number, then send files from either device.'); });
   if (room && room.role === 'a') api({ a: 'close', code: room.code, token: room.token }).catch(() => {}); // the room is no longer needed
   if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(() => {});
 }
@@ -90,6 +91,38 @@ $('[data-joinform]').addEventListener('submit', async (e) => {
 $('[data-back]').addEventListener('click', () => { show('start'); status(''); });
 if (/^#[A-Za-z2-9]{8}$/.test(location.hash)) { show('join'); $('[data-codein]').value = fmt(location.hash.slice(1).toUpperCase()); history.replaceState(null, '', '/beam'); }
 
+// How the devices are connected: same network (fastest), directly over the internet, or through a relay server.
+async function route() {
+  try {
+    const st = await pc.getStats(); let pair = null; const cand = {};
+    st.forEach(r => { if (r.type === 'transport' && r.selectedCandidatePairId) pair = st.get(r.selectedCandidatePairId); if (r.type === 'local-candidate' || r.type === 'remote-candidate') cand[r.id] = r; });
+    if (!pair) st.forEach(r => { if (r.type === 'candidate-pair' && r.nominated && r.state === 'succeeded') pair = r; });
+    if (!pair) return '';
+    const a = cand[pair.localCandidateId]?.candidateType, b = cand[pair.remoteCandidateId]?.candidateType;
+    if (a === 'relay' || b === 'relay') return 'through a relay server (slower)';
+    if (a === 'host' && b === 'host') return 'directly on the same network (fastest)';
+    return 'directly over the internet';
+  } catch (e) { return ''; }
+}
+
+// ---- speed ----
+const size = (n) => n >= 1e9 ? (n / 1e9).toFixed(2) + ' GB' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
+const rate = (bps) => bps >= 1e9 ? (bps / 1e9).toFixed(2) + ' GB/s' : bps >= 1e6 ? (bps / 1e6).toFixed(1) + ' MB/s' : Math.round(bps / 1e3) + ' KB/s';
+const bits = (bps) => bps * 8 >= 1e9 ? (bps * 8 / 1e9).toFixed(2) + ' Gbps' : Math.round(bps * 8 / 1e6) + ' Mbps';
+const secs = (s) => s >= 3600 ? Math.floor(s / 3600) + ' h ' + Math.round(s % 3600 / 60) + ' min' : s >= 60 ? Math.floor(s / 60) + ' min ' + Math.round(s % 60) + ' s' : Math.max(1, Math.round(s)) + ' s';
+function meter(r, total) { // smoothed speed, shown 4 times a second
+  const t0 = performance.now(); let lastT = t0, lastB = 0, speed = 0, shown = 0;
+  r.s.setAttribute('aria-live', 'off');
+  return {
+    tick(done) {
+      const now = performance.now(); r.bar.value = done;
+      if (now - lastT >= 250) { const inst = (done - lastB) / ((now - lastT) / 1000); speed = speed ? speed * 0.6 + inst * 0.4 : inst; lastT = now; lastB = done; }
+      if (now - shown >= 250 && speed) { shown = now; r.s.textContent = `${rate(speed)} · ${bits(speed)} · ${size(done)} of ${size(total)} · ${secs((total - done) / speed)} left`; }
+    },
+    done(label) { const s = (performance.now() - t0) / 1000; return `${label} · ${size(total)} in ${secs(s)} (${rate(total / Math.max(s, 0.001))} average)`; },
+  };
+}
+
 // ---- transfer ----
 const queue = []; let sending = false, idSeq = 0;
 function row(list, name, size) {
@@ -99,16 +132,28 @@ function row(list, name, size) {
 }
 async function pump() {
   if (sending) return; sending = true;
+  // Biggest piece the other browser accepts (Chrome: 256 KB), so less time is spent on overhead.
+  const CHUNK = Math.max(16 * 1024, Math.min(pc.sctp?.maxMessageSize || 65536, 256 * 1024));
   while (queue.length && dc && dc.readyState === 'open') {
-    const { file, ui: r } = queue.shift(), id = ++idSeq;
+    const { file, ui: r } = queue.shift(), id = ++idSeq, m = meter(r, file.size);
     dc.send(JSON.stringify({ t: 'file', id, name: file.name, size: file.size, type: file.type }));
-    let off = 0;
-    while (off < file.size) {
-      if (dc.readyState !== 'open') break;
-      if (dc.bufferedAmount > HIGH) await new Promise(res => dc.addEventListener('bufferedamountlow', res, { once: true }));
-      const buf = await file.slice(off, off + CHUNK).arrayBuffer(); dc.send(buf); off += buf.byteLength; r.bar.value = off;
-    }
-    dc.send(JSON.stringify({ t: 'end', id })); r.s.textContent = off >= file.size ? 'Sent' : 'Stopped';
+    let off = 0, carry = null;
+    const reader = file.stream().getReader();
+    const push = async (u8) => {
+      if (dc.bufferedAmount + u8.byteLength > HIGH) await new Promise(res => dc.addEventListener('bufferedamountlow', res, { once: true }));
+      dc.send(u8); off += u8.byteLength; m.tick(off);
+    };
+    try {
+      for (;;) {
+        const { value, done } = await reader.read(); if (done) break;
+        let data = value; if (carry) { const j = new Uint8Array(carry.length + value.length); j.set(carry); j.set(value, carry.length); data = j; carry = null; }
+        let p = 0; for (; p + CHUNK <= data.length; p += CHUNK) { if (dc.readyState !== 'open') throw new Error('closed'); await push(data.slice(p, p + CHUNK)); } // a copy: some browsers send a view's whole buffer
+        if (p < data.length) carry = data.slice(p);
+      }
+      if (carry) await push(carry);
+    } catch (e) { reader.cancel().catch(() => {}); }
+    if (dc.readyState === 'open') dc.send(JSON.stringify({ t: 'end', id }));
+    r.bar.remove(); r.s.textContent = off >= file.size ? m.done('Sent') : 'Stopped';
   }
   sending = false;
 }
@@ -127,12 +172,14 @@ $('[data-textform]').addEventListener('submit', (e) => {
 
 let inc = null;
 function onMessage(ev) {
-  if (typeof ev.data !== 'string') { if (inc) { inc.parts.push(ev.data); inc.got += ev.data.byteLength; inc.ui.bar.value = inc.got; } return; }
+  if (typeof ev.data !== 'string') { if (inc) { inc.parts.push(ev.data); inc.got += ev.data.byteLength; inc.m.tick(inc.got); } return; }
   let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
-  if (m.t === 'file') { inc = { meta: m, parts: [], got: 0, ui: row(ui.inbox, String(m.name).slice(0, 200), +m.size || 0) }; }
+  if (m.t === 'file') { const r = row(ui.inbox, String(m.name).slice(0, 200), +m.size || 0); inc = { meta: m, parts: [], got: 0, ui: r, m: meter(r, +m.size || 0) }; }
   else if (m.t === 'end' && inc) {
     const blob = new Blob(inc.parts, { type: inc.meta.type || 'application/octet-stream' }), name = String(inc.meta.name).replace(/[\\/:*?"<>|]/g, '_').slice(0, 200) || 'file';
-    const ok = blob.size === +inc.meta.size; inc.ui.bar.remove(); inc.ui.s.replaceWith(ok ? saveLink(blob, name) : Object.assign(document.createElement('span'), { className: 'small bad', textContent: 'Incomplete' })); inc = null;
+    const ok = blob.size === +inc.meta.size; inc.ui.bar.remove();
+    if (ok) { inc.ui.s.textContent = inc.m.done('Received'); inc.ui.li.append(saveLink(blob, name, 'Save')); } else { inc.ui.s.className = 'small bad'; inc.ui.s.textContent = 'Incomplete'; }
+    inc = null;
   } else if (m.t === 'text') {
     const li = document.createElement('li'), p = document.createElement('p'), b = document.createElement('button');
     p.textContent = String(m.text); p.style.cssText = 'margin:0;flex:1;white-space:pre-wrap;word-break:break-word'; b.type = 'button'; b.className = 'btn sm'; b.textContent = 'Copy';
