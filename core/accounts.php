@@ -91,8 +91,44 @@ function send_mail(string $to, string $subject, string $body): bool
 {
     if (cfg('mail_off', false)) { @file_put_contents(sys_get_temp_dir() . '/agints-last-mail.txt', "To: $to\nSubject: $subject\n\n$body"); return true; }
     $from = (string)cfg('mail_from', 'hello@agints.tech');
+    $subj = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+    if (cfg('smtp_host', '') !== '' && cfg('smtp_pass', '') !== '') {
+        [$ok, $log] = smtp_send($to, $subj, $body, $from);
+        if (!$ok) { error_log('agints mail failed to ' . $to . ': ' . $log); q("REPLACE INTO settings (k, v) VALUES ('mail_last_error', ?)", [json_encode(gmdate('Y-m-d H:i') . ' UTC: ' . $log)]); }
+        return $ok;
+    }
     $headers = "From: Agints <$from>\r\nReply-To: $from\r\nContent-Type: text/plain; charset=utf-8\r\nX-Mailer: Agints";
-    return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers, '-f' . $from);
+    return @mail($to, $subj, $body, $headers, '-f' . $from);
+}
+
+/* Minimal SMTP client with login (SSL on 465 or STARTTLS on 587). Returns [ok, last server reply]. */
+function smtp_send(string $to, string $subj, string $body, string $from): array
+{
+    $host = (string)cfg('smtp_host', ''); $port = (int)cfg('smtp_port', 465);
+    $user = (string)cfg('smtp_user', '') ?: $from; $pass = (string)cfg('smtp_pass', '');
+    $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'peer_name' => $host]]);
+    $s = @stream_socket_client(($port === 465 ? 'ssl://' : 'tcp://') . $host . ':' . $port, $en, $es, 15, STREAM_CLIENT_CONNECT, $ctx);
+    if (!$s) return [false, "Could not connect to $host:$port ($es)"];
+    stream_set_timeout($s, 15);
+    $read = function () use ($s) { $r = ''; while (($l = fgets($s, 1024)) !== false) { $r .= $l; if (strlen($l) < 4 || $l[3] === ' ') break; } return $r; };
+    $cmd = function (string $c, string $want) use ($s, $read) { if ($c !== '') fwrite($s, $c . "\r\n"); $r = $read(); return [str_starts_with($r, $want), trim($r)]; };
+    $ehlo = 'EHLO ' . (parse_url(base_url(), PHP_URL_HOST) ?: 'localhost');
+    $steps = [['', '220'], [$ehlo, '250']];
+    foreach ($steps as [$c, $w]) { [$ok, $r] = $cmd($c, $w); if (!$ok) { fclose($s); return [false, $r]; } }
+    if ($port !== 465) {
+        [$ok, $r] = $cmd('STARTTLS', '220'); if (!$ok) { fclose($s); return [false, $r]; }
+        if (!stream_socket_enable_crypto($s, true, STREAM_CRYPTO_METHOD_TLSv1_2_CLIENT | STREAM_CRYPTO_METHOD_TLSv1_3_CLIENT)) { fclose($s); return [false, 'TLS failed']; }
+        [$ok, $r] = $cmd($ehlo, '250'); if (!$ok) { fclose($s); return [false, $r]; }
+    }
+    $date = date('r'); $mid = '<' . bin2hex(random_bytes(12)) . '@' . substr(strrchr($from, '@'), 1) . '>';
+    $data = "Date: $date\r\nFrom: Agints <$from>\r\nTo: <$to>\r\nReply-To: $from\r\nSubject: $subj\r\nMessage-ID: $mid\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\nX-Mailer: Agints\r\n\r\n"
+        . chunk_split(base64_encode($body), 76, "\r\n");
+    foreach ([['AUTH LOGIN', '334'], [base64_encode($user), '334'], [base64_encode($pass), '235'], ["MAIL FROM:<$from>", '250'], ["RCPT TO:<$to>", '25'], ['DATA', '354'], [$data . '.', '250'], ['QUIT', '221']] as $i => [$c, $w]) {
+        [$ok, $r] = $cmd($c, $w);
+        if (!$ok && $i < 7) { fclose($s); return [false, $i === 2 ? 'Login refused: check the mailbox and password (' . $r . ')' : $r]; }
+    }
+    fclose($s);
+    return [true, 'sent'];
 }
 
 /* ---------- Sign up, log in, reset ---------- */

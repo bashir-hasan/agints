@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.8.0 (4 December 2026)
+
+- Email can be sent through your mailbox with a login (SMTP, SSL on 465 or STARTTLS on 587), set in Admin → Settings → Email. Fixes hosts that refuse PHP's built-in mail with "Relaying not permitted".
+- "Send test email" button, and the last sending error is shown in Admin. A failed email is now reported as failed instead of silently looking sent.
+
 ## 3.7.2 (4 December 2026)
 
 - "End my plan now" (after a refund made in Polar) no longer says a refund is on its way.

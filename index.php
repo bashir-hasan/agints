@@ -50,6 +50,7 @@ $routes = [
     ['POST', '/admin/settings', 'admin_settings_save'],
     ['POST', '/admin/polar', 'admin_polar'],
     ['POST', '/admin/cache-clear', 'admin_cache_clear'],
+    ['POST', '/admin/mail-test', 'admin_mail_test'],
     ['GET', '/admin/users', 'page_admin_users'],
     ['GET|POST', '/admin/users/(\\d+)', 'page_admin_user'],
     ['POST', '/api/used', 'api_used'],

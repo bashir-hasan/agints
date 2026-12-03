@@ -2,6 +2,15 @@
 // Admin → Settings: everything an owner can change without editing config.php.
 // Values are validated, saved in the database and override config.php. Secrets are never shown back.
 
+function admin_mail_test(): void
+{
+    $u = require_admin(); check_csrf(); demo_guard($u);
+    $ok = send_mail($u['email'], 'Agints test email', "This is a test email from your Agints admin area. If you can read it, sign-up confirmations and password resets will arrive too.\n\nSent " . gmdate('j M Y, H:i') . " UTC.\n\nAgints");
+    if ($ok) q("DELETE FROM settings WHERE k = 'mail_last_error'");
+    flash($ok ? 'Test email sent to ' . $u['email'] . '. Check your inbox (and spam folder).' : 'The test email could not be sent. See "Last failure" below.');
+    redirect('/admin/settings?tab=email');
+}
+
 function settings_schema(): array
 {
     $id = '/^[a-zA-Z0-9_-]{6,80}$/';
@@ -19,6 +28,12 @@ function settings_schema(): array
             'ga4_id' => ['pattern', 'Google Analytics 4 measurement ID (G-XXXXXXX)', '/^G-[A-Z0-9]{4,15}$/', ''],
             'ga_consent' => ['bool', 'Ask visitors before loading Google Analytics (cookie banner). Recommended; required in the EU and UK.', true],
             'plausible_domain' => ['pattern', 'Plausible Analytics domain (cookie-free, no banner needed)', '/^([a-z0-9-]+\.)+[a-z]{2,}$/', ''],
+        ]],
+        'email' => ['Email', [
+            'smtp_host' => ['pattern', 'SMTP server (cPanel: Email Accounts → Connect Devices → Outgoing server, often mail.yourdomain)', '/^[a-z0-9.-]+\.[a-z]{2,}$/i', ''],
+            'smtp_port' => ['int', 'SMTP port (465 = SSL, recommended; 587 = STARTTLS)', 1, 65535, 465],
+            'smtp_user' => ['email', 'SMTP username (the full mailbox address; leave empty to use "Emails are sent from")', ''],
+            'smtp_pass' => ['secret', 'Mailbox password', ''],
         ]],
         'speed' => ['Speed and cache', [
             'page_cache' => ['int', 'Browser cache for public pages (home, tools, blog, pricing), in seconds. 0 = always fresh. Account, admin, checkout, login and payment pages are never cached.', 0, 3600, 300],
@@ -51,7 +66,7 @@ function page_admin_settings(): void
     $u = require_admin();
     $tab = (string)input('tab'); $schema = settings_schema();
     if (!isset($schema[$tab]) && $tab !== 'plans') $tab = 'general';
-    render('admin/settings', ['title' => 'Settings · Admin', 'robots' => 'noindex', 'tab' => $tab, 'schema' => $schema, 'demo' => !empty($u['demo']),
+    render('admin/settings', ['title' => 'Settings · Admin', 'robots' => 'noindex', 'tab' => $tab, 'u' => $u, 'schema' => $schema, 'demo' => !empty($u['demo']),
         'plansText' => plans_text(), 'scripts' => [['/assets/js/admin-settings.js', false]]]);
 }
 
@@ -140,5 +155,6 @@ function admin_polar(): void
 function secret_hint(string $k): string
 {
     $v = (string)cfg($k, ''); if ($v === '') return 'Not set';
+    if ($k === 'smtp_pass') return 'Set · from ' . cfg_source($k);
     return 'Set · ends in …' . substr($v, -4) . ' · from ' . cfg_source($k);
 }

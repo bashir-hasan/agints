@@ -14,6 +14,7 @@ return [
 
     // Accounts (need the database above). These emails become admins when they sign up or log in.
     'admin_emails' => ['you@example.com'],
+    // Outgoing email: set smtp_host, smtp_port (465), smtp_user and smtp_pass here or in Admin → Settings → Email.
     'mail_from'   => 'hello@agints.tech',   // a real mailbox on this domain, so emails are not marked as spam
 
     // Payments with Polar (polar.sh). Leave the token empty to show plans without taking payments yet.

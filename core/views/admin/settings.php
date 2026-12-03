@@ -66,6 +66,13 @@
     <div data-polar-list></div>
     <input type="hidden" data-csrf value="<?= e(csrf()) ?>">
   </div>
+  <?php elseif ($tab === 'email'): $lastErr = json_decode((string)val("SELECT v FROM settings WHERE k = 'mail_last_error'"), true); ?>
+  <form method="post" action="/admin/mail-test" class="panel stack"><?= csrf_field() ?>
+    <h2>Send a test email</h2>
+    <p class="muted" style="margin:0">Sends a test message to your own address (<?= e(shown_email($u['email'] ?? '')) ?>) the same way sign-up, password reset and alerts are sent. <?= cfg('smtp_host', '') !== '' && cfg('smtp_pass', '') !== '' ? 'Currently sending through <strong>' . e(cfg('smtp_host')) . '</strong> with a login.' : 'Currently using the server\'s built-in mail, which many hosts refuse ("Relaying not permitted"). Fill in SMTP above.' ?></p>
+    <?php if ($lastErr): ?><p class="small" style="margin:0;color:#8a1c06">Last failure: <?= e($lastErr) ?></p><?php endif; ?>
+    <div class="sbtns"><button class="btn coral sm" type="submit"<?= $demo ? ' disabled' : '' ?>>Send test email</button></div>
+  </form>
   <?php elseif ($tab === 'speed'): ?>
   <form method="post" action="/admin/cache-clear" class="panel stack"><?= csrf_field() ?>
     <h2>Clear caches</h2>
