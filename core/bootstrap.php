@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.2.0';
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 
@@ -111,4 +111,5 @@ function security_headers(): void
 
 require APP . '/migrate.php';
 require APP . '/tools.php';
+require APP . '/accounts.php';
 if (db_on()) { try { migrate(); } catch (Throwable $e) { error_log('agints migrate: ' . $e->getMessage()); } }

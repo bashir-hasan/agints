@@ -1,0 +1,387 @@
+<?php
+// Optional accounts, plans, Polar payments, and the admin area.
+// The tools never need an account. An account stores: email, hashed password, plan, and (Pro) the brand kit the
+// user chooses to save. Files are never sent to the server.
+
+/* ---------- Plans ---------- */
+function plans(): array
+{
+    return [
+        'free' => ['name' => 'Free', 'price' => '$0', 'per' => 'forever', 'blurb' => 'Every tool, for everyone.', 'features' => [
+            'All ' . count(tools()) . ' tools, unlimited use',
+            'No account needed',
+            'Files never leave your device',
+            'Works offline, installs as an app',
+            'No ads, no watermarks',
+        ]],
+        'pro' => ['name' => 'Pro', 'price' => (string)cfg('price_pro', '$4'), 'per' => 'per month', 'blurb' => 'For freelancers and small shops.', 'features' => [
+            'Everything in Free',
+            'Brand kit saved to your account: business details, logo, colours, payment details',
+            'Brand kit fills in the Invoice maker and QR codes on any device',
+            'Invoice numbers continue across your devices',
+            'Priority email support',
+        ]],
+        'business' => ['name' => 'Business', 'price' => (string)cfg('price_business', '$19'), 'per' => 'per month', 'blurb' => 'For organisations that collect documents.', 'features' => [
+            'Everything in Pro',
+            'Put Agints tools inside your own website (embed)',
+            'Up to 5 websites, controlled by you',
+            'Your visitors\' files still never leave their device, so you store less personal data',
+            'Support reply within 1 business day',
+        ]],
+    ];
+}
+function plan_rank(string $p): int { return ['free' => 0, 'pro' => 1, 'business' => 2][$p] ?? 0; }
+
+/* ---------- Users and sessions ---------- */
+function accounts_on(): bool { return db_on(); }
+function current_user(): ?array
+{
+    static $u = false;
+    if ($u !== false) return $u;
+    if (!accounts_on() || empty($_COOKIE['agints'])) return $u = null;
+    start_session();
+    $id = (int)($_SESSION['uid'] ?? 0);
+    return $u = $id ? one('SELECT * FROM users WHERE id = ?', [$id]) : null;
+}
+function require_login(): array
+{
+    if (!accounts_on()) abort(404);
+    $u = current_user();
+    if (!$u) { start_session(); $_SESSION['after_login'] = $_SERVER['REQUEST_URI'] ?? '/account'; flash('Please log in first.'); redirect('/login'); }
+    return $u;
+}
+function require_admin(): array { $u = require_login(); if ($u['role'] !== 'admin') abort(404); return $u; }
+function is_admin_email(string $email): bool { return in_array(strtolower($email), array_map('strtolower', (array)cfg('admin_emails', [])), true); }
+function log_in(array $u): void
+{
+    start_session(); session_regenerate_id(true); $_SESSION['uid'] = (int)$u['id'];
+    $role = is_admin_email($u['email']) ? 'admin' : $u['role'];
+    q('UPDATE users SET last_login = ?, role = ? WHERE id = ?', [now(), $role, $u['id']]);
+}
+function user_plan(?array $u): string { return $u ? $u['plan'] : 'free'; }
+
+// Rate limit by hashed IP (we never store the address itself).
+function too_many(string $what, int $max, int $minutes): bool
+{
+    $k = hash('sha256', $what . '|' . ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . cfg('secret', ''));
+    q('DELETE FROM attempts WHERE at < UTC_TIMESTAMP() - INTERVAL 1 DAY');
+    $n = (int)val('SELECT COUNT(*) FROM attempts WHERE k = ? AND at > UTC_TIMESTAMP() - INTERVAL ' . (int)$minutes . ' MINUTE', [$k]);
+    q('INSERT INTO attempts (k, at) VALUES (?, UTC_TIMESTAMP())', [$k]);
+    return $n >= $max;
+}
+
+function send_mail(string $to, string $subject, string $body): bool
+{
+    if (cfg('mail_off', false)) { @file_put_contents(sys_get_temp_dir() . '/agints-last-mail.txt', "To: $to\nSubject: $subject\n\n$body"); return true; }
+    $from = (string)cfg('mail_from', 'hello@agints.tech');
+    $headers = "From: Agints <$from>\r\nReply-To: $from\r\nContent-Type: text/plain; charset=utf-8\r\nX-Mailer: Agints";
+    return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, $headers, '-f' . $from);
+}
+
+/* ---------- Sign up, log in, reset ---------- */
+function page_signup(): void
+{
+    if (!accounts_on()) abort(404);
+    if (current_user()) redirect('/account');
+    $err = null; $email = ''; $name = '';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        check_csrf();
+        $email = strtolower(str('email', 190)); $name = str('name', 120); $pass = (string)input('password');
+        if (too_many('signup', 5, 60)) $err = 'Too many sign-ups from here. Please try again later.';
+        elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) $err = 'Please enter a valid email address.';
+        elseif (mb_strlen($pass) < 10) $err = 'Use a password of at least 10 characters.';
+        elseif (val('SELECT id FROM users WHERE email = ?', [$email])) $err = 'There is already an account with this email. Log in instead.';
+        elseif (!input('agree')) $err = 'Please accept the terms and privacy policy.';
+        else {
+            $tok = token(24);
+            $id = insert('users', ['email' => $email, 'name' => $name, 'pass_hash' => password_hash($pass, PASSWORD_DEFAULT),
+                'role' => is_admin_email($email) ? 'admin' : 'user', 'verify_token' => $tok, 'created_at' => now()]);
+            send_mail($email, 'Confirm your Agints account', "Hi" . ($name ? " $name" : '') . ",\n\nConfirm your email address for Agints:\n" . url('/verify/' . $tok) . "\n\nIf you didn't sign up, you can ignore this email.\n\nAgints · Everyday tools that never upload your files");
+            log_in(one('SELECT * FROM users WHERE id = ?', [$id]));
+            flash('Welcome to Agints! We sent you an email to confirm your address.');
+            redirect(input('plan') && isset(plans()[input('plan')]) && input('plan') !== 'free' ? '/pricing#' . input('plan') : '/account');
+        }
+    }
+    render('auth/signup', ['title' => 'Create an account', 'err' => $err, 'email' => $email, 'name' => $name, 'robots' => 'noindex']);
+}
+function page_login(): void
+{
+    if (!accounts_on()) abort(404);
+    if (current_user()) redirect('/account');
+    $err = null; $email = '';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        check_csrf();
+        $email = strtolower(str('email', 190)); $pass = (string)input('password');
+        if (too_many('login', 10, 15)) $err = 'Too many attempts. Please wait 15 minutes and try again.';
+        else {
+            $u = one('SELECT * FROM users WHERE email = ?', [$email]);
+            if (!$u || !password_verify($pass, $u['pass_hash'])) $err = 'That email and password don\'t match.';
+            else {
+                if (password_needs_rehash($u['pass_hash'], PASSWORD_DEFAULT)) q('UPDATE users SET pass_hash = ? WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $u['id']]);
+                log_in($u);
+                $to = $_SESSION['after_login'] ?? '/account'; unset($_SESSION['after_login']);
+                redirect(str_starts_with($to, '/') && !str_starts_with($to, '//') ? $to : '/account');
+            }
+        }
+    }
+    render('auth/login', ['title' => 'Log in', 'err' => $err, 'email' => $email, 'robots' => 'noindex']);
+}
+function page_logout(): void { check_csrf(); start_session(); $_SESSION = []; session_destroy(); setcookie('agints', '', time() - 3600, '/'); redirect('/'); }
+function page_verify(string $tok): void
+{
+    if (!accounts_on()) abort(404);
+    $u = one('SELECT * FROM users WHERE verify_token = ?', [$tok]);
+    if ($u) { q('UPDATE users SET verified = 1, verify_token = NULL WHERE id = ?', [$u['id']]); flash('Thanks, your email address is confirmed.'); }
+    else flash('That confirmation link has already been used or is not valid.');
+    redirect(current_user() ? '/account' : '/login');
+}
+function page_forgot(): void
+{
+    if (!accounts_on()) abort(404);
+    $sent = false;
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        check_csrf();
+        $email = strtolower(str('email', 190));
+        if (!too_many('forgot', 5, 60) && ($u = one('SELECT * FROM users WHERE email = ?', [$email]))) {
+            $tok = token(24);
+            q('UPDATE users SET reset_token = ?, reset_expires = UTC_TIMESTAMP() + INTERVAL 1 HOUR WHERE id = ?', [hash('sha256', $tok), $u['id']]);
+            send_mail($email, 'Reset your Agints password', "Someone (hopefully you) asked to reset the password for this Agints account.\n\nChoose a new password here (the link works for 1 hour):\n" . url('/reset/' . $tok) . "\n\nIf it wasn't you, ignore this email; nothing changes.\n\nAgints");
+        }
+        $sent = true; // Same answer either way, so nobody can test which emails have accounts.
+    }
+    render('auth/forgot', ['title' => 'Reset password', 'sent' => $sent, 'robots' => 'noindex']);
+}
+function page_reset(string $tok): void
+{
+    if (!accounts_on()) abort(404);
+    $u = one('SELECT * FROM users WHERE reset_token = ? AND reset_expires > UTC_TIMESTAMP()', [hash('sha256', $tok)]);
+    if (!$u) { flash('That reset link has expired or was already used. Ask for a new one.'); redirect('/forgot'); }
+    $err = null;
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        check_csrf();
+        $pass = (string)input('password');
+        if (mb_strlen($pass) < 10) $err = 'Use a password of at least 10 characters.';
+        else {
+            q('UPDATE users SET pass_hash = ?, reset_token = NULL, reset_expires = NULL, verified = 1 WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $u['id']]);
+            log_in($u); flash('Your password has been changed.'); redirect('/account');
+        }
+    }
+    render('auth/reset', ['title' => 'Choose a new password', 'err' => $err, 'tok' => $tok, 'robots' => 'noindex']);
+}
+
+/* ---------- Account ---------- */
+function page_account(): void
+{
+    $u = require_login();
+    render('account/index', ['title' => 'Your account', 'u' => $u, 'brand' => json_decode((string)$u['brand'], true) ?: [], 'robots' => 'noindex']);
+}
+function account_post(string $action): void
+{
+    $u = require_login(); check_csrf();
+    switch ($action) {
+        case 'profile':
+            $name = str('name', 120);
+            q('UPDATE users SET name = ? WHERE id = ?', [$name, $u['id']]);
+            if (($new = (string)input('new_password')) !== '') {
+                if (!password_verify((string)input('password'), $u['pass_hash'])) { flash('Your current password is not right, so the password was not changed.'); redirect('/account#profile'); }
+                if (mb_strlen($new) < 10) { flash('Use a new password of at least 10 characters.'); redirect('/account#profile'); }
+                q('UPDATE users SET pass_hash = ? WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $u['id']]);
+            }
+            flash('Saved.'); redirect('/account#profile');
+        case 'resend':
+            $tok = $u['verify_token'] ?: token(24);
+            q('UPDATE users SET verify_token = ? WHERE id = ?', [$tok, $u['id']]);
+            send_mail($u['email'], 'Confirm your Agints account', "Confirm your email address for Agints:\n" . url('/verify/' . $tok) . "\n\nAgints");
+            flash('We sent the confirmation email again.'); redirect('/account');
+        case 'brand-clear':
+            q('UPDATE users SET brand = NULL WHERE id = ?', [$u['id']]); flash('Your brand kit was deleted.'); redirect('/account#brand');
+        case 'embed':
+            if (plan_rank($u['plan']) < 2) { flash('Embedding is part of the Business plan.'); redirect('/pricing'); }
+            $domains = [];
+            foreach (preg_split('/[\s,]+/', strtolower(str('domains', 1000))) as $d) {
+                $d = preg_replace('#^https?://#', '', rtrim($d, '/'));
+                if ($d !== '' && preg_match('/^(\*\.)?([a-z0-9-]+\.)+[a-z]{2,}(:\d+)?$/', $d)) $domains[] = $d;
+            }
+            $domains = array_slice(array_values(array_unique($domains)), 0, 5);
+            q('UPDATE users SET embed_domains = ?, embed_key = COALESCE(embed_key, ?) WHERE id = ?', [implode(' ', $domains), token(16), $u['id']]);
+            flash($domains ? 'Saved. Your tools can now be embedded on: ' . implode(', ', $domains) : 'Saved. No websites are allowed yet.'); redirect('/account#embed');
+        case 'embed-key':
+            q('UPDATE users SET embed_key = ? WHERE id = ?', [token(16), $u['id']]); flash('New embed key created. Update the code on your websites.'); redirect('/account#embed');
+        case 'billing':
+            $r = polar('POST', '/customer-sessions/', ['external_customer_id' => 'u' . $u['id'], 'return_url' => url('/account')]);
+            if (!empty($r['customer_portal_url'])) redirect($r['customer_portal_url']);
+            flash('The billing page is not available right now. Email hello@agints.tech and we will help.'); redirect('/account');
+        case 'delete':
+            if (!password_verify((string)input('password'), $u['pass_hash'])) { flash('Your password is not right, so the account was not deleted.'); redirect('/account#danger'); }
+            if (in_array($u['plan_status'], ['active', 'trialing'], true)) { flash('Please cancel your subscription first (Manage billing), then delete the account.'); redirect('/account#danger'); }
+            q('DELETE FROM users WHERE id = ?', [$u['id']]); q('UPDATE payments SET user_id = NULL WHERE user_id = ?', [$u['id']]);
+            start_session(); $_SESSION = []; session_destroy(); flash('Your account and everything saved in it has been deleted.'); redirect('/');
+    }
+    abort(404);
+}
+
+/* ---------- Brand kit API (Pro): business details the user chooses to save ---------- */
+function api_brand(): void
+{
+    $u = current_user();
+    if (!$u) json_out(['plan' => 'none'], 200);
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') json_out(['plan' => $u['plan'], 'csrf' => csrf(), 'brand' => plan_rank($u['plan']) >= 1 ? (json_decode((string)$u['brand'], true) ?: null) : null]);
+    start_session();
+    if (!hash_equals((string)($_SESSION['csrf'] ?? ''), (string)($_SERVER['HTTP_X_CSRF'] ?? ''))) json_out(['error' => 'expired'], 419);
+    if (plan_rank($u['plan']) < 1) json_out(['error' => 'pro'], 402);
+    $raw = (string)file_get_contents('php://input', false, null, 0, 300000);
+    $d = json_decode($raw, true);
+    if (!is_array($d)) json_out(['error' => 'bad'], 422);
+    $keep = [];
+    foreach (['from_name', 'from_contact', 'from_addr', 'from_tax', 'payment', 'notes', 'tax_name', 'tax_rate', 'currency', 'next', 'accent'] as $k)
+        if (isset($d[$k]) && is_scalar($d[$k])) $keep[$k] = mb_substr((string)$d[$k], 0, 1000);
+    if (isset($d['logo']) && is_string($d['logo']) && preg_match('#^data:image/png;base64,[A-Za-z0-9+/=]+$#', $d['logo']) && strlen($d['logo']) < 250000) $keep['logo'] = $d['logo'];
+    q('UPDATE users SET brand = ? WHERE id = ?', [json_encode($keep, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $u['id']]);
+    json_out(['ok' => true]);
+}
+
+/* ---------- Pricing and Polar checkout ---------- */
+function page_pricing(): void { render('pricing', ['title' => 'Pricing', 'desc' => 'Agints is free for everyone. Pro and Business add a saved brand kit and website embedding.', 'u' => current_user()]); }
+
+function polar(string $method, string $path, ?array $body = null): array
+{
+    $tok = (string)cfg('polar_token', '');
+    if ($tok === '' || !function_exists('curl_init')) return [];
+    $base = cfg('polar_sandbox', false) ? 'https://sandbox-api.polar.sh/v1' : 'https://api.polar.sh/v1';
+    $c = curl_init($base . $path);
+    curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20, CURLOPT_CUSTOMREQUEST => $method,
+        CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $tok, 'Content-Type: application/json', 'Accept: application/json']]);
+    if ($body !== null) curl_setopt($c, CURLOPT_POSTFIELDS, json_encode($body));
+    $res = curl_exec($c); $code = curl_getinfo($c, CURLINFO_RESPONSE_CODE); curl_close($c);
+    if ($code >= 300) error_log("agints polar $method $path $code " . substr((string)$res, 0, 300));
+    return $code < 300 ? (json_decode((string)$res, true) ?: []) : [];
+}
+function plan_for_product(?string $pid): ?string
+{
+    foreach (['pro', 'business'] as $p) if ($pid && $pid === cfg('polar_product_' . $p)) return $p;
+    return null;
+}
+function page_checkout(string $plan): void
+{
+    $u = require_login(); check_csrf();
+    $pid = (string)cfg('polar_product_' . $plan, '');
+    if ($pid === '' || !cfg('polar_token')) { flash('Paid plans open very soon. We have noted your interest: thank you!'); q('INSERT INTO payments (event_id, user_id, type, created_at) VALUES (?, ?, ?, ?)', ['interest-' . token(8), $u['id'], 'interest.' . $plan, now()]); redirect('/pricing'); }
+    if (plan_rank($u['plan']) >= plan_rank($plan) && in_array($u['plan_status'], ['active', 'trialing'], true)) { flash('You already have this plan.'); redirect('/account'); }
+    $r = polar('POST', '/checkouts/', ['products' => [$pid], 'external_customer_id' => 'u' . $u['id'], 'customer_email' => $u['email'], 'customer_name' => $u['name'] ?: null,
+        'success_url' => url('/checkout/done?checkout_id={CHECKOUT_ID}'), 'metadata' => ['user_id' => (string)$u['id'], 'plan' => $plan]]);
+    if (!empty($r['url'])) redirect($r['url']);
+    flash('Checkout could not start. Please try again in a minute, or email hello@agints.tech.'); redirect('/pricing');
+}
+function page_checkout_done(): void
+{
+    $u = require_login();
+    $id = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)input('checkout_id'));
+    // Confirm with Polar straight away; the webhook also does this and is the source of truth.
+    if ($id && ($c = polar('GET', '/checkouts/' . $id)) && in_array($c['status'] ?? '', ['succeeded', 'confirmed'], true)) {
+        $plan = plan_for_product($c['product_id'] ?? ($c['product']['id'] ?? null));
+        if ($plan && (($c['external_customer_id'] ?? ($c['metadata']['user_id'] ?? null)) == 'u' . $u['id'] || ($c['metadata']['user_id'] ?? '') == (string)$u['id']))
+            q('UPDATE users SET plan = ?, plan_status = ? WHERE id = ?', [$plan, 'active', $u['id']]);
+    }
+    flash('Thank you! Your payment went through. Your plan is shown below (it can take a minute to update).');
+    redirect('/account');
+}
+
+/* Polar webhook (Standard Webhooks). Verifies the signature, then updates the user's plan. */
+function webhook_polar(): void
+{
+    $body = (string)file_get_contents('php://input');
+    $id = $_SERVER['HTTP_WEBHOOK_ID'] ?? ''; $ts = $_SERVER['HTTP_WEBHOOK_TIMESTAMP'] ?? ''; $sig = $_SERVER['HTTP_WEBHOOK_SIGNATURE'] ?? '';
+    $secret = (string)cfg('polar_webhook_secret', '');
+    if ($secret === '' || $id === '' || !ctype_digit($ts) || abs(time() - (int)$ts) > 300) { http_response_code(400); exit; }
+    $content = "$id.$ts.$body";
+    $keys = [(string)base64_decode(preg_replace('/^whsec_/', '', $secret), true), $secret]; // new scheme, then Polar's older scheme
+    $ok = false;
+    foreach ($keys as $k) {
+        if ($k === '') continue;
+        $expect = base64_encode(hash_hmac('sha256', $content, $k, true));
+        foreach (preg_split('/\s+/', trim($sig)) as $part) { [$v, $s] = array_pad(explode(',', $part, 2), 2, ''); if ($v === 'v1' && hash_equals($expect, $s)) $ok = true; }
+    }
+    if (!$ok) { http_response_code(401); exit; }
+    $evt = json_decode($body, true); $type = (string)($evt['type'] ?? ''); $d = $evt['data'] ?? [];
+    try { q('INSERT INTO payments (event_id, type, created_at) VALUES (?, ?, ?)', [$id, $type, now()]); }
+    catch (PDOException $e) { http_response_code(202); exit; } // already handled (retry)
+    $cust = $d['customer'] ?? [];
+    $ext = (string)($cust['external_id'] ?? ($d['metadata']['user_id'] ?? ''));
+    $uid = str_starts_with($ext, 'u') ? (int)substr($ext, 1) : (int)$ext;
+    $u = $uid ? one('SELECT * FROM users WHERE id = ?', [$uid]) : null;
+    if (!$u && !empty($cust['email'])) $u = one('SELECT * FROM users WHERE email = ?', [strtolower($cust['email'])]);
+    if ($u) q('UPDATE payments SET user_id = ? WHERE event_id = ?', [$u['id'], $id]);
+    if (str_starts_with($type, 'subscription.') && $u) {
+        $plan = plan_for_product($d['product_id'] ?? ($d['product']['id'] ?? null));
+        $status = (string)($d['status'] ?? '');
+        $renews = !empty($d['current_period_end']) ? gmdate('Y-m-d H:i:s', strtotime($d['current_period_end'])) : null;
+        if ($type === 'subscription.revoked' || in_array($status, ['revoked', 'incomplete_expired', 'unpaid'], true))
+            q("UPDATE users SET plan = 'free', plan_status = ?, plan_renews = NULL WHERE id = ?", [$status ?: 'revoked', $u['id']]);
+        elseif ($plan && in_array($status, ['active', 'trialing'], true))
+            q('UPDATE users SET plan = ?, plan_status = ?, plan_renews = ?, polar_sub_id = ?, polar_customer_id = ? WHERE id = ?',
+                [$plan, !empty($d['cancel_at_period_end']) ? 'canceling' : $status, $renews, $d['id'] ?? null, $cust['id'] ?? ($d['customer_id'] ?? null), $u['id']]);
+        else q('UPDATE users SET plan_status = ? WHERE id = ?', [$status, $u['id']]);
+    }
+    if ($type === 'order.paid' || $type === 'order.created') {
+        $amt = (int)($d['total_amount'] ?? ($d['net_amount'] ?? ($d['amount'] ?? 0)));
+        q('UPDATE payments SET amount = ?, currency = ? WHERE event_id = ?', [$amt, strtolower((string)($d['currency'] ?? 'usd')), $id]);
+    }
+    http_response_code(202);
+}
+
+/* ---------- Embed (Business) ---------- */
+function page_embed(string $slug): void
+{
+    $all = tools(); if (!isset($all[$slug]) || !accounts_on()) abort(404);
+    $u = one('SELECT * FROM users WHERE embed_key = ?', [preg_replace('/[^a-f0-9]/', '', (string)input('k'))]);
+    if (!$u || plan_rank($u['plan']) < 2 || trim($u['embed_domains']) === '') abort(404);
+    $anc = implode(' ', array_map(fn($d) => 'https://' . $d, explode(' ', trim($u['embed_domains']))));
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob: data:; worker-src 'self' blob:; frame-ancestors $anc; base-uri 'self'; form-action 'self'; object-src 'none'");
+    [$name, $industry, $icon, , $blurb, , $scripts] = $all[$slug];
+    stat_hit('e:' . substr($slug, 0, 18));
+    render('tools/' . $slug, ['title' => $name, 'desc' => $blurb, 'industry' => $industry, 'icon' => $icon, 'slug' => $slug, 'scripts' => $scripts, 'robots' => 'noindex'], 'layout_embed');
+}
+
+/* ---------- Admin ---------- */
+function page_admin(): void
+{
+    require_admin();
+    $byPlan = []; foreach (all('SELECT plan, COUNT(*) n FROM users GROUP BY plan') as $r) $byPlan[$r['plan']] = (int)$r['n'];
+    $price = fn($p) => (float)preg_replace('/[^\d.]/', '', (string)cfg('price_' . $p, $p === 'pro' ? '4' : '19'));
+    $paying = all("SELECT plan, COUNT(*) n FROM users WHERE plan <> 'free' AND plan_status IN ('active','trialing','canceling') GROUP BY plan");
+    $mrr = 0; foreach ($paying as $r) $mrr += $price($r['plan']) * (int)$r['n'];
+    render('admin/index', ['title' => 'Admin', 'robots' => 'noindex',
+        'users' => (int)val('SELECT COUNT(*) FROM users'), 'new30' => (int)val('SELECT COUNT(*) FROM users WHERE created_at > UTC_TIMESTAMP() - INTERVAL 30 DAY'),
+        'byPlan' => $byPlan, 'mrr' => $mrr, 'rev30' => (int)val("SELECT COALESCE(SUM(amount),0) FROM payments WHERE type LIKE 'order.%' AND created_at > UTC_TIMESTAMP() - INTERVAL 30 DAY"),
+        'revAll' => (int)val("SELECT COALESCE(SUM(amount),0) FROM payments WHERE type LIKE 'order.%'"),
+        'interest' => all("SELECT type, COUNT(*) n FROM payments WHERE type LIKE 'interest.%' GROUP BY type"),
+        'recent' => all('SELECT id, email, plan, created_at FROM users ORDER BY id DESC LIMIT 8'),
+        'events' => all('SELECT p.*, u.email FROM payments p LEFT JOIN users u ON u.id = p.user_id ORDER BY p.id DESC LIMIT 10'),
+        'usage' => usage()]);
+}
+function page_admin_users(): void
+{
+    require_admin();
+    $s = str('q', 100); $plan = str('plan', 20);
+    $sql = 'SELECT * FROM users WHERE 1'; $p = [];
+    if ($s !== '') { $sql .= ' AND (email LIKE ? OR name LIKE ?)'; $p[] = "%$s%"; $p[] = "%$s%"; }
+    if (isset(plans()[$plan])) { $sql .= ' AND plan = ?'; $p[] = $plan; }
+    render('admin/users', ['title' => 'Users · Admin', 'robots' => 'noindex', 'list' => all($sql . ' ORDER BY id DESC LIMIT 200', $p), 's' => $s, 'plan' => $plan]);
+}
+function page_admin_user(string $id): void
+{
+    $me = require_admin();
+    $u = one('SELECT * FROM users WHERE id = ?', [(int)$id]); if (!$u) abort(404);
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        check_csrf();
+        $a = (string)input('a');
+        if ($a === 'plan' && isset(plans()[input('plan')])) { q('UPDATE users SET plan = ?, plan_status = ? WHERE id = ?', [input('plan'), input('plan') === 'free' ? '' : 'manual', $u['id']]); flash('Plan changed.'); }
+        elseif ($a === 'role' && in_array(input('role'), ['user', 'admin'], true) && (int)$u['id'] !== (int)$me['id']) { q('UPDATE users SET role = ? WHERE id = ?', [input('role'), $u['id']]); flash('Role changed.'); }
+        elseif ($a === 'verify') { q('UPDATE users SET verified = 1, verify_token = NULL WHERE id = ?', [$u['id']]); flash('Marked as confirmed.'); }
+        elseif ($a === 'reset') { $tok = token(24); q('UPDATE users SET reset_token = ?, reset_expires = UTC_TIMESTAMP() + INTERVAL 1 HOUR WHERE id = ?', [hash('sha256', $tok), $u['id']]); send_mail($u['email'], 'Reset your Agints password', "Choose a new password here (the link works for 1 hour):\n" . url('/reset/' . $tok) . "\n\nAgints"); flash('Password reset email sent.'); }
+        elseif ($a === 'delete' && (int)$u['id'] !== (int)$me['id'] && input('confirm') === $u['email']) { q('DELETE FROM users WHERE id = ?', [$u['id']]); flash('User deleted.'); redirect('/admin/users'); }
+        redirect('/admin/users/' . $u['id']);
+    }
+    render('admin/user', ['title' => $u['email'] . ' · Admin', 'robots' => 'noindex', 'u' => $u, 'me' => $me,
+        'events' => all('SELECT * FROM payments WHERE user_id = ? ORDER BY id DESC LIMIT 30', [$u['id']])]);
+}

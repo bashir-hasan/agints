@@ -1,7 +1,8 @@
 <?php
 // Schema. Runs only when a database is configured, and only does work when the version changes.
-// Agints keeps no user data: the database holds settings and anonymous daily page counts.
-const DB_VERSION = 2;
+// Files are never stored. The database holds settings, anonymous daily counts, and (from v3) optional accounts:
+// email, hashed password, plan, saved business details (brand kit) and embed settings.
+const DB_VERSION = 3;
 
 function migrate(): void
 {
@@ -21,6 +22,41 @@ function migrate(): void
             db()->exec("DROP TABLE IF EXISTS `$old`");
         }
         q("DELETE FROM settings WHERE k IN ('cron_last')");
+    }
+    if ($v < 3) {
+        db()->exec("CREATE TABLE IF NOT EXISTS users (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            email VARCHAR(190) NOT NULL UNIQUE,
+            name VARCHAR(120) NOT NULL DEFAULT '',
+            pass_hash VARCHAR(255) NOT NULL,
+            role ENUM('user','admin') NOT NULL DEFAULT 'user',
+            plan VARCHAR(20) NOT NULL DEFAULT 'free',
+            plan_status VARCHAR(30) NOT NULL DEFAULT '',
+            plan_renews DATETIME NULL,
+            polar_customer_id VARCHAR(64) NULL,
+            polar_sub_id VARCHAR(64) NULL,
+            verified TINYINT(1) NOT NULL DEFAULT 0,
+            verify_token VARCHAR(64) NULL,
+            reset_token VARCHAR(64) NULL,
+            reset_expires DATETIME NULL,
+            brand JSON NULL,
+            embed_key VARCHAR(40) NULL UNIQUE,
+            embed_domains VARCHAR(1000) NOT NULL DEFAULT '',
+            created_at DATETIME NOT NULL,
+            last_login DATETIME NULL,
+            INDEX (plan)) $t");
+        // Payment events from Polar (for the admin revenue view). Amounts in cents.
+        db()->exec("CREATE TABLE IF NOT EXISTS payments (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            event_id VARCHAR(80) NOT NULL UNIQUE,
+            user_id INT UNSIGNED NULL,
+            type VARCHAR(60) NOT NULL,
+            amount INT NOT NULL DEFAULT 0,
+            currency VARCHAR(8) NOT NULL DEFAULT 'usd',
+            created_at DATETIME NOT NULL,
+            INDEX (user_id)) $t");
+        // Login rate limiting: hashed IP, never the address itself.
+        db()->exec("CREATE TABLE IF NOT EXISTS attempts (k CHAR(64) NOT NULL, at DATETIME NOT NULL, INDEX (k, at)) $t");
     }
     q("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);
 }

@@ -28,7 +28,11 @@
   <nav class="nav">
     <a href="/#tools" class="hide-sm">Tools</a>
     <a href="/about" class="hide-sm">About</a>
-    <a href="/privacy" class="hide-sm">Privacy</a>
+    <a href="/pricing" class="hide-sm">Pricing</a>
+    <?php if (accounts_on()): $me = current_user(); ?>
+      <?php if ($me): ?><?php if ($me['role'] === 'admin'): ?><a href="/admin" class="hide-sm">Admin</a><?php endif; ?><a href="/account" class="btn sm ghost">Account</a>
+      <?php else: ?><a href="/login" class="hide-sm">Log in</a><a href="/signup" class="btn sm ghost">Sign up</a><?php endif; ?>
+    <?php endif; ?>
     <a href="#" class="btn sm coral" data-install hidden>Install app</a>
   </nav>
 </div></header>
@@ -38,7 +42,7 @@
 </main>
 <footer><div class="wrap">
   <div><strong>Agints</strong> · Everyday tools that never upload your files · No sign-up, no ads.</div>
-  <div><a href="/about">About</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/stats">Usage</a><a href="https://github.com/bashir-hasan/agints" rel="noopener">Source code</a></div>
+  <div><a href="/about">About</a><a href="/pricing">Pricing</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/stats">Usage</a><a href="https://github.com/bashir-hasan/agints" rel="noopener">Source code</a></div>
 </div></footer>
 </body>
 </html>

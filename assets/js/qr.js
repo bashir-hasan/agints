@@ -90,5 +90,16 @@
   lb.addEventListener('click', (e) => { if (e.target !== li) li.click(); });
   li.addEventListener('change', async () => { const file = li.files[0]; li.value = ''; if (!file) return; try { logo = await createImageBitmap(file); nl.hidden = false; build(); } catch (e) { warn.innerHTML = '<p class="flash">That logo could not be opened.</p>'; } });
   nl.addEventListener('click', () => { logo = null; nl.hidden = true; build(); });
+  // Brand kit (Pro): one tap to use your logo and colour
+  fetch('/api/brand', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(async d => {
+    if (!d || !d.brand || !(d.plan === 'pro' || d.plan === 'business')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ghost'; b.textContent = '⭐ Use my brand kit';
+    b.addEventListener('click', async () => {
+      if (d.brand.accent) $('[data-o="fg"]').value = d.brand.accent;
+      if (d.brand.logo) { try { logo = await createImageBitmap(await (await fetch(d.brand.logo)).blob()); nl.hidden = false; } catch (e) {} }
+      build();
+    });
+    $('[data-png]').parentElement.prepend(b);
+  }).catch(() => {});
   build();
 })();

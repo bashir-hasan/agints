@@ -170,5 +170,26 @@
       currency: 'USD', tax_rate: '8.25', tax_name: 'Sales tax', payment: 'Bank transfer: Brightline Studio, account details on request\nPayPal: pay@brightline.example', items: [{ d: 'Website design (5 pages)', q: 1, p: '1200' }, { d: 'Logo refresh', q: 1, p: '350' }, { d: 'Content updates (hours)', q: 6, p: '45' }] });
     save(); fill();
   });
+  /* ---------- Brand kit (Pro): business details saved to the account ---------- */
+  const BRAND_KEYS = ['from_name', 'from_contact', 'from_addr', 'from_tax', 'payment', 'notes', 'tax_name', 'tax_rate', 'currency', 'next', 'logo'];
+  let brandApi = null;
+  const saveBrand = async (quiet) => {
+    if (!brandApi || brandApi.plan === 'free' || brandApi.plan === 'none') return;
+    const body = {}; BRAND_KEYS.forEach(k => { if (iv[k] !== undefined && iv[k] !== null) body[k] = iv[k]; });
+    const r = await fetch('/api/brand', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF': brandApi.csrf }, body: JSON.stringify(body), credentials: 'same-origin' }).catch(() => null);
+    if (!quiet) { const p = document.createElement('p'); p.className = 'small ' + (r && r.ok ? 'okt' : 'bad'); p.textContent = r && r.ok ? '✓ Saved to your account. It will fill in on your other devices.' : 'Could not save the brand kit. Please log in again.'; out.replaceChildren(p); }
+  };
+  fetch('/api/brand', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d) return; brandApi = d;
+    const bar = $('[data-pdf]').parentElement;
+    if (d.plan === 'pro' || d.plan === 'business') {
+      if (d.brand) { BRAND_KEYS.forEach(k => { if (d.brand[k] !== undefined && d.brand[k] !== '') iv[k] = d.brand[k]; }); if (iv.next && !iv.to_name) iv.number = iv.next; save(); fill(); }
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost sm'; b.textContent = '⭐ Save as my brand kit'; b.addEventListener('click', () => saveBrand(false)); bar.append(b);
+      $('[data-pdf]').addEventListener('click', () => setTimeout(() => saveBrand(true), 600));
+    } else {
+      const a = document.createElement('a'); a.href = '/pricing#pro'; a.className = 'btn link small'; a.textContent = 'Use your details on every device with Pro'; bar.append(a);
+    }
+  }).catch(() => {});
+
   fill();
 })();

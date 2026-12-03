@@ -1,0 +1,1 @@
+<div class="sbtns" style="margin-bottom:6px"><a class="btn sm ghost" href="/admin">Dashboard</a><a class="btn sm ghost" href="/admin/users">Users</a><a class="btn sm ghost" href="/stats">Public usage</a></div>

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.0 (3 December 2026)
+
+- New tools: **Compress PDF** (target 500 KB to 5 MB, or keep-text mode), **Organize PDF pages** (reorder, rotate, delete, combine, extract, split), **Redact PDF** (draw or find-and-redact; redacted pages rebuilt so covered text is removed, then re-checked).
+- Optional accounts: sign up, log in, email confirmation, password reset, profile, delete account. Login rate-limited by hashed IP.
+- Plans: Free (every tool, unlimited), Pro (brand kit synced to the Invoice maker and QR codes, invoice numbering across devices), Business (embed tools on up to 5 of your websites with per-site `frame-ancestors`).
+- Payments with Polar: checkout sessions, customer portal, signed webhooks (Standard Webhooks, both secret schemes) that set the plan.
+- Admin area: users, plans, revenue, payment events, usage; manual plan and role changes, password reset emails.
+- Privacy and terms updated for accounts and payments. DB_VERSION 3.
+
 ## 2.1.0 (3 December 2026)
 
 - Public usage page `/stats`: anonymous counts of tool page opens and finished tasks (tool name only, no IPs or content). Homepage shows the total once it passes 100.

@@ -11,4 +11,17 @@ return [
     'db_user'   => '',
     'db_pass'   => '',
     'secret'    => '',          // long random string: php -r "echo bin2hex(random_bytes(32));"
+
+    // Accounts (need the database above). These emails become admins when they sign up or log in.
+    'admin_emails' => ['you@example.com'],
+    'mail_from'   => 'hello@agints.tech',   // a real mailbox on this domain, so emails are not marked as spam
+
+    // Payments with Polar (polar.sh). Leave the token empty to show plans without taking payments yet.
+    'polar_sandbox'          => false,      // true while testing with sandbox.polar.sh
+    'polar_token'            => '',         // Organization Access Token (scopes: checkouts:write, checkouts:read, customer_sessions:write)
+    'polar_webhook_secret'   => '',         // from the webhook endpoint you add for https://agints.tech/webhooks/polar
+    'polar_product_pro'      => '',         // Product ID of the Pro subscription
+    'polar_product_business' => '',         // Product ID of the Business subscription
+    'price_pro'      => '$4',               // shown on the pricing page; set the real price in Polar
+    'price_business' => '$19',
 ];

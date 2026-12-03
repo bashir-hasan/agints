@@ -30,6 +30,10 @@ See the [CHANGELOG](CHANGELOG.md) for details.
 
 The product, tool designs and privacy approach are original to Agints. Inside the tools, open-source libraries do the heavy lifting (pdf.js, pdf-lib, tesseract.js, Mediabunny, heic-to/libheif, exifr, qrcode-generator). Each is stored in `assets/vendor/` with its licence, used unmodified, and credited on https://agints.tech/about#built-with. Agints was built by its founder with help from AI coding assistants (Anthropic's Claude).
 
+## Accounts, plans and payments
+
+Accounts are optional; the tools never need one. Free covers every tool. Pro adds a brand kit synced across devices; Business adds embedding on the customer's own websites. Payments run through Polar: set `polar_*` in `config.php`, create a webhook endpoint at `https://agints.tech/webhooks/polar` for `subscription.*` and `order.paid` events, and list admin emails in `admin_emails`. The admin area is at `/admin`.
+
 ## Usage numbers
 
 Anonymous daily counts per tool (page opens and finished tasks, tool name only) are public at https://agints.tech/stats.
@@ -46,7 +50,7 @@ Anonymous daily counts per tool (page opens and finished tasks, tool name only) 
 
 1. Add `agints.tech` as a domain. Its folder should be `$HOME/agints.tech/` (or edit `.cpanel.yml`).
 2. Git Version Control → Create → clone `https://github.com/bashir-hasan/agints.git` into `repositories/agints`. Then Manage → Pull or Deploy → **Deploy HEAD Commit**.
-3. In the web root, copy `config.sample.php` to `config.php` and set `admin_key`. Database details are optional.
+3. In the web root, copy `config.sample.php` to `config.php`. Set `admin_key`, the database details (needed for accounts, payments and usage numbers), `admin_emails` and the Polar keys.
 4. Make sure AutoSSL has issued a certificate.
 
 ## Local development
