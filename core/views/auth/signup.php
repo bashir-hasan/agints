@@ -1,6 +1,6 @@
 <section class="page"><div class="wrap auth stack">
   <h1>Create your account</h1>
-  <p class="muted">You don't need an account to use the tools. An account lets you save a brand kit (Pro) or embed tools on your website (Business). Your files are never stored.</p>
+  <p class="muted">You don't need an account to use the tools. Free gives you <?= free_limit() ?> tasks a day without an account. An account lets you go unlimited with Pro, or embed tools on your website with Business. Your files are never stored.</p>
   <?php if ($err): ?><p class="err" role="alert"><?= e($err) ?></p><?php endif; ?>
   <form method="post" action="/signup" class="card stack">
     <?= csrf_field() ?><input type="hidden" name="plan" value="<?= e((string)input('plan')) ?>">

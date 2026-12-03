@@ -1,8 +1,8 @@
 <section class="page"><div class="wrap stack">
   <div class="narrow center">
     <span class="tag" style="color:var(--coral);font-weight:600">Pricing</span>
-    <h1>Free for everyone. Pay only for business extras.</h1>
-    <p class="muted">Every tool is free and unlimited, with no account, forever. That's our promise. Paid plans add things businesses need. Your files are never uploaded on any plan.</p>
+    <h1>Start free. Go unlimited when you need it.</h1>
+    <p class="muted">Everyone gets <?= free_limit() ?> free tasks a day with every tool, no account needed. Pro removes the limit. Your files are never uploaded on any plan.</p>
   </div>
   <div class="plans">
     <?php foreach (plans() as $key => $p): $cur = $u && $u['plan'] === $key; ?>
@@ -21,9 +21,10 @@
   </div>
   <div class="narrow stack">
     <h3>Questions</h3>
-    <p><strong>Will the free tools stay free?</strong> Yes. No limits, no watermarks, no sign-up. Paid plans pay for development so they can stay that way.</p>
+    <p><strong>What counts as a task?</strong> One finished job: a saved PDF or photo, text read aloud, text recognised from an image. Saving several files from the same tool within a minute counts once. Free tasks reset every day.</p>
+    <p><strong>Do I need an account for the free plan?</strong> No. Without an account, your daily count is kept in your own browser. Signed-in users have it counted on their account.</p>
     <p><strong>How do payments work?</strong> Payments are handled securely by Polar, which also handles sales tax and VAT. We never see your card details. You can cancel any time from your account.</p>
-    <p><strong>What do you store if I pay?</strong> Your email, your plan and, if you save one, your brand kit (business details and logo). Never your documents or photos.</p>
+    <p><strong>What do you store if I pay?</strong> Your email, your plan and your daily task count. Never your documents, photos or videos.</p>
     <p><strong>Need something bigger?</strong> For schools, clinics, HR or government services that want these tools on many websites, email <a href="mailto:hello@agints.tech">hello@agints.tech</a>.</p>
   </div>
 </div></section>

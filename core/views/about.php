@@ -12,19 +12,20 @@
     <li><strong>Anyone posting photos online</strong>, who can remove hidden location data first.</li>
   </ul>
 
-  <h3>How it will sustain itself</h3>
-  <p>The tools on this site stay free for individuals, with no ads and no selling of data, because that is the whole point. The plan to make Agints a lasting business:</p>
+  <h3>How it makes money</h3>
+  <p>No ads and no selling of data, ever. Instead:</p>
   <ul>
-    <li><strong>Agints for Business:</strong> a low-cost paid plan for small businesses and teams: brand kits for invoices, QR codes and documents, batch processing, and saved templates. Like every Agints tool, it never uploads files.</li>
-    <li><strong>Embeddable tools for organisations:</strong> licensed versions of these tools for websites that collect documents from the public (HR and job portals, schools, clinics, government services), so their users can fill, sign and shrink files on their own devices. This helps those organisations collect less personal data.</li>
+    <li><strong>Free:</strong> everyone gets <?= free_limit() ?> tasks a day with every tool, no account needed.</li>
+    <li><strong>Pro (<?= e((string)cfg('price_pro', '$4')) ?>/month):</strong> unlimited use, for people who use it every day.</li>
+    <li><strong>Business (<?= e((string)cfg('price_business', '$19')) ?>/month):</strong> organisations that collect documents from the public (HR and job portals, schools, clinics, government services) put Agints tools inside their own websites. Their visitors fill, sign and shrink files on their own devices, so the organisation collects less personal data.</li>
   </ul>
-  <p class="small muted">These are plans, not live products yet. The free tools are live today.</p>
+  <p>See <a href="/pricing">pricing</a>.</p>
 
   <h3>Roadmap</h3>
   <ul>
     <li><strong>Now:</strong> 10 private tools across ten everyday areas, installable as an app, working offline, open source.</li>
     <li><strong>Next:</strong> more languages for the interface and text recognition, and "ask your PDF" with a small AI model that runs on the device.</li>
-    <li><strong>Then:</strong> Agints for Business and the embeddable tools.</li>
+    <li><strong>Then:</strong> team accounts for Business, and batch processing for Pro.</li>
   </ul>
   <p>Usage is counted anonymously and published openly on the <a href="/stats">usage page</a>.</p>
 

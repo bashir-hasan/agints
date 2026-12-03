@@ -74,6 +74,7 @@ function speakNext() {
 }
 function play() {
   if (!synth) { voiceNote(); return; }
+  if (window.agintsAllow && !window.agintsAllow()) return;
   if (!sents.length || ta.dataset.dirty) { const t = ta.value.trim(); if (!t) { note('Choose a file or paste some text first.'); return; } show(t); delete ta.dataset.dirty; }
   note(''); synth.cancel(); playing = true; ui(); speakNext(); window.agintsUsed && window.agintsUsed();
 }

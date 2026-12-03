@@ -7,17 +7,50 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
 
-  // Anonymous usage count: when a task finishes, send only the tool's name. Never file names or content.
-  let lastUse = 0;
-  const used = () => {
-    const now = Date.now(); if (now - lastUse < 3000) return; lastUse = now;
-    const slug = location.pathname.replace(/^\/|\/$/g, ''); if (!slug || !navigator.sendBeacon) return;
-    try { navigator.sendBeacon('/api/used', new Blob([JSON.stringify({ t: slug })], { type: 'application/json' })); } catch (e) {}
+  // Free plan: a daily number of finished tasks. A task = one finished job; files saved within a minute of each other
+  // on the same tool count once. Only the tool's name is sent to the server, never file names or content.
+  const slug = location.pathname.replace(/^\/|\/$/g, '');
+  const onTool = !!slug && !!document.querySelector('.page-head .tag');
+  const embedded = document.body.classList.contains('embedded');
+  const today = () => new Date().toISOString().slice(0, 10);
+  const local = () => { const d = store.get('agints.uses', {}); return d.day === today() ? d.n : 0; };
+  let quota = { unlimited: embedded, limit: 10, used: null }, lastCount = 0;
+  if (onTool && !embedded) fetch('/api/quota', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(q => { if (q) quota = q; }).catch(() => {});
+  const used = () => Math.max(local(), quota.used || 0);
+  const left = () => quota.unlimited ? Infinity : quota.limit - used();
+  const withinTask = () => Date.now() - lastCount < 60000;
+  function limitDialog() {
+    let d = document.getElementById('quota-dlg');
+    if (!d) {
+      d = document.createElement('dialog'); d.id = 'quota-dlg'; d.className = 'sigdlg';
+      d.innerHTML = '<h3>You\'ve used today\'s free tasks</h3><p class="muted"></p><div class="sbtns"><a class="btn coral" href="/pricing#pro">Get unlimited with Pro</a><button class="btn ghost" type="button">Not now</button></div><p class="small muted">Your free tasks come back tomorrow.</p>';
+      d.querySelector('button').addEventListener('click', () => d.close()); document.body.append(d);
+    }
+    d.querySelector('p').textContent = 'The free plan includes ' + quota.limit + ' tasks a day. Pro gives you unlimited use of every tool. Your files still never leave your device.';
+    d.showModal ? d.showModal() : d.setAttribute('open', '');
+  }
+  function toast(text) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; document.body.append(t); setTimeout(() => t.remove(), 4000); }
+  // Check before starting a task (does not count it)
+  window.agintsAllow = () => { if (!onTool || quota.unlimited || withinTask() || left() > 0) return true; limitDialog(); return false; };
+  // Count a finished task
+  window.agintsUsed = () => {
+    if (!onTool || withinTask()) return;
+    lastCount = Date.now();
+    if (!quota.unlimited) { store.set('agints.uses', { day: today(), n: local() + 1 }); if (quota.used !== null) quota.used++; const l = left(); if (l <= 3 && l >= 0) toast(l === 0 ? 'That was your last free task today.' : l + ' free task' + (l > 1 ? 's' : '') + ' left today'); }
+    try { navigator.sendBeacon && navigator.sendBeacon('/api/used', new Blob([JSON.stringify({ t: slug })], { type: 'application/json' })); } catch (e) {}
   };
-  window.agintsUsed = used;
+  // Saving a result counts as a task
   const nativeClick = HTMLAnchorElement.prototype.click;
-  HTMLAnchorElement.prototype.click = function () { if (this.download && /^blob:/.test(this.href)) used(); return nativeClick.call(this); };
-  document.addEventListener('click', (ev) => { const a = ev.target.closest && ev.target.closest('a[download]'); if (a && /^blob:/.test(a.href)) used(); }, true);
+  HTMLAnchorElement.prototype.click = function () {
+    if (this.download && /^blob:/.test(this.href) && !this.dataset.counted) { if (!window.agintsAllow()) return; this.dataset.counted = '1'; window.agintsUsed(); }
+    return nativeClick.call(this);
+  };
+  document.addEventListener('click', (ev) => {
+    const a = ev.target.closest && ev.target.closest('a[download]');
+    if (!a || !/^blob:/.test(a.href) || a.dataset.counted) return;
+    if (!window.agintsAllow()) { ev.preventDefault(); ev.stopPropagation(); return; }
+    a.dataset.counted = '1'; window.agintsUsed();
+  }, true);
 
   // Service worker for offline use and installing as an app
   if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

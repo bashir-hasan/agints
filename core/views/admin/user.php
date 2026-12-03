@@ -7,7 +7,7 @@
     <tr><td>Role</td><td><?= e($u['role']) ?></td></tr><tr><td>Email confirmed</td><td><?= $u['verified'] ? 'Yes' : 'No' ?></td></tr>
     <tr><td>Joined</td><td><?= e($u['created_at']) ?></td></tr><tr><td>Last login</td><td><?= e((string)$u['last_login']) ?></td></tr>
     <tr><td>Polar customer</td><td class="small"><?= e((string)$u['polar_customer_id']) ?></td></tr><tr><td>Embed websites</td><td><?= e($u['embed_domains']) ?></td></tr>
-    <tr><td>Brand kit saved</td><td><?= $u['brand'] ? 'Yes' : 'No' ?></td></tr>
+    <tr><td>Tasks today</td><td><?= user_used_today((int)$u['id']) ?></td></tr>
   </table></div>
   <div class="card stack"><h3>Actions</h3>
     <form method="post" class="sbtns"><?= csrf_field() ?><input type="hidden" name="a" value="plan"><select name="plan" style="max-width:180px"><?php foreach (plans() as $k => $p): ?><option value="<?= e($k) ?>"<?= $u['plan'] === $k ? ' selected' : '' ?>><?= e($p['name']) ?></option><?php endforeach; ?></select><button class="btn sm" type="submit">Set plan (manual)</button></form>

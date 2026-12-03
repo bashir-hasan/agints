@@ -1,6 +1,6 @@
 # Agints
 
-**Everyday tools that never upload your files.** Free, no sign-up, works on any phone or computer, and keeps working offline. Every tool runs in the browser: files are read and changed on your own device and saved straight back to it.
+**Everyday tools that never upload your files.** Free to start (10 tasks a day), no sign-up, works on any phone or computer, and keeps working offline. Every tool runs in the browser: files are read and changed on your own device and saved straight back to it.
 
 Live at **https://agints.tech**.
 
@@ -32,7 +32,7 @@ The product, tool designs and privacy approach are original to Agints. Inside th
 
 ## Accounts, plans and payments
 
-Accounts are optional; the tools never need one. Free covers every tool. Pro adds a brand kit synced across devices; Business adds embedding on the customer's own websites. Payments run through Polar: set `polar_*` in `config.php`, create a webhook endpoint at `https://agints.tech/webhooks/polar` for `subscription.*` and `order.paid` events, and list admin emails in `admin_emails`. The admin area is at `/admin`.
+Accounts are optional; the tools never need one. Free: 10 finished tasks a day (`free_daily_limit`), counted in the browser for guests and per account for signed-in users. Pro: unlimited. Business: unlimited plus embedding on the customer's own websites (embedded tools are unlimited for their visitors). Payments run through Polar: set `polar_*` in `config.php`, create a webhook endpoint at `https://agints.tech/webhooks/polar` for `subscription.*` and `order.paid` events, and list admin emails in `admin_emails`. The admin area is at `/admin`.
 
 ## Usage numbers
 

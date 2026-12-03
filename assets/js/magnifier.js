@@ -61,6 +61,7 @@
 
   /* ---------- Large print ---------- */
   bRead.addEventListener('click', async () => {
+    if (window.agintsAllow && !window.agintsAllow()) return;
     if (!isFrozen) freezeFrom(video, video.videoWidth, video.videoHeight);
     bRead.disabled = true; prog.classList.remove('hidden'); bar.style.width = '0%'; ptext.textContent = 'Getting the reader ready…';
     try {

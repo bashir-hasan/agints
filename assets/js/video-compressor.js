@@ -26,7 +26,9 @@ async function take(f) {
 }
 
 run.addEventListener('click', async () => {
-  if (!file) return; say(''); run.disabled = true; cancel.classList.remove('hidden'); prog.classList.remove('hidden'); bar.style.width = '0%'; ptext.textContent = 'Starting…';
+  if (!file) return;
+  if (window.agintsAllow && !window.agintsAllow()) return;
+  say(''); run.disabled = true; cancel.classList.remove('hidden'); prog.classList.remove('hidden'); bar.style.width = '0%'; ptext.textContent = 'Starting…';
   const started = performance.now();
   try {
     const res = +$('[data-res]').value, target = $('[data-target]').value, mute = $('[data-mute]').checked || !meta.audio;

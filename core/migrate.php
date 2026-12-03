@@ -1,8 +1,8 @@
 <?php
 // Schema. Runs only when a database is configured, and only does work when the version changes.
 // Files are never stored. The database holds settings, anonymous daily counts, and (from v3) optional accounts:
-// email, hashed password, plan, saved business details (brand kit) and embed settings.
-const DB_VERSION = 3;
+// email, hashed password, plan, embed settings and a daily task count. (The v3 `brand` column is unused.)
+const DB_VERSION = 4;
 
 function migrate(): void
 {
@@ -57,6 +57,10 @@ function migrate(): void
             INDEX (user_id)) $t");
         // Login rate limiting: hashed IP, never the address itself.
         db()->exec("CREATE TABLE IF NOT EXISTS attempts (k CHAR(64) NOT NULL, at DATETIME NOT NULL, INDEX (k, at)) $t");
+    }
+    if ($v < 4) {
+        // Daily finished-task count per signed-in user, for the free plan limit.
+        db()->exec("CREATE TABLE IF NOT EXISTS user_usage (user_id INT UNSIGNED NOT NULL, day DATE NOT NULL, n INT NOT NULL DEFAULT 0, PRIMARY KEY (user_id, day)) $t");
     }
     q("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);
 }

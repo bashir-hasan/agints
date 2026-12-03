@@ -47,7 +47,9 @@ async function build(pages, q) {
 }
 
 run.addEventListener('click', async () => {
-  if (!bytes) return; run.disabled = true; say('');
+  if (!bytes) return;
+  if (window.agintsAllow && !window.agintsAllow()) return;
+  run.disabled = true; say('');
   const target = $('[data-target]').value, gray = $('[data-color]').value === 'gray';
   let result;
   try {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0 (3 December 2026)
+
+- Free plan limited to 10 finished tasks a day (configurable). Guests are counted in their browser, signed-in users per account (`user_usage`, DB_VERSION 4). A dialog offers Pro at the limit; a toast warns when 3 or fewer are left. Saving several files from one tool within a minute counts once.
+- Pro is now simply unlimited use. Business is unlimited plus embedding; embedded tools are unlimited for the customer's visitors.
+- Removed the Pro brand kit and the support promises. Pricing, About, Privacy and Terms updated.
+
 ## 2.2.0 (3 December 2026)
 
 - New tools: **Compress PDF** (target 500 KB to 5 MB, or keep-text mode), **Organize PDF pages** (reorder, rotate, delete, combine, extract, split), **Redact PDF** (draw or find-and-redact; redacted pages rebuilt so covered text is removed, then re-checked).

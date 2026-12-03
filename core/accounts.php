@@ -1,32 +1,29 @@
 <?php
 // Optional accounts, plans, Polar payments, and the admin area.
-// The tools never need an account. An account stores: email, hashed password, plan, and (Pro) the brand kit the
-// user chooses to save. Files are never sent to the server.
+// The tools never need an account. An account stores: email, hashed password, plan and a daily task count.
+// Files are never sent to the server.
 
 /* ---------- Plans ---------- */
+function free_limit(): int { return max(1, (int)cfg('free_daily_limit', 10)); }
 function plans(): array
 {
     return [
-        'free' => ['name' => 'Free', 'price' => '$0', 'per' => 'forever', 'blurb' => 'Every tool, for everyone.', 'features' => [
-            'All ' . count(tools()) . ' tools, unlimited use',
+        'free' => ['name' => 'Free', 'price' => '$0', 'per' => 'forever', 'blurb' => 'Try every tool, no account needed.', 'features' => [
+            free_limit() . ' free tasks a day',
+            'All ' . count(tools()) . ' tools',
             'No account needed',
             'Files never leave your device',
-            'Works offline, installs as an app',
-            'No ads, no watermarks',
         ]],
-        'pro' => ['name' => 'Pro', 'price' => (string)cfg('price_pro', '$4'), 'per' => 'per month', 'blurb' => 'For freelancers and small shops.', 'features' => [
-            'Everything in Free',
-            'Brand kit saved to your account: business details, logo, colours, payment details',
-            'Brand kit fills in the Invoice maker and QR codes on any device',
-            'Invoice numbers continue across your devices',
-            'Priority email support',
+        'pro' => ['name' => 'Pro', 'price' => (string)cfg('price_pro', '$4'), 'per' => 'per month', 'blurb' => 'For people who use it every day.', 'features' => [
+            'Unlimited tasks',
+            'All ' . count(tools()) . ' tools',
+            'Files never leave your device',
         ]],
         'business' => ['name' => 'Business', 'price' => (string)cfg('price_business', '$19'), 'per' => 'per month', 'blurb' => 'For organisations that collect documents.', 'features' => [
             'Everything in Pro',
             'Put Agints tools inside your own website (embed)',
             'Up to 5 websites, controlled by you',
-            'Your visitors\' files still never leave their device, so you store less personal data',
-            'Support reply within 1 business day',
+            'Your visitors use the tools without limits',
         ]],
     ];
 }
@@ -173,7 +170,7 @@ function page_reset(string $tok): void
 function page_account(): void
 {
     $u = require_login();
-    render('account/index', ['title' => 'Your account', 'u' => $u, 'brand' => json_decode((string)$u['brand'], true) ?: [], 'robots' => 'noindex']);
+    render('account/index', ['title' => 'Your account', 'u' => $u, 'used' => user_used_today((int)$u['id']), 'robots' => 'noindex']);
 }
 function account_post(string $action): void
 {
@@ -193,8 +190,6 @@ function account_post(string $action): void
             q('UPDATE users SET verify_token = ? WHERE id = ?', [$tok, $u['id']]);
             send_mail($u['email'], 'Confirm your Agints account', "Confirm your email address for Agints:\n" . url('/verify/' . $tok) . "\n\nAgints");
             flash('We sent the confirmation email again.'); redirect('/account');
-        case 'brand-clear':
-            q('UPDATE users SET brand = NULL WHERE id = ?', [$u['id']]); flash('Your brand kit was deleted.'); redirect('/account#brand');
         case 'embed':
             if (plan_rank($u['plan']) < 2) { flash('Embedding is part of the Business plan.'); redirect('/pricing'); }
             $domains = [];
@@ -220,28 +215,24 @@ function account_post(string $action): void
     abort(404);
 }
 
-/* ---------- Brand kit API (Pro): business details the user chooses to save ---------- */
-function api_brand(): void
+/* ---------- Daily free-task quota ---------- */
+// A task = one finished job (a saved file, a read-aloud, text recognised). Pro and Business are unlimited.
+// Signed-in users are counted per account; visitors without an account are counted in their own browser.
+function user_used_today(int $uid): int { return (int)val('SELECT n FROM user_usage WHERE user_id = ? AND day = UTC_DATE()', [$uid]); }
+function api_quota(): void
 {
     $u = current_user();
-    if (!$u) json_out(['plan' => 'none'], 200);
-    if ($_SERVER['REQUEST_METHOD'] === 'GET') json_out(['plan' => $u['plan'], 'csrf' => csrf(), 'brand' => plan_rank($u['plan']) >= 1 ? (json_decode((string)$u['brand'], true) ?: null) : null]);
-    start_session();
-    if (!hash_equals((string)($_SESSION['csrf'] ?? ''), (string)($_SERVER['HTTP_X_CSRF'] ?? ''))) json_out(['error' => 'expired'], 419);
-    if (plan_rank($u['plan']) < 1) json_out(['error' => 'pro'], 402);
-    $raw = (string)file_get_contents('php://input', false, null, 0, 300000);
-    $d = json_decode($raw, true);
-    if (!is_array($d)) json_out(['error' => 'bad'], 422);
-    $keep = [];
-    foreach (['from_name', 'from_contact', 'from_addr', 'from_tax', 'payment', 'notes', 'tax_name', 'tax_rate', 'currency', 'next', 'accent'] as $k)
-        if (isset($d[$k]) && is_scalar($d[$k])) $keep[$k] = mb_substr((string)$d[$k], 0, 1000);
-    if (isset($d['logo']) && is_string($d['logo']) && preg_match('#^data:image/png;base64,[A-Za-z0-9+/=]+$#', $d['logo']) && strlen($d['logo']) < 250000) $keep['logo'] = $d['logo'];
-    q('UPDATE users SET brand = ? WHERE id = ?', [json_encode($keep, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $u['id']]);
-    json_out(['ok' => true]);
+    if ($u && plan_rank($u['plan']) >= 1) json_out(['unlimited' => true, 'plan' => $u['plan']]);
+    json_out(['unlimited' => false, 'plan' => $u ? 'free' : 'guest', 'limit' => free_limit(), 'used' => $u ? user_used_today((int)$u['id']) : null]);
+}
+function count_user_task(): void
+{
+    if (!accounts_on() || !($u = current_user())) return;
+    try { q('INSERT INTO user_usage (user_id, day, n) VALUES (?, UTC_DATE(), 1) ON DUPLICATE KEY UPDATE n = n + 1', [$u['id']]); } catch (Throwable $e) {}
 }
 
 /* ---------- Pricing and Polar checkout ---------- */
-function page_pricing(): void { render('pricing', ['title' => 'Pricing', 'desc' => 'Agints is free for everyone. Pro and Business add a saved brand kit and website embedding.', 'u' => current_user()]); }
+function page_pricing(): void { render('pricing', ['title' => 'Pricing', 'desc' => 'Try every Agints tool free, 10 tasks a day. Pro is unlimited; Business adds website embedding.', 'u' => current_user()]); }
 
 function polar(string $method, string $path, ?array $body = null): array
 {

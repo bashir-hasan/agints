@@ -3,7 +3,7 @@ $groups = [];
 foreach (tools() as $slug => $t) $groups[] = [$slug, $t];
 ?>
 <section class="hero"><div class="wrap">
-  <span class="eyebrow"><i></i> Free · No sign-up · Works on any phone or computer</span>
+  <span class="eyebrow"><i></i> Free to start · No sign-up · Works on any phone or computer</span>
   <h1>Everyday tools that <em>never upload</em> your files.</h1>
   <p class="lead">Sign a PDF, make a CV, clean the location out of a photo, read a document aloud. Most free tool sites upload your passport, contract or payslip to their servers. Agints does the work on your own device instead.</p>
   <div class="ctas">
@@ -11,7 +11,7 @@ foreach (tools() as $slug => $t) $groups[] = [$slug, $t];
     <a class="btn ghost" href="/privacy">How it stays private</a>
   </div>
   <?php $u = usage(); $n = array_sum($u['done']); ?>
-  <div class="promise"><?php if ($n >= 100): ?><span><a href="/stats"><?= number_format($n) ?> tasks done so far</a></span><?php endif; ?><span>No account</span><span>Files never leave your device</span><span>Works offline once loaded</span><span>Open source</span></div>
+  <div class="promise"><?php if ($n >= 100): ?><span><a href="/stats"><?= number_format($n) ?> tasks done so far</a></span><?php endif; ?><span><?= free_limit() ?> free tasks a day</span><span>No account</span><span>Files never leave your device</span><span>Works offline once loaded</span><span>Open source</span></div>
 </div></section>
 
 <section class="wrap" id="tools">

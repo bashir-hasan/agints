@@ -37,7 +37,9 @@ async function pdfPages(f) {
 }
 
 async function run(files) {
-  if (busy || !files.length) return; busy = true; say('');
+  if (busy || !files.length) return;
+  if (window.agintsAllow && !window.agintsAllow()) return;
+  busy = true; say('');
   try {
     const jobs = [];
     for (const f of files) {

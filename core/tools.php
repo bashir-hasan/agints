@@ -74,7 +74,7 @@ function api_used(): void
 {
     $d = json_decode((string)file_get_contents('php://input', false, null, 0, 200), true);
     $slug = is_array($d) ? (string)($d['t'] ?? '') : '';
-    if (isset(tools()[$slug])) stat_hit('d:' . $slug);
+    if (isset(tools()[$slug])) { stat_hit('d:' . $slug); count_user_task(); }
     http_response_code(204);
 }
 

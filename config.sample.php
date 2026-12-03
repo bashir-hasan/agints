@@ -22,6 +22,7 @@ return [
     'polar_webhook_secret'   => '',         // from the webhook endpoint you add for https://agints.tech/webhooks/polar
     'polar_product_pro'      => '',         // Product ID of the Pro subscription
     'polar_product_business' => '',         // Product ID of the Business subscription
+    'free_daily_limit' => 10,               // free tasks per day (Pro and Business are unlimited)
     'price_pro'      => '$4',               // shown on the pricing page; set the real price in Polar
     'price_business' => '$19',
 ];

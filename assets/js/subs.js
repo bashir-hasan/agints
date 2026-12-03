@@ -148,6 +148,7 @@
   function show(tx) {
     out.innerHTML = '';
     if (!tx.length) { out.append(el('div', { class: 'flash', text: 'No transactions could be read. Try the CSV export from your bank, or paste lines that each have a date, a description and an amount.' })); return; }
+    if (window.agintsAllow && !window.agintsAllow()) return;
     const subs = detect(tx); window.agintsUsed && window.agintsUsed();
     const total = subs.reduce((s, x) => s + x.yearly, 0);
     const head = el('div', { class: 'verdict ' + (subs.length ? 'careful' : 'unclear') },

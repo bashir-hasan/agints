@@ -13,22 +13,11 @@
     </div>
   </div>
 
-  <div class="card" id="brand">
-    <h3>Brand kit <span class="pill pro">Pro</span></h3>
-    <?php if (plan_rank($u['plan']) < 1): ?>
-      <p class="muted">Save your business name, address, logo, colours and payment details once, and they fill in automatically in the Invoice maker and QR codes on every device.</p>
-      <a class="btn sm" href="/pricing#pro">See Pro</a>
-    <?php elseif (!$brand): ?>
-      <p class="muted">No brand kit saved yet. Open the Invoice maker, fill in your business details, then tap "Save as my brand kit".</p>
-      <a class="btn sm" href="/invoice">Open the Invoice maker</a>
-    <?php else: ?>
-      <div style="display:flex;gap:14px;align-items:center">
-        <?php if (!empty($brand['logo'])): ?><img src="<?= e($brand['logo']) ?>" alt="Your logo" style="max-height:56px;max-width:140px"><?php endif; ?>
-        <div><strong><?= e($brand['from_name'] ?? '') ?></strong><br><span class="small muted"><?= e(str_replace("\n", ', ', $brand['from_addr'] ?? '')) ?></span><br><span class="small muted"><?= e($brand['currency'] ?? '') ?><?= !empty($brand['next']) ? ' · next invoice ' . e($brand['next']) : '' ?></span></div>
-      </div>
-      <div class="sbtns" style="margin-top:12px"><a class="btn sm" href="/invoice">Edit in the Invoice maker</a>
-        <form method="post" action="/account/brand-clear"><?= csrf_field() ?><button class="btn sm ghost" type="submit">Delete brand kit</button></form></div>
-    <?php endif; ?>
+  <div class="card" id="usage">
+    <h3>Today's use</h3>
+    <?php if (plan_rank($u['plan']) >= 1): ?><p>Unlimited tasks on your plan. You've finished <?= (int)$used ?> today.</p>
+    <?php else: ?><p>You've used <strong><?= min((int)$used, free_limit()) ?> of <?= free_limit() ?></strong> free tasks today. The count resets at midnight UTC.</p>
+      <a class="btn sm coral" href="/pricing#pro">Get unlimited with Pro</a><?php endif; ?>
   </div>
 
   <div class="card" id="embed">
@@ -61,7 +50,7 @@
 
   <form class="card stack danger" id="danger" method="post" action="/account/delete"><?= csrf_field() ?>
     <h3>Delete account</h3>
-    <p class="small muted">Deletes your account and brand kit for good. Cancel any subscription first.</p>
+    <p class="small muted">Deletes your account for good. Cancel any subscription first.</p>
     <div class="field"><label for="dl-pass">Your password</label><input id="dl-pass" name="password" type="password" required autocomplete="current-password"></div>
     <button class="btn sm ghost" type="submit">Delete my account</button>
   </form>
