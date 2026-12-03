@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.14.1 (4 December 2026)
+
+- Fixed: the /changelog page was blocked by a security rule meant for the CHANGELOG.md file.
+- Cut-out and face models (.tflite) and word lists are cached for 30 days.
+
 ## 3.14.0 (4 December 2026)
 
 - Invite friends: every free account has an invite link on its account page. When a friend signs up with it and confirms their email, both get 5 extra free tasks every day (up to 10 friends count). The bonus is set in Admin → Settings → General. Database v13.

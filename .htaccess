@@ -22,7 +22,7 @@ AddDefaultCharset utf-8
 
   # Hidden files (.git, .env, .cpanel.yml) and everything that is not meant to be public
   RewriteRule (^|/)\. - [F,L]
-  RewriteRule ^(core/|tests/|tools/|wordpress-plugin/|extension/|config\.php|config\.sample\.php|error_log|README|CHANGELOG|composer\.|package(-lock)?\.json) - [F,L,NC]
+  RewriteRule ^(core/|tests/|tools/|wordpress-plugin/|extension/|config\.php|config\.sample\.php|error_log|README\.|CHANGELOG\.|composer\.|package(-lock)?\.json) - [F,L,NC]
   # Only index.php runs PHP; any other .php address is refused
   RewriteCond %{REQUEST_URI} !^/index\.php$
   RewriteRule \.(php\d?|phtml|phar)$ - [F,L,NC]
@@ -85,7 +85,7 @@ AddType image/avif .avif
     Header set Cache-Control "public, max-age=31536000, immutable" env=AG_VERSIONED
     Header set Cache-Control "public, max-age=31536000, immutable" env=REDIRECT_AG_VERSIONED
   </FilesMatch>
-  <FilesMatch "\.(woff2|png|jpe?g|webp|avif|gif|svg|ico|wasm|task|data|bcmap|pfb|ttf|gz)$">
+  <FilesMatch "\.(woff2|png|jpe?g|webp|avif|gif|svg|ico|wasm|task|tflite|data|bcmap|pfb|ttf|gz|json)$">
     Header set Cache-Control "public, max-age=2592000, stale-while-revalidate=604800"
   </FilesMatch>
   # The service worker must always be checked for updates
@@ -96,3 +96,4 @@ AddType image/avif .avif
     Header set Cache-Control "public, max-age=86400"
   </FilesMatch>
 </IfModule>
+AddType application/octet-stream .tflite
