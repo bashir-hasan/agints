@@ -9,6 +9,7 @@ if ($path !== '/sw.js') security_headers();
 $routes = [
     ['GET', '/', fn() => render('home', ['title' => null])],
     ['GET', '/(' . implode('|', array_map('preg_quote', array_keys(tools()))) . ')', 'page_tool'],
+    ['GET', '/lab', fn() => render('lab', ['title' => 'Lab: X-ray camera and games', 'desc' => 'An X-ray camera effect with bones that follow you, heat and night vision, and quick games like 2048 and Snake. Runs on your device; your camera picture is never uploaded.', 'scripts' => [['/assets/js/lab.js', true]]])],
     ['GET', '/privacy', fn() => render('privacy', ['title' => 'Privacy'])],
     ['GET', '/terms', fn() => render('terms', ['title' => 'Terms'])],
     ['GET', '/about', fn() => render('about', ['title' => 'About'])],

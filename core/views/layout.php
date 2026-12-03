@@ -59,6 +59,7 @@ if ($isTool) {
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu" data-menu><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <nav class="nav" id="nav" aria-label="Main">
     <a href="/#tools">Tools</a>
+    <a href="/lab">Lab</a>
     <a href="/blog">Blog</a>
     <a href="/pricing"<?= $reqPath === '/pricing' ? ' class="on" aria-current="page"' : '' ?>>Pricing</a>
     <a href="/about">About</a>

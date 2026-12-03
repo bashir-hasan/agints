@@ -564,3 +564,32 @@ body.admin{background:#f1ede4}
 .sigstage{border-radius:16px;padding:18px;display:grid;place-items:center;min-height:160px;background-color:#fff;background-image:linear-gradient(45deg,#eee 25%,transparent 25%),linear-gradient(-45deg,#eee 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#eee 75%),linear-gradient(-45deg,transparent 75%,#eee 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
 .sigprev{max-width:100%;height:auto;max-height:260px}
 .filled{background:#fff8e1!important;transition:background 1.2s}
+/* Lab */
+.labstage{position:relative;background:#0a0b10;border-radius:24px;overflow:hidden;aspect-ratio:16/9;max-height:70vh;display:grid;place-items:center}
+@media (max-width:700px){.labstage{aspect-ratio:3/4}}
+.labstage canvas{width:100%;height:100%;object-fit:contain;display:block}
+.labstage canvas.mirror{transform:scaleX(-1)}
+.labstart{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px}
+.labstart:has(button[hidden]){display:none}
+.seg [role=tab][aria-selected=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.seg [role=tab]{font:600 .88rem Inter,sans-serif;border:0;border-radius:99px;padding:10px 16px;min-height:40px;background:transparent;cursor:pointer;color:var(--ink)}
+.gamecard{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;max-width:520px;margin:0 auto}
+.gamehead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.gamehead h2{margin:0;font-size:1.6rem}
+.gscore{display:flex;gap:8px}.gscore span{background:var(--chip);border-radius:12px;padding:6px 12px;font-size:.85rem}
+.gamebox{margin:12px auto;touch-action:none;user-select:none;-webkit-user-select:none;outline-offset:4px;border-radius:16px}
+.g2048{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#d9cfc0;padding:8px;border-radius:16px;aspect-ratio:1;width:min(100%,420px)}
+.g2048 div{border-radius:10px;background:#efe6d8;display:grid;place-items:center;font:800 clamp(1.1rem,6vw,2rem) Bricolage,sans-serif;color:#3a332b;transition:transform .12s}
+.g2048 div.pop{animation:gpop .18s}
+@keyframes gpop{50%{transform:scale(1.12)}}
+.snakecv{display:block;width:min(100%,420px);aspect-ratio:1;background:#16151d;border-radius:16px;margin:0 auto}
+.gpad{display:none;grid-template-columns:repeat(3,56px);gap:6px;justify-content:center;margin-top:10px}
+.gpad button{height:56px;border-radius:14px;border:0;background:var(--chip);font-size:1.4rem;color:var(--ink)}
+@media (hover:none){.gpad{display:grid}}
+.gmem{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(100%,420px)}
+.gmem button{aspect-ratio:1;border-radius:14px;border:0;font-size:clamp(1.6rem,8vw,2.4rem);background:var(--ink);color:transparent;cursor:pointer;transition:transform .25s,background .25s}
+.gmem button.open,.gmem button.done{background:#fff3d6;color:inherit;transform:rotateY(180deg) scaleX(-1)}
+.gmem button.done{background:#e3f6ee}
+.gttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(100%,360px)}
+.gttt button{aspect-ratio:1;border-radius:16px;border:0;background:var(--chip);font:800 clamp(2rem,12vw,3.4rem) Bricolage,sans-serif;color:var(--ink);cursor:pointer}
+.gttt button.o{color:#c2401a}.gttt button.win{background:#ffe7df}

@@ -83,6 +83,20 @@ $tints = ['pdf' => 't1', 'photos' => 't3', 'work' => 't2', 'access' => 't5'];
   </div>
 </div></section>
 
+<section class="section"><div class="wrap">
+  <div class="darkband reveal" style="background:#0a0b10">
+    <div>
+      <span class="newtag">New · Agints Lab</span>
+      <h2>See your own X-ray. Then play a game.</h2>
+      <p>Turn on your camera for an X-ray effect with bones that follow you, plus heat vision, night vision and an ASCII camera. Or relax with 2048, Snake, Memory match and Tic-tac-toe. All on your device, nothing uploaded.</p>
+      <div class="v3ctas" style="margin-top:18px"><a class="btn coral" href="/lab">Try the X-ray camera</a><a class="btn ghost" style="color:#fff;box-shadow:inset 0 0 0 1.5px #fff" href="/lab#games">Play games</a></div>
+    </div>
+    <div aria-hidden="true" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:300px;justify-self:center">
+      <?php foreach ([2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4] as $v): ?><span style="aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font:800 1.05rem Bricolage,sans-serif;background:<?= ['2' => '#efe6d8', '4' => '#ede0c8', '8' => '#f2b179', '16' => '#f59563', '32' => '#f67c5f', '64' => '#f65e3b'][(string)$v] ?? '#edc850' ?>;color:<?= $v > 4 ? '#fff' : '#3a332b' ?>"><?= $v ?></span><?php endforeach; ?>
+    </div>
+  </div>
+</div></section>
+
 <?php $latest = array_slice(blog_posts(), 0, 4); if ($latest): ?>
 <section class="section"><div class="wrap">
   <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px"><h2 style="margin:0">Guides</h2><a class="btn ghost sm" href="/blog">All guides</a></div>

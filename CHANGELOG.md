@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.3.0 (4 December 2026)
+
+- **Agints Lab** (`/lab`, in the menu and on the homepage): camera effects and games, all on the device.
+  - **X-ray camera:** an instant X-ray film look (edges glow like bone on a blue-black background, scanner bar), with a skeleton that follows the body. The skeleton uses MediaPipe Pose (Apache-2.0, `assets/vendor/mediapipe`, about 9.5 MB compressed). It downloads quietly in the background after "Start camera" and fades in when ready; with Data saver or a 2G connection it waits for a "Show bones" tap instead. Clearly labelled "for fun, not a medical image".
+  - **Heat vision, night vision, ASCII camera**, front/back camera switch, and photo snapshots saved straight to the device.
+  - **Games:** 2048, Snake, Memory match and Tic-tac-toe. Swipe, tap or keyboard; best scores kept on the device.
+- Big engine files are compressed on the way out (mod_deflate) and cached for a week.
+
 ## 3.2.2 (4 December 2026)
 
 - Removed the Video compressor tool, its Mediabunny library and the "compress a video for email" guide (now 19 guides). `/video-compressor` and the guide's address redirect to the homepage. Beam still sends videos of any size.
