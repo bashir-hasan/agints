@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.0.0 (3 December 2026)
+
+- **On-device AI**, running in the browser with transformers.js 4.3 and ONNX Runtime Web (WebAssembly). Nothing transcribed, translated or asked is sent to a server.
+  - **Transcribe audio & video:** Whisper base, about 100 languages, microphone recording, transcript with timestamps, .txt/.srt/.vtt.
+  - **Private translator:** Chrome's built-in on-device translator when its language pack is already on the device; otherwise this site's Marian (opus-mt) models for English with Spanish, French, German, Hindi, Arabic and Chinese (through English for other pairs); otherwise Chrome's downloadable pack.
+  - **Ask your PDF:** MiniLM search plus DistilBERT question answering. Answers are quoted from the document with the page number; weak matches say "no clear answer". Best in English.
+- **Admin → AI models** (`/admin/ai`): installs models from Hugging Face into `assets/models` one file per request (so hosts don't time out), shows status, and removes them. Models are not in git (`.gitignore`); deploys don't delete them.
+- `GET /api/models` lists installed models. Microphone allowed for this site only (Permissions-Policy). The service worker leaves model files to the AI library's own cache.
+- Tested here: a 10-second speech clip transcribed in 6 s; English→Spanish medical instructions translated correctly; 5 questions on a 3-page lease answered correctly, including "no clear answer" for a topic not in it.
+
 ## 2.9.0 (3 December 2026)
 
 - **Beam:** send files and text directly between two devices over an encrypted WebRTC data channel. Share an 8-character code, a link or a QR code; both screens show the same 4-digit safety number. Files go both ways, any type and number, with progress bars.

@@ -1,0 +1,1 @@
+<div class="flash" data-missing hidden>The AI model for this tool has not been installed on this site yet. <?php if (accounts_on() && ($mm = current_user()) && $mm['role'] === 'admin'): ?><a href="/admin/ai">Install it from the admin area</a>.<?php else: ?>Please check back soon.<?php endif; ?></div>

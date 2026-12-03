@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '3.0.0';
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 
@@ -73,7 +73,7 @@ function admin_shell(string $content): string
     $path = '/' . trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
     $blk = isset($_GET['blocked']);
     $links = [['/admin', 'Dashboard', $path === '/admin'], ['/admin/analytics', 'Analytics', $path === '/admin/analytics'],
-        ['/admin/users', 'Users', str_starts_with($path, '/admin/users') && !$blk], ['/admin/users?blocked=1', 'Blocked', $blk], ['/stats', 'Public usage', false], ['/', 'Back to site', false], ['/account', 'My account', false]];
+        ['/admin/users', 'Users', str_starts_with($path, '/admin/users') && !$blk], ['/admin/users?blocked=1', 'Blocked', $blk], ['/admin/ai', 'AI models', $path === '/admin/ai'], ['/stats', 'Public usage', false], ['/', 'Back to site', false], ['/account', 'My account', false]];
     $h = '<div class="admin-shell"><nav class="aside" aria-label="Admin"><a class="brand" href="/admin"><span class="mark" aria-hidden="true"><i></i></span>agints <em>admin</em></a>';
     foreach ($links as [$href, $label, $on]) $h .= '<a href="' . e($href) . '"' . ($on ? ' class="on" aria-current="page"' : '') . '>' . e($label) . '</a>';
     return $h . '</nav><div class="admin-main">' . $content . '</div></div>';
@@ -124,7 +124,7 @@ function security_headers(): void
     if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
     header_remove('X-Powered-By');
     header('Referrer-Policy: strict-origin-when-cross-origin');
-    header('Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
+    header('Permissions-Policy: camera=(self), microphone=(self), geolocation=(), payment=(), usb=(), interest-cohort=()');
 }
 
 require APP . '/migrate.php';
@@ -133,4 +133,5 @@ require APP . '/accounts.php';
 require APP . '/insights.php';
 require APP . '/blog.php';
 require APP . '/beam.php';
+require APP . '/ai.php';
 if (db_on()) { try { migrate(); } catch (Throwable $e) { error_log('agints migrate: ' . $e->getMessage()); } }

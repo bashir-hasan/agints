@@ -4,6 +4,7 @@ self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== location.origin) return;
   if (/^\/(setup|sw\.js|admin|account|login|signup|logout|forgot|reset|verify|checkout|webhooks|api|embed|pricing|demo)/.test(u.pathname)) return;
+  if (u.pathname.startsWith('/assets/models/')) return; // AI models: the AI library keeps its own cache
   if (u.pathname.startsWith('/assets/vendor/')) {
     // Libraries and models: cache first, kept across app updates.
     e.respondWith(caches.open('agints-models').then(c => caches.match(r).then(m => m || fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; }))));
