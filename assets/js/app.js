@@ -220,3 +220,67 @@ document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.addEventListen
   try { localStorage.setItem('agints.theme', next); } catch (e) {}
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', next === 'dark' ? '#0f0e15' : '#f7f4ee');
 }));
+
+// Accessibility panel, keyboard shortcuts and tool search.
+(() => {
+  const h = document.documentElement, KEY = 'agints.a11y';
+  let st = {}; try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const guide = document.querySelector('.a11y-guide');
+  const apply = () => {
+    [1, 2, 3].forEach(n => h.classList.toggle('a11y-size-' + n, st.size === n));
+    ['contrast', 'links', 'readable', 'still', 'focus', 'guide'].forEach(k => h.classList.toggle('a11y-' + k, !!st[k]));
+    document.querySelectorAll('[data-a11y]').forEach(b => b.setAttribute('aria-pressed', String(!!st[b.dataset.a11y])));
+    document.querySelectorAll('[data-a11y-size]').forEach(b => b.setAttribute('aria-pressed', String((st.size || 0) === +b.dataset.a11ySize)));
+    if (guide) guide.hidden = !st.guide;
+  };
+  document.querySelectorAll('[data-a11y]').forEach(b => b.addEventListener('click', () => { st[b.dataset.a11y] = !st[b.dataset.a11y]; save(); apply(); }));
+  document.querySelectorAll('[data-a11y-size]').forEach(b => b.addEventListener('click', () => { st.size = +b.dataset.a11ySize; save(); apply(); }));
+  const reset = document.querySelector('[data-a11y-reset]'); if (reset) reset.addEventListener('click', () => { st = {}; save(); apply(); });
+  window.addEventListener('pointermove', (e) => { if (st.guide && guide) guide.style.top = e.clientY + 'px'; }, { passive: true });
+  apply();
+
+  // Dialogs: focus moves in, Tab stays inside, Esc closes and returns focus.
+  let last = null;
+  const focusables = (el) => [...el.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter(x => !x.closest('[hidden]'));
+  const open = (id) => { const d = document.getElementById(id); if (!d) return; last = document.activeElement; d.hidden = false; const f = focusables(d); (f[1] || f[0] || d.querySelector('.a11y-box')).focus(); };
+  const close = (d) => { d.hidden = true; if (last && last.focus) last.focus(); };
+  document.querySelectorAll('[data-a11y-open]').forEach(b => b.addEventListener('click', () => open('a11y')));
+  document.querySelectorAll('[data-a11y-close],[data-keys-close]').forEach(b => b.addEventListener('click', () => close(b.closest('.a11y-panel'))));
+  document.querySelectorAll('.a11y-panel').forEach(d => {
+    d.addEventListener('click', (e) => { if (e.target === d) close(d); });
+    d.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); close(d); return; }
+      if (e.key !== 'Tab') return;
+      const f = focusables(d); if (!f.length) return; const first = f[0], lastF = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastF.focus(); } else if (!e.shiftKey && document.activeElement === lastF) { e.preventDefault(); first.focus(); }
+    });
+  });
+
+  // Tool search on the home page.
+  const q = document.querySelector('[data-toolq]');
+  if (q) q.addEventListener('input', () => {
+    const s = q.value.trim().toLowerCase(); let n = 0;
+    document.querySelectorAll('[data-filter]').forEach(x => x.setAttribute('aria-pressed', String(x.getAttribute('data-filter') === '')));
+    document.querySelectorAll('.tcard[data-group]').forEach(c => { const hit = !s || c.textContent.toLowerCase().includes(s); c.hidden = !hit; if (hit) { n++; c.classList.add('in'); } });
+    const out = document.querySelector('[data-toolq-n]'); if (out) out.textContent = s ? n + (n === 1 ? ' tool found' : ' tools found') : '';
+  });
+
+  // Shortcuts. Ignored while typing in a field.
+  let g = 0;
+  document.addEventListener('keydown', (e) => {
+    const t = e.target, typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+    if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyA')) { e.preventDefault(); const d = document.getElementById('a11y'); if (d && !d.hidden) close(d); else open('a11y'); return; }
+    if (e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyT')) { e.preventDefault(); const b = document.querySelector('[data-theme-toggle]'); if (b) b.click(); return; }
+    if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (document.querySelector('.gamebox:focus, .gamebox :focus')) return; // games use their own keys
+    if (e.key === '?') { e.preventDefault(); open('keys'); return; }
+    if (e.key === '/') { e.preventDefault(); if (q) { q.focus(); q.select(); } else location.href = '/#tools'; return; }
+    if (e.key === 'g') { g = Date.now(); return; }
+    if (Date.now() - g < 1200) {
+      const to = { h: '/', t: '/#tools', g: '/games', p: '/pricing', a: '/account' }[e.key]; g = 0;
+      if (to) { e.preventDefault(); location.href = to; }
+    }
+  });
+  if (location.hash === '#tools' && q) setTimeout(() => q.focus({ preventScroll: true }), 300);
+})();

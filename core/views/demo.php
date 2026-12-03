@@ -1,6 +1,6 @@
 <section class="page"><div class="wrap stack">
   <div class="narrow center">
-    <span class="tag" style="color:var(--coral);font-weight:600">Demo</span>
+    <span class="tag tagc">Demo</span>
     <h1>Try every plan, no sign-up</h1>
     <p class="muted">For reviewers and anyone curious. Each demo opens a shared account with changes disabled. Tool use in a demo is limited to <?= demo_limit() ?> tasks a day per network. Your files are never uploaded, in the demo or anywhere else.</p>
   </div>

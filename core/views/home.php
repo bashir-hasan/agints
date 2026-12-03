@@ -40,6 +40,7 @@ $tints = ['pdf' => 't1', 'photos' => 't3', 'work' => 't2', 'access' => 't5'];
 <section class="v3tools" id="tools"><div class="wrap">
   <div class="head">
     <h2>Every tool runs on your device.</h2>
+    <div class="tsearch"><label for="tool-q" class="sr">Search tools</label><input id="tool-q" type="search" placeholder="Search tools… (press / )" autocomplete="off" data-toolq aria-describedby="tool-q-n"><span class="sr" id="tool-q-n" aria-live="polite" data-toolq-n></span></div>
     <div class="filters" role="group" aria-label="Filter tools">
       <button type="button" aria-pressed="true" data-filter="">All</button>
       <?php foreach (tool_groups() as $k => $label): ?><button type="button" aria-pressed="false" data-filter="<?= e($k) ?>"><?= e($label) ?></button><?php endforeach; ?>
@@ -92,7 +93,7 @@ $tints = ['pdf' => 't1', 'photos' => 't3', 'work' => 't2', 'access' => 't5'];
       <div class="v3ctas" style="margin-top:18px"><a class="btn coral" href="/lab">Try the X-ray camera</a><a class="btn ghost" style="color:#fff;box-shadow:inset 0 0 0 1.5px #fff" href="/lab#games">Play games</a></div>
     </div>
     <div aria-hidden="true" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:300px;justify-self:center">
-      <?php foreach ([2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4] as $v): ?><span style="aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font:800 1.05rem Bricolage,sans-serif;background:<?= ['2' => '#efe6d8', '4' => '#ede0c8', '8' => '#f2b179', '16' => '#f59563', '32' => '#f67c5f', '64' => '#f65e3b'][(string)$v] ?? '#edc850' ?>;color:<?= $v > 4 ? '#fff' : '#3a332b' ?>"><?= $v ?></span><?php endforeach; ?>
+      <?php foreach ([2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4] as $v): ?><span style="aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font:800 1.05rem Bricolage,sans-serif;background:<?= ['2' => '#efe6d8', '4' => '#ede0c8', '8' => '#f2b179', '16' => '#f59563', '32' => '#f67c5f', '64' => '#f65e3b'][(string)$v] ?? '#edc850' ?>;color:#2a241e"><?= $v ?></span><?php endforeach; ?>
     </div>
   </div>
 </div></section>

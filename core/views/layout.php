@@ -76,10 +76,44 @@ if ($isTool) {
     <?php endif; ?>
     <a href="#" class="btn sm" data-install hidden>Install app</a>
   </nav>
+  <button class="theme-btn a11y-btn" type="button" data-a11y-open aria-haspopup="dialog" aria-controls="a11y" aria-label="Accessibility options (Alt+A)" title="Accessibility options (Alt+A)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M4 8.5l8 1.5 8-1.5M12 10v5M8.5 21l3.5-6 3.5 6"/></svg></button>
   <button class="theme-btn" type="button" data-theme-toggle aria-label="Switch between dark and light mode" title="Dark or light mode"><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
 </div></header>
 <?php endif; ?>
-<main id="main">
+<div class="a11y-panel" id="a11y" role="dialog" aria-modal="true" aria-labelledby="a11y-h" hidden>
+  <div class="a11y-box" tabindex="-1">
+    <div class="a11y-head"><h2 id="a11y-h">Accessibility</h2><button class="theme-btn" type="button" data-a11y-close aria-label="Close accessibility options">✕</button></div>
+    <p class="small muted" style="margin:0 0 10px">Saved on this device. Shortcut: Alt+A. Press ? for all keyboard shortcuts.</p>
+    <div class="a11y-row" role="group" aria-labelledby="a11y-ts"><span id="a11y-ts">Text size</span><div class="seg"><button type="button" data-a11y-size="0" aria-pressed="true">A</button><button type="button" data-a11y-size="1" aria-pressed="false" style="font-size:1.08em">A+</button><button type="button" data-a11y-size="2" aria-pressed="false" style="font-size:1.18em">A++</button><button type="button" data-a11y-size="3" aria-pressed="false" style="font-size:1.28em">A+++</button></div></div>
+    <div class="a11y-grid">
+      <button type="button" class="a11y-opt" data-a11y="contrast" aria-pressed="false"><b>◐ High contrast</b><span>Black and white, strong outlines</span></button>
+      <button type="button" class="a11y-opt" data-a11y="links" aria-pressed="false"><b>🔗 Underline links</b><span>See every link at a glance</span></button>
+      <button type="button" class="a11y-opt" data-a11y="readable" aria-pressed="false"><b>Aa Readable text</b><span>Plain font, more space between letters and lines</span></button>
+      <button type="button" class="a11y-opt" data-a11y="still" aria-pressed="false"><b>⏸ Stop animations</b><span>No movement or sliding</span></button>
+      <button type="button" class="a11y-opt" data-a11y="focus" aria-pressed="false"><b>▣ Big focus outline</b><span>See where the keyboard is</span></button>
+      <button type="button" class="a11y-opt" data-a11y="guide" aria-pressed="false"><b>═ Reading guide</b><span>A line that follows your pointer</span></button>
+    </div>
+    <div class="sbtns" style="margin-top:12px"><button type="button" class="btn sm ghost" data-a11y-reset>Reset all</button><a class="btn sm ghost" href="/accessibility">Accessibility statement</a></div>
+  </div>
+</div>
+<div class="a11y-guide" aria-hidden="true" hidden></div>
+<div class="a11y-panel" id="keys" role="dialog" aria-modal="true" aria-labelledby="keys-h" hidden>
+  <div class="a11y-box" tabindex="-1">
+    <div class="a11y-head"><h2 id="keys-h">Keyboard shortcuts</h2><button class="theme-btn" type="button" data-keys-close aria-label="Close keyboard shortcuts">✕</button></div>
+    <table class="keys"><tbody>
+      <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Move between links, buttons and fields</td></tr>
+      <tr><td><kbd>Enter</kbd> or <kbd>Space</kbd></td><td>Press a button, open a file picker</td></tr>
+      <tr><td><kbd>/</kbd></td><td>Search tools</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>A</kbd></td><td>Accessibility options</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>T</kbd></td><td>Switch dark or light mode</td></tr>
+      <tr><td><kbd>G</kbd> then <kbd>H</kbd> / <kbd>T</kbd> / <kbd>G</kbd> / <kbd>P</kbd> / <kbd>A</kbd></td><td>Go to Home, Tools, Games, Pricing, Account</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close a menu or window</td></tr>
+      <tr><td><kbd>?</kbd></td><td>Show this list</td></tr>
+      <tr><td>Games</td><td>Arrow keys move (2048, Snake, Zip, Block drop); Enter places or selects</td></tr>
+    </tbody></table>
+  </div>
+</div>
+<main id="main" tabindex="-1">
 <?php if (accounts_on() && ($dm = current_user()) && !empty($dm['demo'])): ?><div class="demobar">Demo account · changes are disabled · <a href="/demo">switch demo</a> · <form method="post" action="/logout" style="display:inline"><?= csrf_field() ?><button class="btn link small" type="submit">leave demo</button></form></div><?php endif; ?>
 <?php if ($f): ?><div class="wrap narrow" style="padding-top:18px"><div class="flash" role="status"><?= e($f) ?></div></div><?php endif; ?>
 <?php if ($isTool) { $tagPos = strpos($content, '<span class="tag">'); if ($tagPos !== false) $content = substr_replace($content, '<div class="toolstrip"><span class="tag">' . tool_icon($slug, 16), $tagPos, strlen('<span class="tag">')); $content = preg_replace('~(<div class="toolstrip"><span class="tag">.*?</span>)~s', '$1<span class="quota" data-quota hidden aria-live="polite"></span></div>', $content, 1); } ?>
@@ -88,7 +122,7 @@ if ($isTool) {
 </main>
 <?php if (empty($bare)): ?><footer><div class="wrap">
   <div><strong>Agints</strong> · Everyday tools that never upload your files · No sign-up, no ads.</div>
-  <div><a href="/about">About</a><a href="/blog">Blog</a><a href="/pricing">Pricing</a><?php if (demo_on()): ?><a href="/demo">Demo</a><?php endif; ?><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a><a href="/games">Games</a><a href="/extension">Browser extension</a><a href="/stats">Usage</a><a href="https://github.com/bashir-hasan/agints" rel="noopener">Source code</a></div>
+  <div><a href="/about">About</a><a href="/blog">Blog</a><a href="/pricing">Pricing</a><?php if (demo_on()): ?><a href="/demo">Demo</a><?php endif; ?><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a><a href="/games">Games</a><a href="/extension">Browser extension</a><a href="/accessibility">Accessibility</a><a href="/stats">Usage</a><a href="https://github.com/bashir-hasan/agints" rel="noopener">Source code</a></div>
 </div></footer><?php endif; ?>
 </body>
 </html>

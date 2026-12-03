@@ -10,7 +10,7 @@
       <button type="button" aria-pressed="false" data-mode="tap">👆 Any object (tap it)</button>
     </div>
     <div class="rbg-stage" data-stage hidden>
-      <canvas data-view aria-label="Your photo with the background removed"></canvas>
+      <canvas data-view aria-label="Your photo. Click or tap what to keep; with a keyboard, use the arrow keys and press Enter."></canvas>
       <div class="rbg-busy" data-busy hidden>Working…</div>
     </div>
     <p class="hint" data-tip hidden></p>

@@ -7,3 +7,10 @@ document.documentElement.classList.add('js');
   document.documentElement.dataset.theme = t;
   var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', t === 'dark' ? '#0f0e15' : '#f7f4ee');
 })();
+// Accessibility choices, applied before paint as well.
+(function () {
+  var a = {}; try { a = JSON.parse(localStorage.getItem('agints.a11y') || '{}') || {}; } catch (e) {}
+  var h = document.documentElement;
+  if (a.size) h.classList.add('a11y-size-' + a.size);
+  ['contrast', 'links', 'readable', 'still', 'focus', 'guide'].forEach(function (k) { if (a[k]) h.classList.add('a11y-' + k); });
+})();

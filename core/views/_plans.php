@@ -5,7 +5,7 @@
 <div class="g3">
   <?php foreach (plans() as $key => $p): $paid = isset($pp[$key]); ?>
   <div class="plancard lift<?= $key === 'pro' ? ' hot' : ($key === 'business' ? ' biz' : '') ?>" id="<?= e($key) ?>">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="pill <?= e($key) ?>"><?= e($p['name']) ?></span><?php if ($key === 'pro'): ?><span class="small" style="font-weight:600;color:#c2401a">Most popular</span><?php endif; ?></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="pill <?= e($key) ?>"><?= e($p['name']) ?></span><?php if ($key === 'pro'): ?><span class="small hotlabel">Most popular</span><?php endif; ?></div>
     <div><span class="pp"<?= $paid ? ' data-month="' . e($pp[$key]['month']) . '" data-year="' . e($pp[$key]['year']) . '"' : '' ?>><?= e($p['price']) ?></span>
       <span class="muted small"<?= $paid ? ' data-month="per month" data-year="per year"' : '' ?>><?= e($p['per']) ?></span></div>
     <?php if ($paid): ?><span class="newtag" data-save hidden style="align-self:flex-start;margin:0"><?= e($pp[$key]['save']) ?></span><?php endif; ?>

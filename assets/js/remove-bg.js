@@ -75,6 +75,13 @@ async function load(f) {
   ['[data-modes]', '[data-stage]', '[data-opts]', '[data-edgebox]'].forEach(s => { $(s).hidden = false; }); pick.hidden = true; $('[data-actions]').hidden = true;
   run(null);
 }
+// Keyboard: arrow keys move the target point, Enter cuts out what is under it.
+view.tabIndex = 0;
+view.addEventListener('keydown', (e) => {
+  if (!img) return; const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+  if (d) { e.preventDefault(); lastTap = lastTap || { x: 0.5, y: 0.5 }; const st = e.shiftKey ? 0.1 : 0.03; lastTap = { x: Math.min(0.99, Math.max(0.01, lastTap.x + d[0] * st)), y: Math.min(0.99, Math.max(0.01, lastTap.y + d[1] * st)) }; if (mode !== 'tap') { mode = 'tap'; document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === 'tap'))); } draw(); tip.hidden = false; tip.textContent = 'Point at ' + Math.round(lastTap.x * 100) + '% across, ' + Math.round(lastTap.y * 100) + '% down. Press Enter to keep the object there.'; return; }
+  if ((e.key === 'Enter' || e.key === ' ') && lastTap) { e.preventDefault(); run(lastTap); }
+});
 view.addEventListener('click', (e) => {
   if (!img) return; const r = view.getBoundingClientRect(); lastTap = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
   if (mode !== 'tap') { mode = 'tap'; document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === 'tap'))); }

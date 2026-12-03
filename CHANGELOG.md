@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.13.0 (4 December 2026)
+
+- Accessibility button in the top bar (Alt+A): text size up to 140%, high contrast, underlined links, readable font with WCAG 1.4.12 spacing, stop animations, big focus outline and a reading guide. Saved on the device and applied before the page draws.
+- Keyboard: "Skip to content" moves focus into the page; dialogs trap focus and close with Esc; shortcuts (/ search tools, ? shortcut list, Alt+T dark/light, g then h/t/g/p/a to jump). Zip (arrow keys, Backspace), Block drop (Enter to pick a piece, arrows to move, Enter to place) and the background remover (arrows move the point, Enter cuts out) now work without a mouse.
+- Tool search box on the home page, announced to screen readers.
+- Automated axe-core check of every page and tool in dark and light mode now passes WCAG 2.2 AA rules (fixed colour contrast, missing labels, nested links in drop zones).
+- Accessibility statement page (/accessibility).
+
 ## 3.12.0 (4 December 2026)
 
 - Dark mode, on by default, with a sun/moon switch in the top bar (and the admin sidebar). The choice is remembered on the device and applied before the page draws, so there is no flash. Every page, tool, game, account and admin screen has dark colours; documents you will print or send (PDF pages, CV, invoice, signature pads, passport photo) stay white. Embedded tools on other websites stay light.

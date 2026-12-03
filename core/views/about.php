@@ -1,5 +1,5 @@
 <section class="page"><div class="wrap narrow stack">
-  <span class="tag" style="color:var(--coral);font-weight:600">About</span>
+  <span class="tag tagc">About</span>
   <h1>Why Agints exists</h1>
   <p>Every day, millions of people upload their passports, contracts, payslips, CVs and family photos to free "online tool" websites, just to sign a form, shrink a photo or merge two PDFs. Most have no idea where those files go, who keeps them, or for how long. Many of these sites also hide the download behind a sign-up or a paywall.</p>
   <p><strong>Agints takes the opposite approach.</strong> Each tool does one everyday job entirely on your own phone or computer. Nothing is uploaded. There is no sign-up and no ads, it works in any country, and it keeps working offline. Browsers became powerful enough for this only recently (WebAssembly, device cameras, built-in speech), which is why it is possible now.</p>

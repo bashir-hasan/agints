@@ -405,7 +405,20 @@ function zip() {
     const move = (e) => { if (drag) visit(cellAt(e)); };
     const up = () => { drag = false; };
     board.addEventListener('pointerdown', down); board.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
-    detach = () => { board.removeEventListener('pointerdown', down); board.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+    // Keyboard: arrows draw from the end of the line (starting at 1), Backspace steps back.
+    board.tabIndex = 0; board.setAttribute('role', 'application'); board.setAttribute('aria-label', `Zip board, ${n} by ${n}. Arrow keys draw the line from 1, Backspace steps back.`);
+    const key = (e) => {
+      const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+      if (e.key === 'Backspace') { e.preventDefault(); if (!done && path.length > 1) { path.pop(); draw(); } return; }
+      if (!d) return; e.preventDefault();
+      if (!path.length) { const s = [...nums].find(([, v]) => v === 1); if (s) visit(s[0]); }
+      const last = path[path.length - 1], x = last % n + d[0], y = Math.floor(last / n) + d[1];
+      if (x < 0 || y < 0 || x >= n || y >= n) return; const i = y * n + x;
+      if (path.length > 1 && path[path.length - 2] === i) { path.pop(); draw(); } else visit(i);
+      msg.textContent = done ? msg.textContent : `${path.length} of ${n * n} squares`;
+    };
+    board.addEventListener('keydown', key);
+    detach = () => { board.removeEventListener('pointerdown', down); board.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); board.removeEventListener('keydown', key); };
     const undo = el('button', 'btn sm ghost', 'Clear line'); undo.type = 'button'; undo.addEventListener('click', () => { if (!done) { path.length = 0; draw(); } }); wrap.append(undo);
     scoreEl.textContent = st.streak; bestEl.textContent = st.best; msg.textContent = already ? 'You zipped today\'s board' + (st.result ? ' in ' + st.result : '') + '. Try Practice for more.' : '';
     draw();
@@ -486,7 +499,10 @@ function blocks() {
       const pc = el('div', 'bpiece' + (anyFit(p.sh) ? '' : ' nofit')); pc.style.gridTemplateColumns = `repeat(${w},1fr)`; pc.style.width = (w * 22) + 'px';
       const set = new Set(p.sh.map(([x, y]) => y * w + x));
       for (let i = 0; i < w * h; i++) { const d = el('i'); if (set.has(i)) d.style.background = BLOCK_COLORS[p.c - 1]; else d.style.visibility = 'hidden'; pc.append(d); }
-      pc.addEventListener('pointerdown', (e) => startDrag(e, k, pc)); slot.append(pc); return slot;
+      pc.addEventListener('pointerdown', (e) => startDrag(e, k, pc));
+      pc.tabIndex = 0; pc.setAttribute('role', 'button'); pc.setAttribute('aria-label', `Piece ${k + 1}, ${p.sh.length} blocks. Press Enter to place it with the arrow keys.`);
+      pc.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); kbPick(k); } });
+      slot.append(pc); return slot;
     }));
   }
   function lines(tmp) { const full = new Set(); let n = 0; for (let y = 0; y < N; y++) if ([...Array(N).keys()].every(x => tmp[y * N + x])) { n++; for (let x = 0; x < N; x++) full.add(y * N + x); } for (let x = 0; x < N; x++) if ([...Array(N).keys()].every(y => tmp[y * N + x])) { n++; for (let y = 0; y < N; y++) full.add(y * N + x); } return { full, n }; }
@@ -507,6 +523,21 @@ function blocks() {
       drawBoard(); drawTray(); if (hand.every(h => !h || !anyFit(h.sh))) { over = true; msg.textContent = 'No more room! Score ' + sc + '. Press New game to play again.'; } };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', upH); at(e);
   }
+  // Keyboard placing
+  let kb = null; board.tabIndex = -1; board.setAttribute('aria-label', 'Block board, 8 by 8');
+  const kbShow = () => { const p = hand[kb.k]; const ok = fits(p.sh, kb.x, kb.y); const set = new Set(p.sh.map(([dx, dy]) => (kb.y + dy) * N + kb.x + dx)); let clear = new Set(); if (ok) { const tmp = g.slice(); set.forEach(i => { tmp[i] = 1; }); clear = lines(tmp).full; } drawBoard({ cells: set, ok, clear }); msg.textContent = `Row ${kb.y + 1}, column ${kb.x + 1}${ok ? '' : ': does not fit'}. Enter places, Esc cancels.`; };
+  function kbPick(k) { if (over || !hand[k]) return; kb = { k, x: 0, y: 0 }; board.focus(); kbShow(); }
+  board.addEventListener('keydown', (e) => {
+    if (!kb) return; const p = hand[kb.k], w = Math.max(...p.sh.map(s => s[0])), h = Math.max(...p.sh.map(s => s[1]));
+    const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+    if (d) { e.preventDefault(); kb.x = Math.min(N - 1 - w, Math.max(0, kb.x + d[0])); kb.y = Math.min(N - 1 - h, Math.max(0, kb.y + d[1])); kbShow(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); kb = null; drawBoard(); msg.textContent = ''; const f = tray.querySelector('.bpiece'); if (f) f.focus(); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && fits(p.sh, kb.x, kb.y)) {
+      e.preventDefault(); p.sh.forEach(([dx, dy]) => { g[(kb.y + dy) * N + kb.x + dx] = p.c; }); sc += p.sh.length; const { full, n } = lines(g); if (n) { full.forEach(i => { g[i] = 0; }); sc += n * 10 * n; }
+      hand[kb.k] = null; if (hand.every(x => !x)) deal(); score(sc, 'blocks'); kb = null; drawBoard(); drawTray(); msg.textContent = n ? `Cleared ${n} line${n > 1 ? 's' : ''}! Score ${sc}.` : `Placed. Score ${sc}.`;
+      if (hand.every(x => !x || !anyFit(x.sh))) { over = true; msg.textContent = 'No more room! Score ' + sc + '. Press New game to play again.'; } else { const f = tray.querySelector('.bpiece'); if (f) f.focus(); }
+    }
+  });
   deal(); drawBoard(); drawTray(); score(0, 'blocks'); msg.textContent = '';
   return () => { document.querySelectorAll('.bfloat').forEach(x => x.remove()); };
 }

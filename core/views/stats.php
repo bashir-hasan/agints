@@ -1,6 +1,6 @@
 <?php $totDone = array_sum($u['done']); $totOpen = array_sum($u['opens']); ?>
 <section class="page"><div class="wrap narrow stack">
-  <span class="tag" style="color:var(--coral);font-weight:600">Open numbers</span>
+  <span class="tag tagc">Open numbers</span>
   <h1>How Agints is used</h1>
   <p class="muted">Live counts, updated with every use. We count how often each tool page is opened and how often a task is finished (a file saved, text read, a code made). We record only the tool's name and the day: no IP addresses, no files, no content.</p>
   <?php if (!db_on() || !$u['since']): ?>

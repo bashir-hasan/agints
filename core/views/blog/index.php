@@ -1,5 +1,5 @@
 <section class="page"><div class="wrap narrow stack">
-  <span class="tag" style="color:var(--coral);font-weight:600">Blog</span>
+  <span class="tag tagc">Blog</span>
   <h1>Guides to handling documents and photos privately</h1>
   <p class="muted">Practical, step-by-step help with PDFs, photos, CVs, invoices and more, plus how to do it without uploading your files.</p>
   <div class="posts">
