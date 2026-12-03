@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.7.2 (4 December 2026)
+
+- "End my plan now" (after a refund made in Polar) no longer says a refund is on its way.
+- Live refund test passed: $0.50 paid, refunded in Polar, plan ended from the account page, subscription ended in Polar.
+
 ## 3.7.1 (4 December 2026)
 
 - The service worker (/sw.js) is always checked for updates instead of being cached for a day.

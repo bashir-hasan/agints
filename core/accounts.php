@@ -357,7 +357,7 @@ function account_refund(array $u): void
     }
     if (!empty($u['polar_sub_id'])) polar('DELETE', '/subscriptions/' . rawurlencode((string)$u['polar_sub_id']));
     q("UPDATE users SET plan = 'free', plan_status = 'refunded', plan_renews = NULL WHERE id = ?", [$u['id']]);
-    flash('Done. Your payment is being refunded to your card (it usually shows within 5 to 10 days) and your plan is now Free.');
+    flash($o['left'] > 0 ? 'Done. Your payment is being refunded to your card (it usually shows within 5 to 10 days) and your plan is now Free.' : 'Done. Your paid plan has ended and you won\'t be charged again. Your plan is now Free.');
     redirect('/account');
 }
 
