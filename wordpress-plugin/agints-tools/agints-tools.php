@@ -78,7 +78,7 @@ function agints_tools_render($atts) {
     if ($key === '') return current_user_can('edit_posts') ? '<p><em>' . esc_html__('Agints: add your embed key in Settings → Agints Tools.', 'agints-tools') . '</em></p>' : '';
     $height = max(300, min(3000, (int)$atts['height']));
     $src = agints_tools_base() . '/embed/' . rawurlencode($tool) . '?k=' . rawurlencode($key);
-    return '<div class="agints-tool"><iframe src="' . esc_url($src) . '" title="' . esc_attr($tools[$tool]) . '" style="width:100%;height:' . $height . 'px;border:0;display:block" loading="lazy" allow="camera; microphone; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
+    return '<div class="agints-tool"><iframe src="' . esc_url($src) . '" title="' . esc_attr($tools[$tool]) . '" style="width:100%;height:' . $height . 'px;border:0;display:block" loading="lazy" allow="camera; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
 }
 add_shortcode('agints', 'agints_tools_render');
 

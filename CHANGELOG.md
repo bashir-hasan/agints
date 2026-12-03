@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.2.0 (3 December 2026)
+
+- Removed the on-device AI tools (Private translator, Transcribe audio & video, Ask your PDF), the Admin → AI models page and the AI library. The models ran in visitors' browsers and needed a 77–115 MB download first, which was too slow; shared cPanel hosting can't run them on the server instead. They remain in git history (3.0.0) for a future server that can run them.
+- `/translate`, `/transcribe` and `/ask-pdf` redirect to the homepage. If any models were installed, delete the `assets/models` folder in cPanel File Manager.
+- Microphone permission turned off again (no tool uses it).
+
 ## 3.1.0 (3 December 2026)
 
 - **Fill PDF forms:** fill any fillable PDF like a web form (text, checkboxes, dropdowns, radio buttons), optionally lock the answers. "Fill from my profile" matches fields such as first name, surname, email, phone, address, city and postcode; the profile is kept only in the browser (localStorage), never on the server.

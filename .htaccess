@@ -15,19 +15,18 @@ DirectoryIndex index.php
   RewriteRule ^ index.php [L,QSA]
 </IfModule>
 
-<FilesMatch "\.(sql|md|log|ini|env|bak|sh|zip|part)$">
+<FilesMatch "\.(sql|md|log|ini|env|bak|sh|zip)$">
   Require all denied
 </FilesMatch>
 
 <IfModule mod_headers.c>
-  <FilesMatch "\.(css|js|mjs|wasm|woff2|png|svg|ico|gz|onnx)$">
+  <FilesMatch "\.(css|js|mjs|wasm|woff2|png|svg|ico|gz)$">
     Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
 </IfModule>
 AddType application/manifest+json .webmanifest
 AddType text/javascript .mjs
 AddType application/wasm .wasm
-AddType application/octet-stream .onnx
 # OCR language data is already gzipped; serve it as-is so the library can unpack it.
 <FilesMatch "\.traineddata\.gz$">
   ForceType application/octet-stream

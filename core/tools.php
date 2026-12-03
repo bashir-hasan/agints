@@ -39,15 +39,6 @@ function tools(): array
         'fill-pdf-form' => ['Fill PDF forms', 'Government & documents', '🗂️', 4,
             'Fill in fillable PDF forms like a web form, with your name and address filled from a profile kept only in your browser.',
             'Fill a form', [['/assets/vendor/pdf-lib.min.js', false], ['/assets/js/fill-form.js', true]]],
-        'transcribe' => ['Transcribe audio & video', 'Education', '🎙️', 5,
-            'Turn interviews, lectures and voice notes into text and subtitles in about 100 languages, with AI that runs on your device.',
-            'Transcribe', [['/assets/js/transcribe.js', true]]],
-        'translate' => ['Private translator', 'Communication', '🌐', 2,
-            'Translate letters, medical instructions and messages on your device. Your text is never sent to a translation server.',
-            'Translate text', [['/assets/js/translate.js', true]]],
-        'ask-pdf' => ['Ask your PDF', 'Legal & privacy', '💬', 1,
-            'Ask questions about a contract, policy or manual and get the answer quoted from the page it\'s on. AI runs on your device.',
-            'Ask a PDF', [['/assets/js/ask-pdf.js', true]]],
         'beam' => ['Beam: send files to any device', 'Sharing', '📡', 4,
             'Send photos, videos and documents from phone to laptop or to a friend, directly and encrypted. No cloud, no account.',
             'Send files', [['/assets/vendor/qrcode/qrcode.js', false], ['/assets/js/beam.js', true]]],
@@ -118,9 +109,6 @@ function tool_meta(string $slug): array
         'redact-pdf' => ['pdf', 'M4 6h16M4 12h10M4 18h16M15 10h5v4h-5z'],
         'resume' => ['work', 'M6 3h9l3 3v15H6zM9 10h6M9 14h6M9 18h4'],
         'fill-pdf-form' => ['pdf', 'M6 3h9l3 3v15H6zM9 9h6M9 13h3M9 17h6M15 12l3 3'],
-        'transcribe' => ['access', 'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3'],
-        'translate' => ['work', 'M3 5h10M8 3v2M5 9c1 3 4 6 7 7M11 5c-1 4-4 8-8 10M13 21l4-10 4 10M14.5 17h5'],
-        'ask-pdf' => ['pdf', 'M4 4h16v12H8l-4 4zM9 9h6M9 12h4'],
         'beam' => ['photos', 'M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0M12 12v9M9 21h6'],
         'protect-pdf' => ['pdf', 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4M12 15v2'],
         'unlock-pdf' => ['pdf', 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 7.5-2M12 15v2'],
@@ -219,3 +207,6 @@ function service_worker(): void
     echo 'const V = ' . json_encode($v) . ";\nconst SHELL = " . json_encode($shell, JSON_UNESCAPED_SLASHES) . ";\n";
     readfile(APP . '/sw-body.js');
 }
+
+// Retired tool pages send visitors (and search engines) to the homepage.
+function page_moved_home(): void { header('Location: /', true, 301); exit; }

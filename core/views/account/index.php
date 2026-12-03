@@ -62,7 +62,7 @@ $status = ['active' => 'Active', 'trialing' => 'Trial', 'canceling' => 'Ends at 
         <button class="btn sm" type="submit">Save websites</button></form>
       <?php if ($u['embed_key']): ?>
         <p class="small" style="margin-top:14px">Paste this where you want the tool. Change <code>sign-pdf</code> to any tool's address, for example <code>compress-pdf</code>, <code>redact-pdf</code> or <code>invoice</code>.</p>
-        <div class="code">&lt;iframe src="<?= e(url('/embed/sign-pdf?k=' . $u['embed_key'])) ?>" style="width:100%;height:900px;border:0" title="Sign a PDF" allow="camera; microphone"&gt;&lt;/iframe&gt;</div>
+        <div class="code">&lt;iframe src="<?= e(url('/embed/sign-pdf?k=' . $u['embed_key'])) ?>" style="width:100%;height:900px;border:0" title="Sign a PDF" allow="camera"&gt;&lt;/iframe&gt;</div>
         <?php if (!empty($u['demo'])): ?><p class="small" style="margin-top:14px"><strong>Live preview</strong> of an embedded tool:</p>
         <iframe src="<?= e('/embed/compress-pdf?k=' . $u['embed_key']) ?>" style="width:100%;height:620px;border:1px solid var(--line);border-radius:12px" title="Embedded Compress PDF preview"></iframe><?php endif; ?>
         <form method="post" action="/account/embed-key" style="margin-top:10px"><?= csrf_field() ?><button class="btn link small" type="submit">Create a new key (the old one stops working)</button></form>

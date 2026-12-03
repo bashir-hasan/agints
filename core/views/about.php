@@ -24,7 +24,7 @@
   <h3>Roadmap</h3>
   <ul>
     <li><strong>Now:</strong> 10 private tools across ten everyday areas, installable as an app, working offline, open source.</li>
-    <li><strong>Next:</strong> more languages for the interface and text recognition, and "ask your PDF" with a small AI model that runs on the device.</li>
+    <li><strong>Next:</strong> more languages for the interface and text recognition.</li>
     <li><strong>Then:</strong> team accounts for Business, and batch processing for Pro.</li>
   </ul>
   <p>Usage is counted anonymously and published openly on the <a href="/stats">usage page</a>.</p>
