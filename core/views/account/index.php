@@ -7,6 +7,7 @@ $status = ['active' => 'Active', 'trialing' => 'Trial', 'canceling' => 'Cancelle
 <div class="wrap shell">
   <nav class="side" aria-label="Account sections">
     <a href="#overview" class="on">Overview</a><a href="#plan">Plan and billing</a><?php if (plan_rank($u['plan']) >= 2): ?><a href="#embed">Embed</a><?php endif; ?><?php if ($biz || ($u['plan_status'] ?? '') === 'team'): ?><a href="#team">Team</a><?php endif; ?><a href="#profile">Profile</a><a href="#security">Security</a>
+    <form method="post" action="/logout" class="sideout"><?= csrf_field() ?><button type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> Log out</button></form>
   </nav>
   <div class="content">
     <div class="rise" id="overview">

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '3.8.0';
+const APP_VERSION = '3.8.1';
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
 
@@ -101,6 +101,7 @@ function admin_shell(string $content): string
         ['/admin/users', 'Users', str_starts_with($path, '/admin/users') && !$blk], ['/admin/users?blocked=1', 'Blocked', $blk], ['/admin/blog', 'Blog', str_starts_with($path, '/admin/blog')], ['/admin/settings', 'Settings', $path === '/admin/settings'], ['/stats', 'Public usage', false], ['/', 'Back to site', false], ['/account', 'My account', false]];
     $h = '<div class="admin-shell"><nav class="aside" aria-label="Admin"><a class="brand" href="/admin"><span class="mark" aria-hidden="true"><i></i></span>agints <em>admin</em></a>';
     foreach ($links as [$href, $label, $on]) $h .= '<a href="' . e($href) . '"' . ($on ? ' class="on" aria-current="page"' : '') . '>' . e($label) . '</a>';
+    $h .= '<form method="post" action="/logout" class="asideout">' . csrf_field() . '<button type="submit">Log out</button></form>';
     return $h . '</nav><div class="admin-main">' . $content . '</div></div>';
 }
 function render(string $view, array $vars = [], string $layout = 'layout'): void

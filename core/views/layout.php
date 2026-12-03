@@ -68,7 +68,7 @@ if ($isTool) {
     <?php $me = accounts_on() ? current_user() : null; ?>
     <?php if (demo_on() && !$me): ?><a href="/demo" class="navdemo">Live demo</a><?php endif; ?>
     <?php if (accounts_on()): ?>
-      <?php if ($me): ?><?php if ($me['role'] === 'admin'): ?><a href="/admin">Admin</a><?php endif; ?><a href="/account" class="btn sm ghost">Account</a>
+      <?php if ($me): ?><?php if ($me['role'] === 'admin'): ?><a href="/admin">Admin</a><?php endif; ?><a href="/account" class="btn sm ghost">Account</a><form method="post" action="/logout" class="navout"><?= csrf_field() ?><button type="submit" class="navlink" title="Log out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> Log out</button></form>
       <?php else: ?><a href="/login">Log in</a><a href="/signup" class="btn sm coral">Start free</a><?php endif; ?>
     <?php endif; ?>
     <a href="#" class="btn sm" data-install hidden>Install app</a>

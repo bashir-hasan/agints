@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.8.1 (4 December 2026)
+
+- Log out is easier to find: in the top bar (and phone menu) when signed in, at the bottom of the account sidebar, and in the admin sidebar.
+
 ## 3.8.0 (4 December 2026)
 
 - Email can be sent through your mailbox with a login (SMTP, SSL on 465 or STARTTLS on 587), set in Admin → Settings → Email. Fixes hosts that refuse PHP's built-in mail with "Relaying not permitted".
