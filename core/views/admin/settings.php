@@ -81,7 +81,7 @@
     <div class="sbtns"><button class="btn coral sm" type="submit"<?= $demo ? ' disabled' : '' ?>>Clear all caches</button></div>
   </form>
   <?php elseif ($tab === 'analytics'): ?>
-  <div class="panel"><p class="small muted" style="margin:0">Google Analytics runs only on public pages, never inside the tools' file handling, never in embeds or the admin area. With the consent banner on, it loads only after a visitor taps "Allow". The privacy page updates itself to mention it. Plausible is cookie-free and needs no banner.</p></div>
+  <div class="panel"><p class="small muted" style="margin:0">Google Analytics runs only on public pages, never inside the tools' file handling, never in embeds or the admin area. With the cookie notice on, visitors see a short notice with an Accept button until they press it. The privacy page updates itself to mention it. Plausible is cookie-free and needs no banner.</p></div>
   <?php endif; ?>
 <?php endif; ?>
 </div>

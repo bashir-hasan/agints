@@ -78,7 +78,7 @@ $tints = ['pdf' => 't1', 'photos' => 't3', 'work' => 't2', 'access' => 't5'];
     </div>
     <div class="privacy-card" style="background:#24222c;border-color:#24222c">
       <ul style="color:#efe9df">
-        <li>No file uploads, ever</li><li><?= cfg('ga4_id', GA4_DEFAULT) ? (cfg('ga_consent', true) ? 'No ads, and analytics only if you allow it' : 'No ads') : 'No ads and no tracking pixels' ?></li><li>Works offline once loaded</li><li>Strict security headers on every page</li><li>Source code public on GitHub</li>
+        <li>No file uploads, ever</li><li><?= cfg('ga4_id', GA4_DEFAULT) ? 'No ads' : 'No ads and no tracking pixels' ?></li><li>Works offline once loaded</li><li>Strict security headers on every page</li><li>Source code public on GitHub</li>
       </ul>
     </div>
   </div>
