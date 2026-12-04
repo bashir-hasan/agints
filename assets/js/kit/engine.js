@@ -57,18 +57,18 @@ opts.forEach((o, i) => {
       if (!zones.includes('UTC')) zones.unshift('UTC');
       zones.forEach(z => { const op = el('option', { value: z, text: z.replace(/_/g, ' ') }); if (z === def) op.selected = true; input.append(op); });
     } else if (o.type === 'file') {
-      input = el('input', { id, type: 'file', accept: o.opts && o.opts.accept || '' }); def = null;
+      input = el('input', { id, type: 'file', accept: o.opts && o.opts.accept || '', multiple: !!(o.opts && o.opts.multiple) }); def = null;
     } else {
       const ty = { number: 'number', password: 'password', date: 'date', time: 'time', datetime: 'datetime-local', color: 'color' }[o.type] || 'text';
       if (o.type === 'date' && (def === 'today' || !def)) def = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
       if (o.type === 'datetime' && (def === 'now' || !def)) def = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-      input = el('input', { id, type: ty, autocomplete: 'off', step: ty === 'number' ? 'any' : false, inputmode: ty === 'number' ? 'decimal' : false }); input.value = def;
+      input = el('input', { id, type: ty, autocomplete: 'off', step: ty === 'number' ? 'any' : false, inputmode: ty === 'number' ? 'decimal' : false, placeholder: o.opts && o.opts.ph || false }); input.value = def;
     }
     values[o.k] = def;
     optBox.append(el('div', { class: 'field' + (o.type === 'area' ? ' wide' : '') }, el('label', { for: id, text: label }), input));
   }
   input.addEventListener(['check', 'select', 'tz', 'file', 'date', 'color'].includes(o.type) ? 'change' : 'input', () => {
-    values[o.k] = o.type === 'check' ? input.checked : o.type === 'number' ? Number(input.value) : o.type === 'file' ? input.files[0] || null : input.value;
+    values[o.k] = o.type === 'check' ? input.checked : o.type === 'number' ? Number(input.value) : o.type === 'file' ? (o.opts && o.opts.multiple ? [...input.files] : input.files[0] || null) : input.value;
     if (!['password', 'file'].includes(o.type) && !o.nosave) { saved[o.k] = values[o.k]; store.set('agints.kit.' + slug, saved); }
     if (cfg.live !== false) run();
   });
@@ -178,10 +178,10 @@ window.addEventListener('agints-file', async (e) => { const f = e.detail && (e.d
 // Tools that take a file: drop it anywhere on the tool, or paste a copied picture.
 const fileInput = box.querySelector('input[type=file]');
 if (fileInput && !inputs.length) {
-  const give = (f) => { try { const dt = new DataTransfer(); dt.items.add(f); fileInput.files = dt.files; fileInput.dispatchEvent(new Event('change')); } catch (e) {} };
+  const give = (f) => { try { const dt = new DataTransfer(); (Array.isArray(f) ? f : [f]).forEach(x => dt.items.add(x)); fileInput.files = dt.files; fileInput.dispatchEvent(new Event('change')); } catch (e) {} };
   box.addEventListener('dragover', (e) => { e.preventDefault(); box.classList.add('drag'); });
   box.addEventListener('dragleave', () => box.classList.remove('drag'));
-  box.addEventListener('drop', (e) => { e.preventDefault(); box.classList.remove('drag'); const f = e.dataTransfer.files[0]; if (f) give(f); });
+  box.addEventListener('drop', (e) => { e.preventDefault(); box.classList.remove('drag'); const fs = [...e.dataTransfer.files]; if (fs.length) give(fileInput.multiple ? fs : fs[0]); });
   document.addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])][0]; if (f) give(f); });
 }
 run(true);

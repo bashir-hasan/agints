@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.20.0 (4 December 2026)
+
+- 21 new PDF tools, all working on the device and translated into the 8 site languages: merge, split (single pages, parts or your own ranges, as a ZIP), extract pages, delete pages, rotate, reverse the page order, combine front and back scans, add blank pages, crop margins, resize to A4/Letter/Legal/A5/A3, 2 or 4 pages per sheet, flatten a form, black and white, header or footer text, PDF info and page count, edit title and author, remove metadata, PDF to text, PDF to PNG, PDF word count and search inside a PDF.
+- Shortcuts: /tools/png-to-pdf and /tools/images-to-pdf open JPG to PDF; /tools/add-page-numbers and /tools/watermark-pdf open Page numbers & watermark.
+- File tools accept several files at once where it makes sense (Merge PDF).
+
 ## 3.19.0 (4 December 2026)
 
 - New home page, built from the mobile redesign and adapted for desktop: "Drop anything" (drop, choose or paste a file and get the right tools, then it opens in the tool you pick without being uploaded), your starred tools, recently used tools, browse by job with live counts, most used tools and today's puzzles.

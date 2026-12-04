@@ -43,7 +43,7 @@ function kit_aliases(): array
         'pdf-compress' => '/compress-pdf', 'compress-pdf' => '/compress-pdf', 'remove-background' => '/remove-background',
         'qr-code-generator' => '/qr-code', 'heic-to-jpg' => '/heic-to-jpg', 'passport-photo' => '/passport-photo',
         'image-converter' => '/image-converter', 'compress-image' => '/compress-image', 'invoice-generator' => '/invoice',
-        'sign-pdf' => '/sign-pdf', 'redact-pdf' => '/redact-pdf', 'exif-remover' => '/hidden-data', 'remove-exif' => '/hidden-data',
+        'sign-pdf' => '/sign-pdf', 'png-to-pdf' => '/jpg-to-pdf', 'images-to-pdf' => '/jpg-to-pdf', 'add-page-numbers' => '/page-numbers', 'watermark-pdf' => '/page-numbers', 'pdf-to-jpg' => '/pdf-to-jpg', 'organize-pdf' => '/organize-pdf', 'redact-pdf' => '/redact-pdf', 'exif-remover' => '/hidden-data', 'remove-exif' => '/hidden-data',
     ];
 }
 

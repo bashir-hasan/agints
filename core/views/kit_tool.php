@@ -7,7 +7,8 @@ $howto = [
 $howto['form'] = [t('Fill in the boxes above.'), t('The answer updates as you type.'), t('Copy the result if you need it somewhere else.')];
 $isForm = !empty($cfg['noinput']);
 $howto['img'] = [t('Choose a picture, or drop or paste it onto the tool.'), t('Pick the options; the preview updates straight away.'), t('Press Download to save the new picture.')];
-$steps = isset($howto[$kind]) && $kind === 'img' ? $howto['img'] : ($isForm ? $howto['form'] : ($howto[$kind] ?? $howto['text']));
+$howto['pdf'] = [t('Choose a PDF, or drop it onto the tool.'), t('Pick the pages or options you want.'), t('Press the button, then Download to save the new file.')];
+$steps = in_array($kind, ['img', 'pdf'], true) ? $howto[$kind] : ($isForm ? $howto['form'] : ($howto[$kind] ?? $howto['text']));
 $faq = [
     [t('Is {name} free?', ['name' => t($name)]), t('Yes. It is free with no sign-up, no watermark and no ads.')],
     [$isForm ? t('Is what I enter uploaded?') : t('Is my text uploaded?', []), t('No. Everything happens in your browser. Nothing you type or open is sent to our server; we only count that the tool was used.')],
@@ -39,7 +40,7 @@ $ld = [['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' =
     <?php foreach ($faq as [$q, $a]): ?><details><summary><?= e($q) ?></summary><p><?= e($a) ?></p></details><?php endforeach; ?>
   </div>
   <aside class="privacy-card" aria-label="<?= e(t('Privacy')) ?>">
-    <h3 style="margin-top:0"><?= e($kind === 'img' ? t('What happens to your pictures') : ($isForm ? t('What happens to what you enter') : t('What happens to your text'))) ?></h3>
+    <h3 style="margin-top:0"><?= e($kind === 'img' ? t('What happens to your pictures') : ($kind === 'pdf' ? t('What happens to your files') : ($isForm ? t('What happens to what you enter') : t('What happens to your text')))) ?></h3>
     <ul><li><?= e(t('Processed on this device only')) ?></li><li><?= e(t('Never uploaded or stored')) ?></li><li><?= e(t('Works offline once loaded')) ?></li><li><?= e(t('Only the tool name is counted')) ?></li></ul>
   </aside>
 </section>
