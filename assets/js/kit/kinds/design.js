@@ -23,7 +23,7 @@ const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) +
 const R = (n) => Math.round(n);
 const fmtHsl = (c) => { const [h, s, l] = hsl(c); return 'hsl(' + R(h) + ', ' + R(s) + '%, ' + R(l) + '%)'; };
 const fmtRgb = (c) => 'rgb(' + c.slice(0, 3).map(R).join(', ') + ')';
-const textOn = (c) => lum(c) > 0.42 ? '#16151d' : '#ffffff';
+const textOn = (c) => { const L = lum(c); return (L + .05) / .058 >= 1.05 / (L + .05) ? '#16151d' : '#ffffff'; };
 const bad = (T) => ({ error: T('That is not a colour. Try #ff5b2e, rgb(255, 91, 46) or a name like teal.') });
 
 function swatches(list, T) { // list of [label, colour]

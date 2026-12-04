@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.29.1 (5 December 2026)
+
+- Contrast fixes in light and dark mode: the sign-PDF toolbar in dark mode, the highlighted sentence in Read aloud, the page number on PDF pages, category colours and the orange headline accent on the home page, shade and colour-name labels in the colour tools, and the image placeholder in the link preview mockup.
+
 ## 3.29.0 (5 December 2026)
 
 - 37 more tools, translated into the 8 site languages (546 tools in all).
