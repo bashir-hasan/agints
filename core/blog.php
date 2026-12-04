@@ -172,13 +172,20 @@ function sitemap_xml(): void
 {
     header('Content-Type: application/xml; charset=utf-8');
     $mod = gmdate('Y-m-d', (int)@filemtime(APP . '/tools.php') ?: time());
-    echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
+    echo '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">';
     $urls = [['/', $mod, '1.0']];
     foreach (array_keys(tools()) as $s) $urls[] = [tool_url($s), $mod, '0.9'];
     $urls[] = ['/blog', $mod, '0.8'];
     foreach (blog_posts() as $p) $urls[] = ['/blog/' . $p['slug'], $p['updated'] ?: $p['date'], '0.7'];
     foreach (['/games', '/extension', '/accessibility', '/changelog', '/lab', '/refund', '/pricing', '/about', '/stats', '/privacy', '/terms'] as $p) $urls[] = [$p, $mod, '0.5'];
     foreach ($urls as [$u, $d, $pr]) echo '<url><loc>' . e(url($u)) . '</loc><lastmod>' . e($d) . '</lastmod><priority>' . $pr . '</priority></url>';
+    // The tool kit, in every language, each page listing its translations.
+    $kmod = gmdate('Y-m-d', (int)@filemtime(APP . '/kit.php') ?: time());
+    $kpaths = array_merge(['/tools'], array_map(fn($c) => '/tools/c/' . $c, array_keys(array_filter(kit_by_cat()))), array_map(fn($k) => '/tools/' . $k, array_keys(kit_tools())));
+    foreach ($kpaths as $kp) {
+        $alt = ''; foreach (array_keys(langs()) as $l) $alt .= '<xhtml:link rel="alternate" hreflang="' . $l . '" href="' . e(url(lang_url($l, $kp))) . '"/>';
+        foreach (array_keys(langs()) as $l) echo '<url><loc>' . e(url(lang_url($l, $kp))) . '</loc><lastmod>' . $kmod . '</lastmod><priority>' . ($kp === '/tools' ? '0.8' : '0.6') . '</priority>' . $alt . '</url>';
+    }
     echo '</urlset>';
 }
 // llms.txt: a plain summary for AI assistants (https://llmstxt.org)

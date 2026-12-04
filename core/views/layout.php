@@ -16,7 +16,7 @@ if ($isTool) {
 }
 ?>
 <!doctype html>
-<html lang="en">
+<html lang="<?= e(lang()) ?>" dir="<?= e(lang_dir()) ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -31,6 +31,9 @@ if ($isTool) {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Agints">
 <link rel="canonical" href="<?= e($canonical) ?>">
+<?php if (page_translated()): foreach (langs() as $lc => $_l): ?><link rel="alternate" hreflang="<?= e($lc) ?>" href="<?= e(url(lang_url($lc))) ?>">
+<?php endforeach; ?><link rel="alternate" hreflang="x-default" href="<?= e(url(lang_url('en'))) ?>">
+<?php endif; ?>
 <link rel="alternate" type="application/rss+xml" title="Agints blog" href="/blog/feed.xml">
 <meta property="og:site_name" content="Agints">
 <meta property="og:type" content="<?= e($ogType ?? 'website') ?>">
@@ -56,26 +59,29 @@ if ($isTool) {
 <?php endforeach; ?>
 </head>
 <body<?= !empty($bodyClass) ? ' class="' . e($bodyClass) . '"' : '' ?>>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main"><?= e(t('Skip to content')) ?></a>
 <?php if (empty($bare)): ?>
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="Agints home"><span class="mark" aria-hidden="true"><i></i></span>agints</a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu" data-menu><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <nav class="nav" id="nav" aria-label="Main">
-    <a href="/#tools">Tools</a>
-    <a href="/games"<?= $reqPath === '/games' ? ' class="on" aria-current="page"' : '' ?>>Games</a>
+    <a href="<?= e(lurl('/tools')) ?>"<?= str_starts_with($GLOBALS['__path'] ?? '', '/tools') ? ' class="on" aria-current="page"' : '' ?>><?= e(t('Tools')) ?></a>
+    <a href="/games"<?= $reqPath === '/games' ? ' class="on" aria-current="page"' : '' ?>><?= e(t('Games')) ?></a>
     <a href="/lab">Lab</a>
-    <a href="/blog">Blog</a>
-    <a href="/pricing"<?= $reqPath === '/pricing' ? ' class="on" aria-current="page"' : '' ?>>Pricing</a>
-    <a href="/about">About</a>
+    <a href="/blog"><?= e(t('Blog')) ?></a>
+    <a href="/pricing"<?= $reqPath === '/pricing' ? ' class="on" aria-current="page"' : '' ?>><?= e(t('Pricing')) ?></a>
+    <a href="/about"><?= e(t('About')) ?></a>
     <?php $me = accounts_on() ? current_user() : null; ?>
     <?php if (demo_on() && !$me): ?><a href="/demo" class="navdemo">Live demo</a><?php endif; ?>
     <?php if (accounts_on()): ?>
-      <?php if ($me): ?><?php if ($me['role'] === 'admin'): ?><a href="/admin">Admin</a><?php endif; ?><a href="/account" class="btn sm ghost">Account</a><form method="post" action="/logout" class="navout"><?= csrf_field() ?><button type="submit" class="navlink" title="Log out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> Log out</button></form>
-      <?php else: ?><a href="/login">Log in</a><a href="/signup" class="btn sm coral">Start free</a><?php endif; ?>
+      <?php if ($me): ?><?php if ($me['role'] === 'admin'): ?><a href="/admin">Admin</a><?php endif; ?><a href="/account" class="btn sm ghost"><?= e(t('Account')) ?></a><form method="post" action="/logout" class="navout"><?= csrf_field() ?><button type="submit" class="navlink" title="Log out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> <?= e(t('Log out')) ?></button></form>
+      <?php else: ?><a href="/login"><?= e(t('Log in')) ?></a><a href="/signup" class="btn sm coral"><?= e(t('Start free')) ?></a><?php endif; ?>
     <?php endif; ?>
     <a href="#" class="btn sm" data-install hidden>Install app</a>
   </nav>
+  <details class="langmenu"><summary class="theme-btn" aria-label="<?= e(t('Language')) ?>: <?= e(langs()[lang()][0]) ?>" title="<?= e(t('Language')) ?>"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="langcode"><?= e(strtoupper(lang())) ?></span></summary>
+    <div class="langlist"><?php $lp = page_translated() ? null : '/tools'; foreach (langs() as $lc => [$ln]): ?><a href="<?= e(lang_url($lc, $lp ?? null)) ?>" hreflang="<?= e($lc) ?>" lang="<?= e($lc) ?>"<?= $lc === lang() ? ' aria-current="true"' : '' ?>><?= e($ln) ?></a><?php endforeach; ?></div>
+  </details>
   <button class="theme-btn a11y-btn" type="button" data-a11y-open aria-haspopup="dialog" aria-controls="a11y" aria-label="Accessibility options (Alt+A)" title="Accessibility options (Alt+A)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M4 8.5l8 1.5 8-1.5M12 10v5M8.5 21l3.5-6 3.5 6"/></svg></button>
   <button class="theme-btn" type="button" data-theme-toggle aria-label="Switch between dark and light mode" title="Dark or light mode"><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
 </div></header>
@@ -121,8 +127,8 @@ if ($isTool) {
 <?php if ($isTool) require APP . '/views/tools/_faq.php'; ?>
 </main>
 <?php if (empty($bare)): ?><footer><div class="wrap">
-  <div><strong>Agints</strong> · Everyday tools that never upload your files · No sign-up, no ads.</div>
-  <div><a href="/about">About</a><a href="/blog">Blog</a><a href="/pricing">Pricing</a><?php if (demo_on()): ?><a href="/demo">Demo</a><?php endif; ?><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a><a href="/games">Games</a><a href="/extension">Browser extension</a><a href="/accessibility">Accessibility</a><a href="/changelog">What's new</a><a href="/stats">Usage</a><a href="https://github.com/bashir-hasan/agints" rel="noopener">Source code</a></div>
+  <div><strong>Agints</strong> · <?= e(t('Everyday tools that never upload your files')) ?> · <?= e(t('No sign-up, no ads.')) ?></div>
+  <div><a href="<?= e(lurl('/tools')) ?>"><?= e(t('All tools')) ?></a><a href="/about"><?= e(t('About')) ?></a><a href="/blog"><?= e(t('Blog')) ?></a><a href="/pricing">Pricing</a><?php if (demo_on()): ?><a href="/demo">Demo</a><?php endif; ?><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a><a href="/games">Games</a><a href="/extension">Browser extension</a><a href="/accessibility">Accessibility</a><a href="/changelog">What's new</a><a href="/stats">Usage</a><a href="https://github.com/bashir-hasan/agints" rel="noopener">Source code</a></div>
 </div></footer><?php endif; ?>
 </body>
 </html>

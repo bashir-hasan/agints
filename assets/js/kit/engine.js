@@ -1,0 +1,154 @@
+// Agints tool kit engine: builds the interface for a small tool from its description
+// and runs it with the functions in kinds/<kind>.js. Nothing leaves the browser.
+const box = document.querySelector('[data-kit]');
+const slug = box.dataset.slug, kind = box.dataset.kind;
+const cfg = JSON.parse(box.dataset.cfg || '{}');
+const ui = JSON.parse(box.dataset.ui || '{}');
+const T = (s) => ui[s] || s;
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null) n.append(c);
+  return n;
+};
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+// Recents and favourites (this browser only)
+const recent = store.get('agints.recent', []).filter(s => s !== slug); recent.unshift(slug); store.set('agints.recent', recent.slice(0, 12));
+const favBtn = document.querySelector('[data-fav]');
+if (favBtn) {
+  const paint = () => { const on = store.get('agints.fav', []).includes(slug); favBtn.textContent = on ? '★' : '☆'; favBtn.setAttribute('aria-pressed', on); };
+  favBtn.addEventListener('click', () => { let f = store.get('agints.fav', []); f = f.includes(slug) ? f.filter(s => s !== slug) : [slug, ...f]; store.set('agints.fav', f.slice(0, 40)); paint(); });
+  paint();
+}
+
+// Count one use per visit, when the result is copied or saved. Only the tool name is sent.
+let counted = false;
+const used = () => { if (counted) return; counted = true; try { navigator.sendBeacon('/api/used', new Blob([JSON.stringify({ t: slug })], { type: 'application/json' })); } catch (e) {} };
+
+// Options
+const opts = cfg.opts || [];
+const values = Object.assign({}, cfg.fixed || {});
+const saved = store.get('agints.kit.' + slug, {});
+const optBox = el('div', { class: 'kit-opts' });
+opts.forEach((o, i) => {
+  const id = 'ko-' + o.k, label = (cfg.labels || [])[i] || o.label;
+  let def = saved[o.k] !== undefined && o.type !== 'password' ? saved[o.k] : o.def;
+  values[o.k] = def;
+  let input;
+  if (o.type === 'check') {
+    input = el('input', { type: 'checkbox', id }); input.checked = !!def;
+    optBox.append(el('label', { class: 'kit-check', for: id }, input, ' ' + label));
+  } else {
+    if (o.type === 'select') {
+      input = el('select', { id });
+      const names = (cfg.optlabels || [])[i] || o.opts;
+      for (const [v, n] of Object.entries(o.opts)) { const op = el('option', { value: v, text: names[v] || n }); if (String(v) === String(def)) op.selected = true; input.append(op); }
+    } else {
+      input = el('input', { id, type: o.type === 'number' ? 'number' : o.type === 'password' ? 'password' : 'text', autocomplete: 'off' }); input.value = def;
+    }
+    optBox.append(el('div', { class: 'field' }, el('label', { for: id, text: label }), input));
+  }
+  input.addEventListener(o.type === 'check' || o.type === 'select' ? 'change' : 'input', () => {
+    values[o.k] = o.type === 'check' ? input.checked : o.type === 'number' ? Number(input.value) : input.value;
+    if (o.type !== 'password') { saved[o.k] = values[o.k]; store.set('agints.kit.' + slug, saved); }
+    if (cfg.live !== false) run();
+  });
+  if (o.type === 'number') values[o.k] = Number(def);
+});
+
+// Input and output
+const live = cfg.live !== false;
+const out = cfg.out || 'text';
+const ta = (ph, ro) => el('textarea', { class: 'kit-ta', placeholder: ph || '', spellcheck: 'false', readonly: ro || false, 'aria-label': ro ? T('Result') : T('Your text') });
+let inputs = [];
+const io = el('div', { class: 'kit-io' + (kind === 'diff' ? ' two' : '') });
+if (kind === 'diff') {
+  inputs = [ta(T('Original')), ta(T('Changed'))];
+  io.append(el('div', {}, el('div', { class: 'kit-lab', text: T('Original') }), inputs[0]), el('div', {}, el('div', { class: 'kit-lab', text: T('Changed') }), inputs[1]));
+} else if (!cfg.noinput) {
+  inputs = [ta(T('Type or paste here…'))];
+  const draft = cfg.save ? store.get('agints.draft.' + slug, '') : '';
+  if (draft) inputs[0].value = draft;
+  io.append(el('div', {}, el('div', { class: 'kit-lab', text: T('Your text') }), inputs[0]));
+}
+const prefill = new URLSearchParams(location.hash.slice(1)).get('agints-text');
+if (prefill && inputs[0]) inputs[0].value = prefill;
+
+const outText = ta('', true);
+const outView = el('div', { class: 'kit-view', 'aria-live': 'polite' });
+const resultWrap = el('div', { class: 'kit-result' }, el('div', { class: 'kit-lab', text: T('Result') }), outText, outView);
+const mode = (isText) => { outText.hidden = !isText; outView.hidden = isText; };
+mode(out === 'text');
+let lastText = '';
+const fileExt = cfg.ext || 'txt';
+const copyBtn = el('button', { type: 'button', class: 'btn sm', text: T('Copy'), onclick: async () => {
+  try { await navigator.clipboard.writeText(lastText); } catch (e) { outText.select(); document.execCommand('copy'); }
+  copyBtn.textContent = T('Copied'); used(); setTimeout(() => copyBtn.textContent = T('Copy'), 1400);
+} });
+const dlBtn = el('button', { type: 'button', class: 'btn sm ghost', text: T('Download'), onclick: () => {
+  const a = el('a', { href: URL.createObjectURL(new Blob([lastText], { type: 'text/plain;charset=utf-8' })), download: slug + '.' + fileExt });
+  a.dataset.counted = '1'; used(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+} });
+const clearBtn = el('button', { type: 'button', class: 'btn sm ghost', text: T('Clear'), onclick: () => { inputs.forEach(i => i.value = ''); run(); inputs[0] && inputs[0].focus(); } });
+const runBtn = el('button', { type: 'button', class: 'btn sm coral', text: T('Run'), onclick: () => run(true) });
+const bar = el('div', { class: 'kit-bar' }, live ? null : runBtn, copyBtn, dlBtn, inputs.length ? clearBtn : null);
+
+if (opts.length) box.append(optBox);
+box.append(io, bar, resultWrap);
+
+// Results come back as one of: string, {stats:[[label,value]]}, {table:{head:[], rows:[]}}, {html, text}, {list:[[label,text]]}
+let fns = null;
+async function load() { fns = (await import('./kinds/' + (kind === 'diff' ? 'text' : kind) + '.js?v=' + (document.querySelector('script[src*="engine.js"]')?.src.split('v=')[1] || '1'))).default; }
+let timer = 0;
+async function run(now) {
+  if (!fns) await load();
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    const texts = inputs.map(i => i.value);
+    if (cfg.save && inputs[0]) store.set('agints.draft.' + slug, texts[0]);
+    let r;
+    try { r = await fns[cfg.fn](texts.length > 1 ? texts : (texts[0] ?? ''), values, T); }
+    catch (e) { r = { error: e.message || String(e) }; }
+    show(r);
+  }, now || !live ? 0 : 120);
+}
+function show(r) {
+  outView.replaceChildren();
+  mode(typeof r === 'string');
+  if (r && r.error) { mode(false); lastText = ''; outView.append(el('p', { class: 'kit-err', text: r.error })); return; }
+  if (r && r.error) { lastText = ''; outText.value = r.error; outView.append(el('p', { class: 'kit-err', text: r.error })); return; }
+  if (typeof r === 'string') { lastText = r; outText.value = r; return; }
+  if (r.stats) {
+    lastText = r.stats.map(([k, v]) => k + ': ' + v).join('\n');
+    outView.append(el('div', { class: 'kit-stats' }, r.stats.map(([k, v]) => el('div', {}, el('b', { text: String(v) }), el('span', { text: k })))));
+  }
+  if (r.table) {
+    lastText = [r.table.head, ...r.table.rows].map(x => x.join('\t')).join('\n');
+    if (!r.table.rows.length) outView.append(el('p', { class: 'muted', text: T('Nothing found.') }));
+    else outView.append(el('div', { class: 'kit-tablewrap' }, el('table', { class: 'kit-table' }, el('thead', {}, el('tr', {}, r.table.head.map(h => el('th', { text: h })))), el('tbody', {}, r.table.rows.slice(0, 2000).map(row => el('tr', {}, row.map(c => el('td', { text: String(c) }))))))));
+  }
+  if (r.html !== undefined) {
+    lastText = r.text ?? '';
+    const frame = el('div', { class: 'kit-html' }); frame.append(r.html); outView.append(frame);
+  }
+  if (r.list) {
+    lastText = r.list.map(x => x[1]).join('\n');
+    outView.append(el('p', { class: 'small muted', text: T('Tip: click a style to copy it.') }));
+    outView.append(el('div', { class: 'kit-list' }, r.list.map(([k, v]) => el('button', { type: 'button', class: 'kit-li', onclick: async (ev) => { try { await navigator.clipboard.writeText(v); } catch (e) {} used(); const b = ev.currentTarget; b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); } }, el('small', { text: k }), el('span', { text: v })))));
+  }
+  if (r.pre !== undefined) { lastText = r.text ?? r.pre; outView.append(el('pre', { class: 'kit-pre', text: r.pre })); }
+}
+inputs.forEach(i => i.addEventListener('input', () => { if (live) run(); }));
+// Files dropped or chosen: text files are read into the box.
+if (inputs[0]) {
+  const pick = el('input', { type: 'file', accept: '.txt,.md,.csv,.html,.htm,.json,.xml,.log,text/*', hidden: true });
+  pick.addEventListener('change', async () => { if (pick.files[0]) { inputs[0].value = await pick.files[0].text(); run(); } });
+  bar.append(el('button', { type: 'button', class: 'btn sm ghost', text: T('Upload a file'), onclick: () => pick.click() }), pick);
+  inputs.forEach(i => { i.addEventListener('dragover', e => e.preventDefault()); i.addEventListener('drop', async e => { const f = e.dataTransfer.files[0]; if (f) { e.preventDefault(); i.value = await f.text(); run(); } }); });
+}
+document.addEventListener('agints-file', async (e) => { if (inputs[0] && e.detail && e.detail.file) { e.preventDefault(); inputs[0].value = await e.detail.file.text(); run(); } });
+run(true);

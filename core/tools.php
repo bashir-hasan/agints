@@ -162,11 +162,11 @@ function api_used(): void
 {
     $d = json_decode((string)file_get_contents('php://input', false, null, 0, 200), true);
     $slug = is_array($d) ? (string)($d['t'] ?? '') : '';
-    if (isset(tools()[$slug])) {
+    if (isset(tools()[$slug]) || kit_valid($slug)) {
         stat_hit('d:' . $slug);
         // From an embed: count it for the website owner's embed analytics, not against any visitor's quota.
         if (!empty($d['k']) && ($o = embed_owner((string)$d['k']))) embed_stat((int)$o['id'], 'task:' . $slug);
-        else count_user_task();
+        elseif (isset(tools()[$slug])) count_user_task(); // the small kit tools are unlimited for everyone
     }
     http_response_code(204);
 }

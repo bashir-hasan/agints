@@ -22,7 +22,7 @@ AddDefaultCharset utf-8
 
   # Hidden files (.git, .env, .cpanel.yml) and everything that is not meant to be public
   RewriteRule (^|/)\. - [F,L]
-  RewriteRule ^(core/|tests/|tools/|wordpress-plugin/|extension/|config\.php|config\.sample\.php|error_log|README\.|CHANGELOG\.|composer\.|package(-lock)?\.json) - [F,L,NC]
+  RewriteRule ^(core/|tests/|lang/|wordpress-plugin/|extension/|config\.php|config\.sample\.php|error_log|README\.|CHANGELOG\.|composer\.|package(-lock)?\.json) - [F,L,NC]
   # Only index.php runs PHP; any other .php address is refused
   RewriteCond %{REQUEST_URI} !^/index\.php$
   RewriteRule \.(php\d?|phtml|phar)$ - [F,L,NC]

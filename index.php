@@ -4,11 +4,23 @@ require __DIR__ . '/core/bootstrap.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = '/' . trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/');
+// Language prefix: /es/tools/word-counter is the Spanish page of /tools/word-counter.
+if (preg_match('#^/(' . implode('|', array_keys(array_diff_key(langs(), ['en' => 1]))) . ')(/.*)?$#', $path, $lm)) {
+    set_lang($lm[1]);
+    $path = ($lm[2] ?? '') === '' ? '/' : $lm[2];
+    // Only the tool pages are translated so far; everything else lives at its English address.
+    if (!preg_match('#^/tools(/|$)#', $path)) { header('Location: ' . ($path === '/' ? '/' . $lm[1] . '/tools' : $path), true, 302); exit; }
+}
+$GLOBALS['__path'] = $path;
 if ($path !== '/sw.js') security_headers();
 
 $routes = [
     ['GET', '/', fn() => render('home', ['title' => null])],
     ['GET', '/(' . implode('|', array_map('preg_quote', array_keys(tools()))) . ')', 'page_tool'],
+    ['GET', '/tools', fn() => page_kit_index()],
+    ['GET', '/tools/index\.json', function () { header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: public, max-age=3600'); echo kit_index_json(); }],
+    ['GET', '/tools/c/([a-z]+)', 'page_kit_index'],
+    ['GET', '/tools/([a-z0-9-]+)', 'page_kit_tool'],
     ['GET', '/games', fn() => render('games', ['title' => 'Games: daily puzzles and quick classics', 'desc' => 'Free daily puzzles (a word game, Crowns, Zip, Sun & Moon) plus Block drop, Colour sort, 2048, Snake and more. No sign-up, no ads, works on phone and computer.', 'scripts' => [['/assets/js/games.js', true]]])],
     ['GET', '/accessibility', fn() => render('accessibility', ['title' => 'Accessibility', 'desc' => 'How Agints works with keyboards, screen readers, high contrast, bigger text and reduced motion.'])],
     ['GET', '/r/([0-9a-z]{1,10}-[0-9a-f]{6})', 'page_invite'],

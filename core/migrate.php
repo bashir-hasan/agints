@@ -2,7 +2,7 @@
 // Schema. Runs only when a database is configured, and only does work when the version changes.
 // Files are never stored. The database holds settings, anonymous daily counts, and (from v3) optional accounts:
 // email, hashed password, plan, embed settings and a daily task count. (The v3 `brand` column is unused.)
-const DB_VERSION = 13;
+const DB_VERSION = 14;
 
 function migrate(): void
 {
@@ -121,6 +121,9 @@ function migrate(): void
         // Who invited this user (invite links). Bonus free tasks are worked out from this.
         try { db()->exec("ALTER TABLE users ADD COLUMN ref_by INT UNSIGNED NULL, ADD INDEX (ref_by)"); } catch (PDOException $e) {}
     }
+    if ($v < 14) { // longer names for the mini tools (and their 'd:' done counters)
+        try { db()->exec("ALTER TABLE stats MODIFY agent VARCHAR(64) NOT NULL"); } catch (PDOException $e) {}
+    }
     q("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);
 }
 
@@ -129,5 +132,5 @@ function set_setting(string $k, string $v): void { q('REPLACE INTO settings (k, 
 function stat_hit(string $tool): void
 {
     if (!db_on()) return;
-    try { q('INSERT INTO stats (day, agent, n) VALUES (UTC_DATE(), ?, 1) ON DUPLICATE KEY UPDATE n = n + 1', [substr($tool, 0, 20)]); } catch (Throwable $e) {}
+    try { q('INSERT INTO stats (day, agent, n) VALUES (UTC_DATE(), ?, 1) ON DUPLICATE KEY UPDATE n = n + 1', [substr($tool, 0, 64)]); } catch (Throwable $e) {}
 }

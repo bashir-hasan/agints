@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.15.0 (4 December 2026)
+
+- New tool library at /tools: 68 text tools (counters, case converters, cleaners, extractors, fancy text, Markdown, compare, redact, encrypt) built on one shared engine. More categories follow in batches.
+- Search across every tool, categories, favourites (★) and recently used tools, kept in your browser only.
+- The tool library is available in 9 languages: English, Español, Français, Deutsch, हिन्दी, বাংলা, العربية (right to left), 中文 and 日本語, with a language menu in the header, hreflang links and a translated sitemap.
+- The small tools are unlimited for everyone and do not count toward the daily free tasks.
+- Database v14 (longer tool names in usage stats).
+
 ## 3.14.1 (4 December 2026)
 
 - Fixed: the /changelog page was blocked by a security rule meant for the CHANGELOG.md file.
