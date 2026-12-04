@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.22.0 (4 December 2026)
+
+- 24 new business tools, translated into the 8 site languages: profit margin, markup, break-even, ROI, CAGR, freelance hourly rate, overtime pay, pay rise, commission, meeting cost, unit price comparison, inflation, depreciation (straight line and reducing balance), loan repayment schedule (with CSV download), recurring deposit (DPS), fixed deposit, zakat, cash runway, customer lifetime value, conversion rate, CPM/CPC/CTR, A/B test significance, NPS and late payment interest.
+
 ## 3.21.1 (4 December 2026)
 
 - Beam: either device can show a QR code and the other scans it. "Scan or type a code" opens the camera and connects as soon as it reads the code (Chrome on Android and other browsers that can read QR codes). Elsewhere, the phone's own camera app works: the link now connects straight away.
