@@ -36,7 +36,7 @@ const saved = store.get('agints.kit.' + slug, {});
 const optBox = el('div', { class: 'kit-opts' });
 opts.forEach((o, i) => {
   const id = 'ko-' + o.k, label = (cfg.labels || [])[i] || o.label;
-  let def = saved[o.k] !== undefined && o.type !== 'password' ? saved[o.k] : o.def;
+  let def = saved[o.k] !== undefined && !['password', 'file'].includes(o.type) && !o.nosave ? saved[o.k] : o.def;
   values[o.k] = def;
   let input;
   if (o.type === 'check') {
@@ -47,14 +47,29 @@ opts.forEach((o, i) => {
       input = el('select', { id });
       const names = (cfg.optlabels || [])[i] || o.opts;
       for (const [v, n] of Object.entries(o.opts)) { const op = el('option', { value: v, text: names[v] || n }); if (String(v) === String(def)) op.selected = true; input.append(op); }
+    } else if (o.type === 'area') {
+      input = el('textarea', { id, class: 'kit-ta sm', spellcheck: 'false', placeholder: o.opts && o.opts.ph || '' }); input.value = def;
+    } else if (o.type === 'tz') {
+      input = el('select', { id });
+      const here = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+      if (def === 'here' || !def) def = here;
+      let zones = []; try { zones = Intl.supportedValuesOf('timeZone'); } catch (e) { zones = ['UTC', here]; }
+      if (!zones.includes('UTC')) zones.unshift('UTC');
+      zones.forEach(z => { const op = el('option', { value: z, text: z.replace(/_/g, ' ') }); if (z === def) op.selected = true; input.append(op); });
+    } else if (o.type === 'file') {
+      input = el('input', { id, type: 'file', accept: o.opts && o.opts.accept || '' }); def = null;
     } else {
-      input = el('input', { id, type: o.type === 'number' ? 'number' : o.type === 'password' ? 'password' : 'text', autocomplete: 'off' }); input.value = def;
+      const ty = { number: 'number', password: 'password', date: 'date', time: 'time', datetime: 'datetime-local', color: 'color' }[o.type] || 'text';
+      if (o.type === 'date' && (def === 'today' || !def)) def = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      if (o.type === 'datetime' && (def === 'now' || !def)) def = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+      input = el('input', { id, type: ty, autocomplete: 'off', step: ty === 'number' ? 'any' : false, inputmode: ty === 'number' ? 'decimal' : false }); input.value = def;
     }
-    optBox.append(el('div', { class: 'field' }, el('label', { for: id, text: label }), input));
+    values[o.k] = def;
+    optBox.append(el('div', { class: 'field' + (o.type === 'area' ? ' wide' : '') }, el('label', { for: id, text: label }), input));
   }
-  input.addEventListener(o.type === 'check' || o.type === 'select' ? 'change' : 'input', () => {
-    values[o.k] = o.type === 'check' ? input.checked : o.type === 'number' ? Number(input.value) : input.value;
-    if (o.type !== 'password') { saved[o.k] = values[o.k]; store.set('agints.kit.' + slug, saved); }
+  input.addEventListener(['check', 'select', 'tz', 'file', 'date', 'color'].includes(o.type) ? 'change' : 'input', () => {
+    values[o.k] = o.type === 'check' ? input.checked : o.type === 'number' ? Number(input.value) : o.type === 'file' ? input.files[0] || null : input.value;
+    if (!['password', 'file'].includes(o.type) && !o.nosave) { saved[o.k] = values[o.k]; store.set('agints.kit.' + slug, saved); }
     if (cfg.live !== false) run();
   });
   if (o.type === 'number') values[o.k] = Number(def);
@@ -65,10 +80,13 @@ const live = cfg.live !== false;
 const out = cfg.out || 'text';
 const ta = (ph, ro) => el('textarea', { class: 'kit-ta', placeholder: ph || '', spellcheck: 'false', readonly: ro || false, 'aria-label': ro ? T('Result') : T('Your text') });
 let inputs = [];
-const io = el('div', { class: 'kit-io' + (kind === 'diff' ? ' two' : '') });
-if (kind === 'diff') {
-  inputs = [ta(T('Original')), ta(T('Changed'))];
-  io.append(el('div', {}, el('div', { class: 'kit-lab', text: T('Original') }), inputs[0]), el('div', {}, el('div', { class: 'kit-lab', text: T('Changed') }), inputs[1]));
+const two = kind === 'diff' || cfg.two;
+const io = el('div', { class: 'kit-io' + (two ? ' two' : '') });
+if (cfg.noinput) box.classList.add('kit-form');
+if (two) {
+  const [la, lb] = cfg.two || [T('Original'), T('Changed')];
+  inputs = [ta(la), ta(lb)];
+  io.append(el('div', {}, el('div', { class: 'kit-lab', text: la }), inputs[0]), el('div', {}, el('div', { class: 'kit-lab', text: lb }), inputs[1]));
 } else if (!cfg.noinput) {
   inputs = [ta(T('Type or paste here…'))];
   const draft = cfg.save ? store.get('agints.draft.' + slug, '') : '';
@@ -89,16 +107,18 @@ const copyBtn = el('button', { type: 'button', class: 'btn sm', text: T('Copy'),
   try { await navigator.clipboard.writeText(lastText); } catch (e) { outText.select(); document.execCommand('copy'); }
   copyBtn.textContent = T('Copied'); used(); setTimeout(() => copyBtn.textContent = T('Copy'), 1400);
 } });
+let lastBlob = null, lastName = '';
 const dlBtn = el('button', { type: 'button', class: 'btn sm ghost', text: T('Download'), onclick: () => {
-  const a = el('a', { href: URL.createObjectURL(new Blob([lastText], { type: 'text/plain;charset=utf-8' })), download: slug + '.' + fileExt });
+  const a = el('a', { href: URL.createObjectURL(lastBlob || new Blob([lastText], { type: 'text/plain;charset=utf-8' })), download: lastName || slug + '.' + fileExt });
   a.dataset.counted = '1'; used(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 } });
 const clearBtn = el('button', { type: 'button', class: 'btn sm ghost', text: T('Clear'), onclick: () => { inputs.forEach(i => i.value = ''); run(); inputs[0] && inputs[0].focus(); } });
-const runBtn = el('button', { type: 'button', class: 'btn sm coral', text: T('Run'), onclick: () => run(true) });
+const runBtn = el('button', { type: 'button', class: 'btn sm coral', text: T(cfg.run || 'Run'), onclick: () => run(true) });
 const bar = el('div', { class: 'kit-bar' }, live ? null : runBtn, copyBtn, dlBtn, inputs.length ? clearBtn : null);
 
 if (opts.length) box.append(optBox);
 box.append(io, bar, resultWrap);
+if (cfg.noinput && !cfg.dl) dlBtn.hidden = true;
 
 // Results come back as one of: string, {stats:[[label,value]]}, {table:{head:[], rows:[]}}, {html, text}, {list:[[label,text]]}
 let fns = null;
@@ -117,7 +137,9 @@ async function run(now) {
   }, now || !live ? 0 : 120);
 }
 function show(r) {
-  outView.replaceChildren();
+  outView.replaceChildren(); lastBlob = null; lastName = '';
+  if (r && r.blob) { lastBlob = r.blob; lastName = r.name || ''; dlBtn.hidden = false; }
+  else if (cfg.noinput && !cfg.dl) dlBtn.hidden = true;
   mode(typeof r === 'string');
   if (r && r.error) { mode(false); lastText = ''; outView.append(el('p', { class: 'kit-err', text: r.error })); return; }
   if (r && r.error) { lastText = ''; outText.value = r.error; outView.append(el('p', { class: 'kit-err', text: r.error })); return; }
@@ -137,9 +159,10 @@ function show(r) {
   }
   if (r.list) {
     lastText = r.list.map(x => x[1]).join('\n');
-    outView.append(el('p', { class: 'small muted', text: T('Tip: click a style to copy it.') }));
+    outView.append(el('p', { class: 'small muted', text: T(cfg.tip || 'Tip: click a style to copy it.') }));
     outView.append(el('div', { class: 'kit-list' }, r.list.map(([k, v]) => el('button', { type: 'button', class: 'kit-li', onclick: async (ev) => { try { await navigator.clipboard.writeText(v); } catch (e) {} used(); const b = ev.currentTarget; b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); } }, el('small', { text: k }), el('span', { text: v })))));
   }
+  if (r.note) outView.append(el('p', { class: 'small muted kit-note', text: r.note }));
   if (r.pre !== undefined) { lastText = r.text ?? r.pre; outView.append(el('pre', { class: 'kit-pre', text: r.pre })); }
 }
 inputs.forEach(i => i.addEventListener('input', () => { if (live) run(); }));
@@ -152,3 +175,4 @@ if (inputs[0]) {
 }
 document.addEventListener('agints-file', async (e) => { if (inputs[0] && e.detail && e.detail.file) { e.preventDefault(); inputs[0].value = await e.detail.file.text(); run(); } });
 run(true);
+if (cfg.tick) setInterval(() => { if (!document.hidden) run(true); }, cfg.tick);

@@ -4,10 +4,12 @@ $howto = [
     'text' => [t('Type or paste your text in the box.'), t('Pick the options you want; the result updates as you type.'), t('Copy the result or download it as a file.')],
     'diff' => [t('Paste the original text on the left.'), t('Paste the changed text on the right.'), t('Additions show in green and removals in red.')],
 ];
-$steps = $howto[$kind] ?? $howto['text'];
+$howto['form'] = [t('Fill in the boxes above.'), t('The answer updates as you type.'), t('Copy the result if you need it somewhere else.')];
+$isForm = !empty($cfg['noinput']);
+$steps = $isForm ? $howto['form'] : ($howto[$kind] ?? $howto['text']);
 $faq = [
     [t('Is {name} free?', ['name' => t($name)]), t('Yes. It is free with no sign-up, no watermark and no ads.')],
-    [t('Is my text uploaded?', []), t('No. Everything happens in your browser. Nothing you type or open is sent to our server; we only count that the tool was used.')],
+    [$isForm ? t('Is what I enter uploaded?') : t('Is my text uploaded?', []), t('No. Everything happens in your browser. Nothing you type or open is sent to our server; we only count that the tool was used.')],
     [t('Does it work offline?'), t('Yes, once the page has loaded it keeps working without internet.')],
     [t('Does it work on my phone?'), t('Yes. It works in any modern browser on Android, iPhone, Windows, Mac and Linux.')],
 ];
@@ -23,7 +25,7 @@ $ld = [['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' =
   <p class="muted kit-blurb"><?= e(t($blurb)) ?></p>
   <p class="kit-trust small"><span>🔒 <?= e(t('Runs on your device')) ?></span><span>⚡ <?= e(t('No upload')) ?></span><span>✓ <?= e(t('Free, no sign-up')) ?></span></p>
   <div class="card kit" data-kit data-slug="<?= e($kslug) ?>" data-kind="<?= e($kind) ?>"
-    data-cfg="<?= e(json_encode($cfg + ['labels' => array_map(fn($op) => t($op['label']), $cfg['opts'] ?? []), 'optlabels' => array_map(fn($op) => array_map('t', $op['opts'] ?? []), $cfg['opts'] ?? [])], JSON_UNESCAPED_UNICODE)) ?>"
+    data-cfg="<?= e(json_encode((isset($cfg['two']) ? ['two' => array_map('t', $cfg['two'])] : []) + $cfg + ['labels' => array_map(fn($op) => t($op['label']), $cfg['opts'] ?? []), 'optlabels' => array_map(fn($op) => array_map('t', $op['opts'] ?? []), $cfg['opts'] ?? [])], JSON_UNESCAPED_UNICODE)) ?>"
     data-ui="<?= e(json_encode(kit_ui_strings(), JSON_UNESCAPED_UNICODE)) ?>">
     <noscript><p><?= e(t('This tool needs JavaScript, because it works inside your browser.')) ?></p></noscript>
   </div>
@@ -36,7 +38,7 @@ $ld = [['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' =
     <?php foreach ($faq as [$q, $a]): ?><details><summary><?= e($q) ?></summary><p><?= e($a) ?></p></details><?php endforeach; ?>
   </div>
   <aside class="privacy-card" aria-label="<?= e(t('Privacy')) ?>">
-    <h3 style="margin-top:0"><?= e(t('What happens to your text')) ?></h3>
+    <h3 style="margin-top:0"><?= e($isForm ? t('What happens to what you enter') : t('What happens to your text')) ?></h3>
     <ul><li><?= e(t('Processed on this device only')) ?></li><li><?= e(t('Never uploaded or stored')) ?></li><li><?= e(t('Works offline once loaded')) ?></li><li><?= e(t('Only the tool name is counted')) ?></li></ul>
   </aside>
 </section>

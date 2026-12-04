@@ -879,3 +879,8 @@ html[data-theme=dark] .kit-ta,html[data-theme=dark] .kit-stats div,html[data-the
 .kit-info{padding:30px 24px 0}@media (max-width:760px){.kit-info{padding:24px 20px 0}}
 .skip{left:12px!important;right:auto;top:8px;transform:translateY(-300%);transition:transform .15s}.skip:focus{transform:none}[dir=rtl] .skip{left:auto!important;right:12px}
 .langnote{background:var(--chip,#efe8dc);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:.92rem}html[data-theme=dark] .langnote{background:#25232f}
+.kit-opts .field.wide{flex-basis:100%;max-width:none}
+.kit-ta.sm{min-height:110px}
+.kit-form .kit-opts{margin-bottom:6px}
+.kit-form .kit-stats b{font-size:1.6rem}
+.kit-note{margin:12px 0 0}

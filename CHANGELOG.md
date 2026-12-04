@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.17.0 (4 December 2026)
+
+- 129 new tools in the library, all running in the browser and translated into the 8 site languages:
+  - Calculators & utilities (56): percentages, discounts, tips, VAT, salary, loans, compound interest, savings goals, fuel cost, age, days between dates, working days, countdowns, week numbers, time zones, BMI, 13 unit converters (including katha and bigha), averages, fractions, primes, number to words (with lakh and crore), Roman numerals, Morse code, random numbers, dice, coin flips and a name picker.
+  - Privacy & security (21): password, passphrase, PIN, token and UUID generators, a password strength checker, MD5/SHA hashes, HMAC, file checksums, 2FA (TOTP) codes, file encryption and decryption with a password (AES-256-GCM), an email address protector and classic ciphers.
+  - Developer (35): JSON, XML, HTML, CSS and SQL formatters and minifiers, JSON to YAML/XML/TypeScript, XML to JSON, Base64, URL and HTML entity encoding, string escaping, a JWT decoder, Unix timestamps, number bases, binary and hex, a regex tester, a cron explainer, chmod, an IPv4 subnet calculator, a user agent parser and HTTP status codes.
+  - Data (17): CSV to JSON, SQL, Markdown and HTML, JSON to CSV, a CSV viewer and summary, column picking, sorting, de-duplication, transposing, separator changes, JSON flattening, list joining and splitting, and comparing two lists.
+- The tool engine now supports forms (numbers, dates, times, time zones and files), two-list input, file downloads and live-updating results.
+
 ## 3.16.0 (4 December 2026)
 
 - The whole site now switches language, not just the tool library: home, pricing, about, privacy, terms, refund, accessibility, games, lab, the browser extension page, sign-in pages and all 30 main tools, including messages shown while a tool runs. Available in Español, Français, Deutsch, हिन्दी, বাংলা, العربية, 中文 and 日本語.
