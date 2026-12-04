@@ -127,7 +127,7 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const fmtTime = (ms) => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 function modeBar(onPick, label = 'Daily puzzle') {
   const bar = el('div', 'gmode'); let mode = 'daily';
-  const b1 = el('button', '', label), b2 = el('button', '', 'Practice');
+  const b1 = el('button', '', label), b2 = el('button', '', 'Practice'); b2.dataset.m = 'practice';
   [b1, b2].forEach((b, i) => { b.type = 'button'; b.setAttribute('aria-pressed', i ? 'false' : 'true'); b.addEventListener('click', () => { mode = i ? 'practice' : 'daily'; b1.setAttribute('aria-pressed', String(!i)); b2.setAttribute('aria-pressed', String(!!i)); onPick(mode); }); bar.append(b); });
   return bar;
 }
@@ -155,7 +155,7 @@ function five() {
     for (let r = 0; r < 6; r++) { const rr = el('div', 'frow'); const cells = []; for (let c = 0; c < 5; c++) { const t = el('div', 'ft'); rr.append(t); cells.push(t); } grid.append(rr); rows.push(cells); }
     ['qwertyuiop', 'asdfghjkl', '+zxcvbnm-'].forEach(line => { const kr = el('div', 'fkr'); [...line].forEach(ch => { const k = el('button', ch === '+' || ch === '-' ? 'wide' : '', ch === '+' ? 'Enter' : ch === '-' ? '⌫' : ch); k.type = 'button'; k.setAttribute('aria-label', ch === '+' ? 'Enter' : ch === '-' ? 'Delete' : ch); k.addEventListener('click', () => press(ch === '+' ? 'Enter' : ch === '-' ? 'Backspace' : ch)); kr.append(k); if (ch.length === 1 && /[a-z]/.test(ch)) keys[ch] = k; }); kb.append(kr); });
     wrap.replaceChildren(modeBar(m => { cleanupFive(); start(m); }, 'Word of the day'), grid, kb);
-    [...wrap.querySelectorAll('.gmode button')].forEach(b => b.setAttribute('aria-pressed', String((b.textContent === 'Practice') === (mode === 'practice'))));
+    [...wrap.querySelectorAll('.gmode button')].forEach(b => b.setAttribute('aria-pressed', String((b.dataset.m === 'practice') === (mode === 'practice'))));
     const paint = () => rows[row].forEach((t, i) => { t.textContent = cur[i] || ''; t.classList.toggle('typed', !!cur[i]); });
     const score = (g) => { const res = Array(5).fill('b'), left = {}; [...ans].forEach((c, i) => { if (g[i] === c) res[i] = 'g'; else left[c] = (left[c] || 0) + 1; }); [...g].forEach((c, i) => { if (res[i] !== 'g' && left[c]) { res[i] = 'y'; left[c]--; } }); return res; };
     const rank = { b: 1, y: 2, g: 3 }; const history = [];
@@ -164,7 +164,7 @@ function five() {
       over = true; const tries = won ? row : 'X';
       const grid = history.map(r => r.map(c => ({ g: '🟩', y: '🟨', b: '⬜' }[c])).join('')).join('\n');
       if (mode === 'daily') { const s = daily.done('five', tries); scoreEl.textContent = s.streak; bestEl.textContent = s.best; }
-      msg.replaceChildren(el('span', '', won ? '🎉 Got it in ' + row + (row === 1 ? ' try!' : ' tries!') : 'The word was ' + ans.toUpperCase() + '.'), ' ');
+      msg.replaceChildren(won ? el('span', '', '🎉 Got it in ' + row + (row === 1 ? ' try!' : ' tries!')) : (() => { const sp = el('span'); sp.append(el('span', '', 'The word was'), ' ', el('b', '', ans.toUpperCase())); return sp; })(), ' ');
       if (mode === 'daily') msg.append(shareBtn('Agints Five #' + dayNo() + ' ' + tries + '/6\n' + grid + '\nhttps://agints.tech/games#five'));
     };
     function press(k) {
@@ -182,7 +182,7 @@ function five() {
     keyH = (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' || e.key === 'Backspace' || /^[a-z]$/i.test(e.key)) { e.preventDefault(); press(e.key); } };
     window.addEventListener('keydown', keyH);
     scoreEl.textContent = st.streak; bestEl.textContent = st.best; msg.textContent = '';
-    if (already) { over = true; msg.textContent = 'You played today\'s word (' + (st.result === 'X' ? 'not solved' : st.result + '/6') + '). A new one comes at midnight. Try Practice meanwhile.'; }
+    if (already) { over = true; msg.textContent = st.result === 'X' ? 'You didn\'t solve today\'s word. A new one comes at midnight. Try Practice meanwhile.' : 'You solved today\'s word in ' + st.result + '/6. A new one comes at midnight. Try Practice meanwhile.'; }
   };
   const cleanupFive = () => { if (keyH) window.removeEventListener('keydown', keyH); keyH = null; };
   start('daily');
@@ -255,7 +255,7 @@ function crowns() {
     });
     const t = el('span', 'small muted', '0:00');
     wrap.replaceChildren(modeBar(m => start(m)), board, t);
-    [...wrap.querySelectorAll('.gmode button')].forEach(b => b.setAttribute('aria-pressed', String((b.textContent === 'Practice') === (mode === 'practice'))));
+    [...wrap.querySelectorAll('.gmode button')].forEach(b => b.setAttribute('aria-pressed', String((b.dataset.m === 'practice') === (mode === 'practice'))));
     tm = timer(ms => { t.textContent = fmtTime(ms); });
     function bad() {
       const b = new Set(), crownsAt = state.map((v, i) => v === 2 ? i : -1).filter(i => i >= 0);
@@ -319,7 +319,7 @@ function sunmoon() {
     const cells = g.map((v, i) => { const b = el('button', pz[i] ? 'given' : ''); b.type = 'button'; b.setAttribute('aria-label', `Row ${Math.floor(i / n) + 1}, column ${i % n + 1}`); if (!pz[i]) b.addEventListener('click', () => { if (done) return; g[i] = (g[i] + 1) % 3; draw(); check(); }); board.append(b); return b; });
     const t = el('span', 'small muted', '0:00');
     wrap.replaceChildren(modeBar(m => start(m)), board, t);
-    [...wrap.querySelectorAll('.gmode button')].forEach(b => b.setAttribute('aria-pressed', String((b.textContent === 'Practice') === (mode === 'practice'))));
+    [...wrap.querySelectorAll('.gmode button')].forEach(b => b.setAttribute('aria-pressed', String((b.dataset.m === 'practice') === (mode === 'practice'))));
     tm = timer(ms => { t.textContent = fmtTime(ms); });
     function bad() {
       const b = new Set();
@@ -380,7 +380,7 @@ function zip() {
     const pl = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); svg.append(pl); board.append(svg);
     const t = el('span', 'small muted', '0:00');
     wrap.replaceChildren(modeBar(m => start(m)), board, t);
-    [...wrap.querySelectorAll('.gmode button')].forEach(b => b.setAttribute('aria-pressed', String((b.textContent === 'Practice') === (mode === 'practice'))));
+    [...wrap.querySelectorAll('.gmode button')].forEach(b => b.setAttribute('aria-pressed', String((b.dataset.m === 'practice') === (mode === 'practice'))));
     tm = timer(ms => { t.textContent = fmtTime(ms); });
     const adj = (a, b) => Math.abs(a % n - b % n) + Math.abs(Math.floor(a / n) - Math.floor(b / n)) === 1;
     const nextNum = () => { let k = 0; path.forEach(i => { if (nums.has(i)) k = nums.get(i); }); return k + 1; };

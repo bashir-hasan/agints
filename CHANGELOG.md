@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.16.0 (4 December 2026)
+
+- The whole site now switches language, not just the tool library: home, pricing, about, privacy, terms, refund, accessibility, games, lab, the browser extension page, sign-in pages and all 30 main tools, including messages shown while a tool runs. Available in Español, Français, Deutsch, हिन्दी, বাংলা, العربية, 中文 and 日本語.
+- Every page has its own address in each language (for example /es/pricing), linked with hreflang for search engines.
+- The guides and the changelog stay in English for now and say so.
+- Currency names in the invoice maker follow the page language.
+- Fixed: the skip link could cause sideways scrolling in right-to-left languages.
+
 ## 3.15.0 (4 December 2026)
 
 - New tool library at /tools: 68 text tools (counters, case converters, cleaners, extractors, fancy text, Markdown, compare, redact, encrypt) built on one shared engine. More categories follow in batches.

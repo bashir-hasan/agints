@@ -2,12 +2,13 @@
   <span class="tag tagc">Blog</span>
   <h1>Guides to handling documents and photos privately</h1>
   <p class="muted">Practical, step-by-step help with PDFs, photos, CVs, invoices and more, plus how to do it without uploading your files.</p>
+  <?php if (lang() !== 'en'): ?><p class="langnote">The guides are only available in English for now.</p><?php endif; ?>
   <div class="posts">
     <?php foreach ($posts as $p): ?>
     <article class="card post-card">
-      <h2><a href="/blog/<?= e($p['slug']) ?>"><?= e($p['title']) ?></a></h2>
-      <p class="muted"><?= e($p['description']) ?></p>
-      <p class="small muted"><time datetime="<?= e($p['date']) ?>"><?= e(date('j F Y', strtotime($p['date']))) ?></time> · <?= reading_minutes($p['body']) ?> min read</p>
+      <div translate="no"><h2><a href="/blog/<?= e($p['slug']) ?>"><?= e($p['title']) ?></a></h2>
+      <p class="muted"><?= e($p['description']) ?></p></div>
+      <p class="small muted"><time translate="no" datetime="<?= e($p['date']) ?>"><?= e(date('j F Y', strtotime($p['date']))) ?></time> · <span><?= reading_minutes($p['body']) ?> min read</span></p>
     </article>
     <?php endforeach; ?>
   </div>

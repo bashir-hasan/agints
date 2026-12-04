@@ -32,4 +32,4 @@ function lang_url(string $l, ?string $path = null): string
     return $l === 'en' ? $path : '/' . $l . ($path === '/' ? '/' : $path);
 }
 /* Pages that exist in every language (hreflang alternates are printed only for these). */
-function page_translated(): bool { return !empty($GLOBALS['__translated']); }
+function page_translated(): bool { return !empty($GLOBALS['__translated']) || !preg_match('#^/(admin|account|setup|checkout|embed|login|signup|forgot|reset|verify|demo)#', $GLOBALS['__path'] ?? '/'); }

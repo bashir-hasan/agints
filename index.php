@@ -4,20 +4,23 @@ require __DIR__ . '/core/bootstrap.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = '/' . trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/');
-// Language prefix: /es/tools/word-counter is the Spanish page of /tools/word-counter.
+// Language prefix: /es/pricing is the Spanish page of /pricing. The page is built in English and translated on the way out.
 if (preg_match('#^/(' . implode('|', array_keys(array_diff_key(langs(), ['en' => 1]))) . ')(/.*)?$#', $path, $lm)) {
+    $rest = ($lm[2] ?? '') === '' ? '/' : $lm[2];
+    // Machine files and payment/admin addresses exist only once, without a prefix.
+    if (preg_match(TR_NOPREFIX, $rest)) { header('Location: ' . $rest, true, 302); exit; }
     set_lang($lm[1]);
-    $path = ($lm[2] ?? '') === '' ? '/' : $lm[2];
-    // Only the tool pages are translated so far; everything else lives at its English address.
-    if (!preg_match('#^/tools(/|$)#', $path)) { header('Location: ' . ($path === '/' ? '/' . $lm[1] . '/tools' : $path), true, 302); exit; }
+    $path = $rest;
 }
 $GLOBALS['__path'] = $path;
+tr_start();
 if ($path !== '/sw.js') security_headers();
 
 $routes = [
     ['GET', '/', fn() => render('home', ['title' => null])],
     ['GET', '/(' . implode('|', array_map('preg_quote', array_keys(tools()))) . ')', 'page_tool'],
     ['GET', '/tools', fn() => page_kit_index()],
+    ['GET', '/i18n/(es|fr|de|hi|bn|ar|zh|ja)\.json', 'i18n_json'],
     ['GET', '/tools/index\.json', function () { header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: public, max-age=3600'); echo kit_index_json(); }],
     ['GET', '/tools/c/([a-z]+)', 'page_kit_index'],
     ['GET', '/tools/([a-z0-9-]+)', 'page_kit_tool'],

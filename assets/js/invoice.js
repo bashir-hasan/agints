@@ -17,7 +17,7 @@
   const curSel = $('[data-currencies]');
   let codes = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'INR', 'BDT', 'PKR', 'NGN', 'KES', 'ZAR', 'AED', 'SAR', 'JPY', 'CNY', 'SGD', 'PHP', 'IDR', 'MYR', 'BRL', 'MXN', 'CHF', 'NZD', 'TRY', 'EGP'];
   try { if (Intl.supportedValuesOf) codes = [...new Set(codes.concat(Intl.supportedValuesOf('currency')))]; } catch (e) {}
-  const curName = (c) => { try { return new Intl.DisplayNames(['en'], { type: 'currency' }).of(c); } catch (e) { return c; } };
+  const curName = (c) => { try { return new Intl.DisplayNames([document.documentElement.lang || 'en', 'en'], { type: 'currency' }).of(c); } catch (e) { return c; } };
   codes.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c + ' · ' + curName(c); curSel.append(o); });
 
   /* ---------- Money ---------- */

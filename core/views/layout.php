@@ -1,7 +1,8 @@
 <?php
 $f = flash(); $desc = $desc ?? 'Free everyday tools that never upload your files: sign, compress and redact PDFs, make a CV or invoice, clean photo location data, convert HEIC and more. Everything runs on your device.';
 $reqPath = '/' . trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
-$canonical = $canonical ?? url($reqPath === '/' ? '/' : $reqPath);
+$englishOnly = preg_match('#^/(blog/|changelog)#', $GLOBALS['__path'] ?? '');
+$canonical = $canonical ?? url($englishOnly ? $GLOBALS['__path'] : ($reqPath === '/' ? '/' : $reqPath));
 $isTool = $__tool !== null; if ($isTool) $slug = $__tool;
 $ld = $jsonld ?? [];
 if ($reqPath === '/') {
@@ -31,7 +32,7 @@ if ($isTool) {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Agints">
 <link rel="canonical" href="<?= e($canonical) ?>">
-<?php if (page_translated()): foreach (langs() as $lc => $_l): ?><link rel="alternate" hreflang="<?= e($lc) ?>" href="<?= e(url(lang_url($lc))) ?>">
+<?php if (page_translated() && !$englishOnly): foreach (langs() as $lc => $_l): ?><link rel="alternate" hreflang="<?= e($lc) ?>" href="<?= e(url(lang_url($lc))) ?>">
 <?php endforeach; ?><link rel="alternate" hreflang="x-default" href="<?= e(url(lang_url('en'))) ?>">
 <?php endif; ?>
 <link rel="alternate" type="application/rss+xml" title="Agints blog" href="/blog/feed.xml">
@@ -53,7 +54,8 @@ if ($isTool) {
 <?php if (analytics_on() && ($pd = cfg('plausible_domain', '')) !== ''): ?><script src="https://plausible.io/js/script.js" data-domain="<?= e($pd) ?>" defer></script><?php endif; ?>
 <?php if (($gsv = (string)cfg('gsc_verify', '730Z00RtcfkFVKwnbnW-QgBwmKj-Xk49vMtvD_FJFv0')) !== ''): ?><meta name="google-site-verification" content="<?= e($gsv) ?>">
 <?php endif; ?><link rel="stylesheet" href="/assets/css/app.css?v=<?= asset_v() ?>">
-<script src="/assets/js/app.js?v=<?= asset_v() ?>" defer></script>
+<?php if (lang() !== 'en'): ?><script src="/assets/js/i18n.js?v=<?= asset_v() ?>"></script>
+<?php endif; ?><script src="/assets/js/app.js?v=<?= asset_v() ?>" defer></script>
 <?php foreach (($scripts ?? []) as [$src, $module]): $src .= str_starts_with($src, '/assets/js/') ? '?v=' . asset_v() : ''; ?>
 <?php if ($module): ?><script type="module" src="<?= e($src) ?>"></script><?php else: ?><script src="<?= e($src) ?>" defer></script><?php endif; ?>
 <?php endforeach; ?>
@@ -80,7 +82,7 @@ if ($isTool) {
     <a href="#" class="btn sm" data-install hidden>Install app</a>
   </nav>
   <details class="langmenu"><summary class="theme-btn" aria-label="<?= e(t('Language')) ?>: <?= e(langs()[lang()][0]) ?>" title="<?= e(t('Language')) ?>"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="langcode"><?= e(strtoupper(lang())) ?></span></summary>
-    <div class="langlist"><?php $lp = page_translated() ? null : '/tools'; foreach (langs() as $lc => [$ln]): ?><a href="<?= e(lang_url($lc, $lp ?? null)) ?>" hreflang="<?= e($lc) ?>" lang="<?= e($lc) ?>"<?= $lc === lang() ? ' aria-current="true"' : '' ?>><?= e($ln) ?></a><?php endforeach; ?></div>
+    <div class="langlist" translate="no"><?php $lp = page_translated() ? null : '/tools'; foreach (langs() as $lc => [$ln]): ?><a href="<?= e(lang_url($lc, $lp ?? null)) ?>" hreflang="<?= e($lc) ?>" lang="<?= e($lc) ?>"<?= $lc === lang() ? ' aria-current="true"' : '' ?>><?= e($ln) ?></a><?php endforeach; ?></div>
   </details>
   <button class="theme-btn a11y-btn" type="button" data-a11y-open aria-haspopup="dialog" aria-controls="a11y" aria-label="Accessibility options (Alt+A)" title="Accessibility options (Alt+A)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M4 8.5l8 1.5 8-1.5M12 10v5M8.5 21l3.5-6 3.5 6"/></svg></button>
   <button class="theme-btn" type="button" data-theme-toggle aria-label="Switch between dark and light mode" title="Dark or light mode"><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>

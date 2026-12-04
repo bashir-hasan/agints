@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '3.15.0';
+const APP_VERSION = '3.16.0';
 const GA4_DEFAULT = 'G-Q71LXWR4Y3'; // Agints.tech Google Analytics 4 property
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
@@ -84,7 +84,7 @@ function base_url(): string { return rtrim((string)cfg('base_url', 'https://agin
 function url(string $path = '/'): string { return base_url() . $path; }
 function input(string $k, $d = '') { return $_POST[$k] ?? $_GET[$k] ?? $d; }
 function str(string $k, int $max = 500): string { return mb_substr(trim((string)input($k)), 0, $max); }
-function redirect(string $to): void { header('Location: ' . $to, true, 303); exit; }
+function redirect(string $to): void { header('Location: ' . tr_link($to, lang()), true, 303); exit; }
 function json_out($data, int $code = 200): void
 {
     http_response_code($code);
@@ -209,6 +209,7 @@ function security_headers(): void
 
 require APP . '/migrate.php';
 require APP . '/i18n.php';
+require APP . '/translate.php';
 require APP . '/tools.php';
 require APP . '/kit.php';
 require APP . '/accounts.php';
