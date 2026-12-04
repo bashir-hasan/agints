@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.21.0 (4 December 2026)
+
+- 23 new design tools, translated into the 8 site languages: colour converter (HEX, RGB, HSL, HSV, CMYK, names), HEX to RGB, RGB to HEX, colour picker, WCAG contrast checker, tints and shades (50 to 950), palette generator (complementary, analogous, triadic, split, square, monochrome), random colours, colour mixer, colour name finder, colour blindness simulator, CSS gradient, box shadow, text shadow, border radius, frosted glass and filter generators, fluid font size (clamp), PX to REM, type scale, golden ratio, SVG optimizer and SVG to CSS background.
+- Tool results built from several words (like "AA · normal text") are now translated too, and tools refresh once the translations have loaded.
+
 ## 3.20.0 (4 December 2026)
 
 - 21 new PDF tools, all working on the device and translated into the 8 site languages: merge, split (single pages, parts or your own ranges, as a ZIP), extract pages, delete pages, rotate, reverse the page order, combine front and back scans, add blank pages, crop margins, resize to A4/Letter/Legal/A5/A3, 2 or 4 pages per sheet, flatten a form, black and white, header or footer text, PDF info and page count, edit title and author, remove metadata, PDF to text, PDF to PNG, PDF word count and search inside a PDF.

@@ -36,7 +36,7 @@
   window.agintsT = (s) => tr(s) ?? s;
   const v = document.currentScript ? (document.currentScript.src.split('v=')[1] || '') : '';
   fetch('/i18n/' + L + '.json?v=' + v).then(r => r.ok ? r.json() : {}).then((d) => {
-    D = d; walk(document.body);
+    D = d; walk(document.body); window.dispatchEvent(new Event('agints-i18n'));
     new MutationObserver((ms) => {
       for (const m of ms) {
         if (m.type === 'characterData') { const p = m.target.parentElement; if (p && !p.closest(SKIP)) { const t = tr(m.target.nodeValue); if (t != null && t !== m.target.nodeValue) m.target.nodeValue = t; } }

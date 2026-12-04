@@ -4,7 +4,7 @@ const box = document.querySelector('[data-kit]');
 const slug = box.dataset.slug, kind = box.dataset.kind;
 const cfg = JSON.parse(box.dataset.cfg || '{}');
 const ui = JSON.parse(box.dataset.ui || '{}');
-const T = (s) => ui[s] || s;
+const T = (s) => ui[s] || (window.agintsT ? window.agintsT(s) : s);
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -185,4 +185,5 @@ if (fileInput && !inputs.length) {
   document.addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])][0]; if (f) give(f); });
 }
 run(true);
+window.addEventListener('agints-i18n', () => { if (cfg.live !== false || lastText || outView.childNodes.length) run(true); }, { once: true });
 if (cfg.tick) setInterval(() => { if (!document.hidden) run(true); }, cfg.tick);
