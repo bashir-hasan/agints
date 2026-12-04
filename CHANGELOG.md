@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.28.0 (5 December 2026)
+
+- 32 more image and PDF tools, translated into the 8 site languages (509 tools in all).
+- Images: drop shadow, vignette, duotone, tint and colorize, vintage, replace colour, posterize, black and white (1-bit with dithering), photo to sketch, emboss and edges, drawing grid, pattern maker, enlarge, histogram, average colour, photo collage, before-and-after slider, batch resize and convert (ZIP), compress to a set size, and photo frames.
+- PDF: odd or even pages, duplicate pages, insert one PDF into another, add margins, booklet maker, remove blank pages, PDF to one long image, add a logo or image, header and footer with page numbers, page counter for many files, compare text between two PDFs, and text to PDF in any language.
+- Tool scripts now load their helper files with the current version, so an old cached copy is never mixed with a new one.
+
 ## 3.27.1 (4 December 2026)
 
 - Sites that had the old free limit of 10 a day saved in their settings move to 50 a day once, automatically. A different number set in Admin → Settings is left alone.

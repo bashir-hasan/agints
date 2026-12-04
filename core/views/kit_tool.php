@@ -8,6 +8,7 @@ $howto['form'] = [t('Fill in the boxes above.'), t('The answer updates as you ty
 $isForm = !empty($cfg['noinput']);
 $howto['img'] = [t('Choose a picture, or drop or paste it onto the tool.'), t('Pick the options; the preview updates straight away.'), t('Press Download to save the new picture.')];
 $howto['pdf'] = [t('Choose a PDF, or drop it onto the tool.'), t('Pick the pages or options you want.'), t('Press the button, then Download to save the new file.')];
+$kind0 = $kind; $kind = ['img2' => 'img', 'pdf2' => 'pdf'][$kind] ?? $kind;
 $steps = in_array($kind, ['img', 'pdf'], true) ? $howto[$kind] : ($isForm ? $howto['form'] : ($howto[$kind] ?? $howto['text']));
 $faq = [
     [t('Is {name} free?', ['name' => t($name)]), t('Yes. It is free with no sign-up, no watermark and no ads.')],
@@ -26,7 +27,7 @@ $ld = [['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' =
   </div>
   <p class="muted kit-blurb"><?= e(t($blurb)) ?></p>
   <p class="kit-trust small"><span>🔒 <?= e(t('Runs on your device')) ?></span><span>⚡ <?= e(t('No upload')) ?></span><span>✓ <?= e(t('Free, no sign-up')) ?></span></p>
-  <div class="card kit" data-kit data-slug="<?= e($kslug) ?>" data-kind="<?= e($kind) ?>"
+  <div class="card kit" data-kit data-slug="<?= e($kslug) ?>" data-kind="<?= e($kind0) ?>"
     data-cfg="<?= e(json_encode((isset($cfg['two']) ? ['two' => array_map('t', $cfg['two'])] : []) + $cfg + ['labels' => array_map(fn($op) => t($op['label']), $cfg['opts'] ?? []), 'optlabels' => array_map(fn($op) => array_map('t', $op['opts'] ?? []), $cfg['opts'] ?? [])], JSON_UNESCAPED_UNICODE)) ?>"
     data-ui="<?= e(json_encode(kit_ui_strings(), JSON_UNESCAPED_UNICODE)) ?>">
     <noscript><p><?= e(t('This tool needs JavaScript, because it works inside your browser.')) ?></p></noscript>

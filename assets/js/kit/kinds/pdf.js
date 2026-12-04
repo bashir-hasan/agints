@@ -248,3 +248,4 @@ export default {
     return { table: { head: [T('Page'), T('Found')], rows }, note: rows.length + ' ' + T('matches') };
   },
 };
+export { lib, pdfjs, JSOPTS, open, ranges, result, copyPages, readText, base, size, need, MM, PAPER };

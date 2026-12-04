@@ -1,6 +1,9 @@
 // More data tools: Excel files, XML, vCard, filters and viewers. Files are read in the page and never uploaded.
-import { readZip, entryBlob, deflateZip } from './files.js';
-import { zip as storeZip } from './zip.js';
+// Sibling modules are loaded with this file's version so a cached older copy is never used.
+const V = new URL(import.meta.url).search;
+let F = null; const files = async () => F ??= await import('./files.js' + V);
+const readZip = async (...a) => (await files()).readZip(...a), entryBlob = async (...a) => (await files()).entryBlob(...a), deflateZip = async (...a) => (await files()).deflateZip(...a);
+const storeZip = async (...a) => (await import('./zip.js' + V)).zip(...a);
 const LANG = document.documentElement.lang || 'en';
 const fmt = (n) => Number(n).toLocaleString(LANG);
 const mk = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };

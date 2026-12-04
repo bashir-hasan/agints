@@ -328,3 +328,4 @@ export default {
     return { html: fig, blob, name: 'placeholder-' + w + 'x' + h + '.' + EXT[type] };
   },
 };
+export { load, done, need, open, badImg, canvas, draw, pixels, blurCanvas, W, H, toBlob, num, mk, size, base, url, clearUrls, typeFor, filled, EXT, MIME };
