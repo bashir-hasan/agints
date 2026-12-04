@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.24.0 (4 December 2026)
+
+- 20 new file tools, translated into the 8 site languages: create ZIP (compressed), unzip, ZIP viewer, gzip and un-gzip, split a file and join the parts, bulk file renamer (numbers, find and replace, case, spaces; downloads as a ZIP), file type checker (reads the real type from the contents and warns when the extension is wrong), file info with SHA-256, hex viewer, compare two files, duplicate file finder, file list maker (CSV, text, Markdown), merge text files, text encoding converter (fixes garbled text, saves as UTF-8), line ending converter, Base64 to file, Word (.docx) to text and download time calculator.
+
 ## 3.23.0 (4 December 2026)
 
 - 21 new social media tools, translated into the 8 site languages: post length checker (X, Bluesky, Threads, Instagram, LinkedIn, TikTok, YouTube and more), thread splitter, Instagram line breaks, hashtag maker, hashtag counter, emoji remover, YouTube chapters checker, YouTube tag counter, YouTube embed code, YouTube timestamp link, YouTube thumbnail links, WhatsApp and Telegram link generators, share link generator, UTM link builder, Open Graph tag generator, social media image sizes, resize image for social media (13 ready sizes, crop or fit), engagement rate, follower growth and YouTube earnings estimator.
