@@ -1,0 +1,32 @@
+<?php
+// Audio and video tools. Sound is decoded and rebuilt with the Web Audio API; recordings use the browser's recorder. Nothing is uploaded.
+$o = fn(string $k, string $label, string $type = 'number', $def = 0, array $opts = [], array $x = []) => ['k' => $k, 'label' => $label, 'type' => $type, 'def' => $def, 'opts' => $opts] + $x;
+$aud = $o('file', 'Audio or video file', 'file', null, ['accept' => 'audio/*,video/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.webm,.mp4']);
+$vid = $o('file', 'Video file', 'file', null, ['accept' => 'video/*,.mp4,.webm,.mov,.m4v,.ogv']);
+$A = fn(string $fn, array $opts = [], array $more = []) => ['fn' => $fn, 'noinput' => true, 'opts' => array_merge([$aud], $opts)] + $more;
+$V = fn(string $fn, array $opts = [], array $more = []) => ['fn' => $fn, 'noinput' => true, 'opts' => array_merge([$vid], $opts)] + $more;
+return [
+    // Audio editing
+    'audio-trimmer' => ['Audio trimmer', 'Cut the start and end off a song, voice note or recording, with optional fades.', 'media', $A('trim', [$o('from', 'Start at (seconds or 1:05)', 'text', '0'), $o('to', 'End at (blank for the end)', 'text', ''), $o('fin', 'Fade in (seconds)', 'number', 0), $o('fout', 'Fade out (seconds)', 'number', 0)])],
+    'audio-converter' => ['Audio converter', 'Turn MP3, M4A, OGG, FLAC, WebM and other audio into WAV files that play everywhere.', 'media', $A('convert', [$o('rate', 'Sample rate', 'select', 'keep', ['keep' => 'Same as the original', '48000' => '48,000 Hz', '44100' => '44,100 Hz', '22050' => '22,050 Hz', '16000' => '16,000 Hz (speech)']), $o('mono', 'Mix down to mono', 'check', false)])],
+    'audio-volume-changer' => ['Audio volume changer', 'Make a recording louder or quieter, or bring its peak to a set level.', 'media', $A('volume', [$o('mode', 'How', 'select', 'norm', ['norm' => 'Normalise the peak to', 'gain' => 'Change the volume by']), $o('db', 'Decibels (dB)', 'number', -1)])],
+    'audio-speed-changer' => ['Audio speed changer', 'Play audio faster or slower and save it. The pitch moves with the speed, like a tape.', 'media', $A('speed', [$o('rate', 'Speed', 'select', '1.25', ['0.5' => '0.5×', '0.75' => '0.75×', '0.9' => '0.9×', '1.1' => '1.1×', '1.25' => '1.25×', '1.5' => '1.5×', '2' => '2×'])])],
+    'reverse-audio' => ['Reverse audio', 'Play any sound backwards and save it.', 'media', $A('reverse', [])],
+    'merge-audio' => ['Merge audio files', 'Join several audio clips into one file, one after another, with an optional gap.', 'media', ['fn' => 'merge', 'noinput' => true, 'opts' => [$o('files', 'Audio files', 'file', null, ['accept' => 'audio/*,video/*', 'multiple' => true]), $o('gap', 'Silence between clips (seconds)', 'number', 0)], 'run' => 'Merge', 'live' => false]],
+    'trim-silence' => ['Remove silence from the ends', 'Cut the quiet parts at the start and end of a recording.', 'media', $A('silence', [$o('th', 'Counts as silence below (dB)', 'number', -45), $o('keep', 'Keep this much (seconds)', 'number', 0.2)])],
+    'stereo-to-mono' => ['Stereo to mono', 'Mix both channels into one, or keep just the left or right side.', 'media', $A('mono', [$o('how', 'Keep', 'select', 'mix', ['mix' => 'Both channels mixed', 'l' => 'Left channel only', 'r' => 'Right channel only', 'swap' => 'Swap left and right (stays stereo)'])])],
+    'audio-info' => ['Audio info', 'Length, sample rate, channels, peak and loudness of an audio file.', 'media', $A('info', [], ['out' => 'stats'])],
+    'audio-waveform-image' => ['Audio waveform image', 'Draw the waveform of a sound as a picture for posts, thumbnails or covers.', 'media', $A('wave', [$o('w', 'Width (pixels)', 'number', 1600), $o('h', 'Height (pixels)', 'number', 400), $o('style', 'Style', 'select', 'bars', ['bars' => 'Bars', 'line' => 'Filled wave', 'mirror' => 'Thin lines']), $o('color', 'Wave colour', 'color', '#ff5a36'), $o('bg', 'Background colour', 'color', '#ffffff'), $o('clear', 'See-through background', 'check', false)])],
+    // Sound makers
+    'tone-generator' => ['Tone generator', 'Play and save a pure tone at any frequency, for tests and tuning.', 'media', ['fn' => 'tone', 'noinput' => true, 'opts' => [$o('hz', 'Frequency (Hz)', 'number', 440), $o('wave', 'Wave', 'select', 'sine', ['sine' => 'Sine', 'square' => 'Square', 'triangle' => 'Triangle', 'sawtooth' => 'Sawtooth']), $o('secs', 'Length (seconds)', 'number', 3), $o('vol', 'Volume (%)', 'number', 50)]]],
+    'noise-generator' => ['White noise generator', 'Make white, pink or brown noise for sleep, focus or sound tests, and save it.', 'media', ['fn' => 'noise', 'noinput' => true, 'opts' => [$o('kind', 'Colour', 'select', 'pink', ['white' => 'White (hiss)', 'pink' => 'Pink (rain)', 'brown' => 'Brown (deep rumble)']), $o('secs', 'Length (seconds)', 'number', 30), $o('vol', 'Volume (%)', 'number', 40)]]],
+    // Recorders
+    'voice-recorder' => ['Voice recorder', 'Record your voice with the microphone and save it, right in the browser.', 'media', ['fn' => 'voice', 'noinput' => true, 'opts' => [$o('echo', 'Reduce echo and noise', 'check', true)]]],
+    'screen-recorder' => ['Screen recorder', 'Record your screen, a window or a tab, with sound if you want, and save the video.', 'media', ['fn' => 'screen', 'noinput' => true, 'opts' => [$o('mic', 'Also record my microphone', 'check', false)]]],
+    'webcam-recorder' => ['Webcam recorder', 'Record a video from your camera and microphone, and save it.', 'media', ['fn' => 'cam', 'noinput' => true, 'opts' => [$o('res', 'Quality', 'select', '720', ['480' => '480p', '720' => '720p', '1080' => '1080p'])]]],
+    // Video
+    'video-frame-grabber' => ['Video screenshot', 'Save a still picture from any moment of a video.', 'media', $V('frame', [$o('at', 'Time (seconds or 1:05)', 'text', '1'), $o('fmt', 'Save as', 'select', 'png', ['png' => 'PNG', 'jpg' => 'JPG'])])],
+    'video-thumbnail-sheet' => ['Video contact sheet', 'Make one picture with a grid of frames from across a video.', 'media', $V('sheet', [$o('cols', 'Columns', 'number', 4), $o('rows', 'Rows', 'number', 4), $o('w', 'Width of each frame (pixels)', 'number', 320), $o('stamp', 'Show the time on each frame', 'check', true)], ['run' => 'Make sheet', 'live' => false])],
+    'extract-audio-from-video' => ['Extract audio from video', 'Save the sound track of a video as a separate audio file.', 'media', $V('extract', [])],
+    'video-info' => ['Video info', 'Length, resolution, frame shape and file size of a video.', 'media', $V('vinfo', [], ['out' => 'stats'])],
+];

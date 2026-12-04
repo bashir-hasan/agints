@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.25.0 (4 December 2026)
+
+- 19 new audio and video tools, translated into the 8 site languages: audio trimmer (with fades), audio converter (to WAV, any sample rate, mono), volume changer and normaliser, speed changer, reverse audio, merge audio files, remove silence from the ends, stereo to mono (or left/right/swap), audio info (peak, loudness, bitrate), waveform image, tone generator, white/pink/brown noise generator, voice recorder, screen recorder (with optional microphone), webcam recorder, video screenshot, video contact sheet, extract audio from video and video info.
+- The site now lets its own pages use the microphone and screen sharing (needed for the recorders). Other sites still cannot.
+
 ## 3.24.0 (4 December 2026)
 
 - 20 new file tools, translated into the 8 site languages: create ZIP (compressed), unzip, ZIP viewer, gzip and un-gzip, split a file and join the parts, bulk file renamer (numbers, find and replace, case, spaces; downloads as a ZIP), file type checker (reads the real type from the contents and warns when the extension is wrong), file info with SHA-256, hex viewer, compare two files, duplicate file finder, file list maker (CSV, text, Markdown), merge text files, text encoding converter (fixes garbled text, saves as UTF-8), line ending converter, Base64 to file, Word (.docx) to text and download time calculator.
