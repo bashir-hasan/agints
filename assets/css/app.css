@@ -846,6 +846,7 @@ html.a11y-contrast .navdemo,html.a11y-contrast .nav a.on,html.a11y-contrast .nav
 .kit-list{display:grid;gap:8px}
 .kit-li{display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:2px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font-size:1.1rem}
 .kit-li small{font-size:.74rem;color:var(--muted)}.kit-li.ok{border-color:var(--ok)}
+.kit-li{min-width:0;max-width:100%}.kit-li span{overflow-wrap:anywhere;white-space:pre-wrap;max-width:100%}
 .kit-html{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;overflow:auto;max-height:640px}
 .kit-md img{max-width:100%}.kit-md table{border-collapse:collapse}.kit-md td,.kit-md th{border:1px solid var(--line);padding:6px 10px}
 .kit-md pre{background:var(--card);padding:12px;border-radius:10px;overflow:auto}.kit-md blockquote{border-inline-start:3px solid var(--line);margin:0;padding-inline-start:14px;color:var(--muted)}

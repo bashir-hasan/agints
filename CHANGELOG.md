@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.23.0 (4 December 2026)
+
+- 21 new social media tools, translated into the 8 site languages: post length checker (X, Bluesky, Threads, Instagram, LinkedIn, TikTok, YouTube and more), thread splitter, Instagram line breaks, hashtag maker, hashtag counter, emoji remover, YouTube chapters checker, YouTube tag counter, YouTube embed code, YouTube timestamp link, YouTube thumbnail links, WhatsApp and Telegram link generators, share link generator, UTM link builder, Open Graph tag generator, social media image sizes, resize image for social media (13 ready sizes, crop or fit), engagement rate, follower growth and YouTube earnings estimator.
+- Long links in copyable result lists now wrap instead of running off the screen.
+
 ## 3.22.0 (4 December 2026)
 
 - 24 new business tools, translated into the 8 site languages: profit margin, markup, break-even, ROI, CAGR, freelance hourly rate, overtime pay, pay rise, commission, meeting cost, unit price comparison, inflation, depreciation (straight line and reducing balance), loan repayment schedule (with CSV download), recurring deposit (DPS), fixed deposit, zakat, cash runway, customer lifetime value, conversion rate, CPM/CPC/CTR, A/B test significance, NPS and late payment interest.

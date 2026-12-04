@@ -135,6 +135,18 @@ export default {
     x.drawImage(img, (s - w) / 2, (s - h) / 2);
     return done(c, o, o.file, 'square', T);
   },
+  async social(_, o, T) {
+    const n = need(o, T); if (n) return n; const img = await open(o, T); if (!img) return badImg(T);
+    const [tw, th] = String(o.size || '1080x1080').split('x').map(Number), w = W(img), h = H(img), c = canvas(tw, th), x = c.getContext('2d');
+    x.imageSmoothingQuality = 'high';
+    if (o.mode === 'crop') { const k = Math.max(tw / w, th / h); x.drawImage(img, (tw - w * k) / 2, (th - h * k) / 2, w * k, h * k); }
+    else {
+      if (o.mode === 'blur') { const k = Math.max(tw / w, th / h), bg = canvas(tw, th); bg.getContext('2d').drawImage(img, (tw - w * k) / 2, (th - h * k) / 2, w * k, h * k); x.drawImage(blurCanvas(bg, Math.round(Math.max(tw, th) / 40)), 0, 0); x.fillStyle = 'rgba(0,0,0,.15)'; x.fillRect(0, 0, tw, th); }
+      else { x.fillStyle = o.bg || '#fff'; x.fillRect(0, 0, tw, th); }
+      const k = Math.min(tw / w, th / h); x.drawImage(img, (tw - w * k) / 2, (th - h * k) / 2, w * k, h * k);
+    }
+    return done(c, o, o.file, tw + 'x' + th, T);
+  },
   async border(_, o, T) {
     const n = need(o, T); if (n) return n; const img = await open(o, T); if (!img) return badImg(T);
     const b = num(o.size, 40, 0, 2000), c = canvas(W(img) + 2 * b, H(img) + 2 * b), x = c.getContext('2d');
