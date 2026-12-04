@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.27.0 (4 December 2026)
+
+- Plans: Free, Pro and Business all list every tool (now 477). The free plan gives 50 tasks a day (was 10 by default).
+- 40 more tools, translated into the 8 site languages.
+- Calculators: online calculator (safe sum parser with %, powers, roots, trigonometry), mortgage, SIP, calories (BMR/TDEE), body fat, ovulation, sleep cycles, timesheet hours, speed-distance-time, electricity cost, Ohm's law, quadratic equations, area, volume, right triangles, permutations and combinations, paint, Hijri and Bangla (Bangabda) date converters, decimal hours, logarithms, stopwatch, countdown and Pomodoro timers.
+- Data: CSV and JSON to real Excel .xlsx files, Excel to CSV and JSON, CSV to XML and YAML, XML to CSV, CSV filter, splitter, merger and validator, HTML table to CSV, JSON viewer and path query, CSV to vCard contacts and back.
+
 ## 3.26.1 (4 December 2026)
 
 - The "Install app" button moved from the top menu to the footer, as a card that explains what installing does. On phones the button runs the full width.

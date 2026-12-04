@@ -192,7 +192,7 @@ function sitemap_xml(): void
 function llms_txt(): void
 {
     header('Content-Type: text/plain; charset=utf-8');
-    echo "# Agints\n\n> Agints (agints.tech) is a set of " . count(tools()) . " free everyday tools for documents and photos that run entirely in the web browser. Files are never uploaded to a server. No account is needed for the free plan (" . free_limit() . " tasks a day); Pro is unlimited.\n\n";
+    echo "# Agints\n\n> Agints (agints.tech) is a set of " . tool_total() . " free everyday tools for documents and photos that run entirely in the web browser. Files are never uploaded to a server. No account is needed for the free plan (" . free_limit() . " tasks a day); Pro is unlimited.\n\n";
     echo "Agints works on phones and computers, can be installed as an app, works offline after the first visit, and is open source (https://github.com/bashir-hasan/agints). It was built by Md Bashir Hasan Saikat.\n\n## Tools\n\n";
     foreach (tools() as $s => $t) echo '- [' . $t[0] . '](' . url(tool_url($s)) . '): ' . $t[4] . "\n";
     echo "\n## Guides\n\n";

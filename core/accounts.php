@@ -4,7 +4,9 @@
 // Files are never sent to the server.
 
 /* ---------- Plans ---------- */
-function free_limit(): int { return max(1, (int)cfg('free_daily_limit', 10)); }
+function free_limit(): int { return max(1, (int)cfg('free_daily_limit', 50)); }
+/* Every tool on the site: the main tools plus the tool kit. */
+function tool_total(): int { return count(tools()) + (function_exists('kit_tools') ? count(kit_tools()) : 0); }
 
 /* ---------- Invite friends ----------
    Each friend who signs up with your link and confirms their email gives you both extra free tasks every day. */
@@ -38,19 +40,20 @@ function plans(): array
 {
     $p = [
         'free' => ['name' => 'Free', 'price' => '$0', 'per' => 'forever', 'blurb' => 'Try every tool, no account needed.', 'features' => [
+            'All ' . tool_total() . ' tools',
             free_limit() . ' free tasks a day',
             'Up to 3 files at a time',
-            'All ' . count(tools()) . ' tools',
             'No account needed',
             'Files never leave your device',
         ]],
         'pro' => ['name' => 'Pro', 'price' => (string)cfg('price_pro', '$4'), 'per' => 'per month', 'blurb' => 'For people who use it every day.', 'features' => [
+            'All ' . tool_total() . ' tools',
             'Unlimited tasks',
             'Batch mode: any number of files at once',
-            'All ' . count(tools()) . ' tools',
             'Files never leave your device',
         ]],
         'business' => ['name' => 'Business', 'price' => (string)cfg('price_business', '$19'), 'per' => 'per month', 'blurb' => 'For organisations that collect documents.', 'features' => [
+            'All ' . tool_total() . ' tools',
             'Everything in Pro',
             'Put Agints tools inside your own website (embed)',
             'Up to 5 websites, controlled by you',
