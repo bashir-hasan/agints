@@ -187,16 +187,7 @@ snapBtn.addEventListener('click', () => {
     if (!reduce) { stage.animate([{ filter: 'brightness(2.2)' }, { filter: 'brightness(1)' }], { duration: 260 }); }
   }, 'image/png');
 });
-/* ---------- tabs: Camera effects / Games ---------- */
+/* Games moved to their own page */
+if (location.hash === '#games') location.replace('/games');
 const V = document.querySelector('script[src*="app.js"]')?.src.split('v=')[1] || '1';
-function tab(name) {
-  document.querySelectorAll('[data-tab]').forEach(t => { const on = t.dataset.tab === name; t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1; document.getElementById('pane-' + t.dataset.tab).hidden = !on; });
-  if (name === 'games') { if (running) { stopCamera(); startBtn.hidden = false; startBtn.textContent = 'Resume camera'; } }
-  history.replaceState(null, '', name === 'games' ? '#games' : location.pathname);
-}
-document.querySelectorAll('[data-tab]').forEach(t => {
-  t.addEventListener('click', () => tab(t.dataset.tab));
-  t.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const o = t.dataset.tab === 'cam' ? 'games' : 'cam'; tab(o); document.getElementById('tab-' + o).focus(); } });
-});
-if (location.hash === '#games') tab('games');
 if (!navigator.mediaDevices?.getUserMedia) { startBtn.disabled = true; msg.textContent = 'This browser cannot use the camera. Try Chrome, Edge, Safari or Firefox.'; }

@@ -2,33 +2,63 @@
 $u = usage(); $n = array_sum($u['done']);
 $tints = ['pdf' => 't1', 'photos' => 't3', 'work' => 't2', 'access' => 't5'];
 ?>
-<section class="v3hero"><div class="wrap grid">
-  <div class="rise">
-    <span class="chipline"><span class="dot" aria-hidden="true"></span> <?= count(tools()) ?> free tools · no sign-up · works offline</span>
-    <h1>Your files stay <span class="scrib">yours<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 Q 60 2 110 10 T 197 7" stroke="#ffc83d" stroke-width="6" fill="none" stroke-linecap="round"/></svg></span>.<br>Always.</h1>
-    <p class="lead">Sign, compress, redact, protect and convert PDFs and photos right in your browser. Most free tool sites upload your passport or payslip to their servers. Agints never does.</p>
-    <div class="v3ctas">
-      <a class="btn coral lg" href="#tools">Pick a tool</a>
-      <?php if (demo_on()): ?><a class="btn ghost lg" href="/demo">Try the live demo</a><?php else: ?><a class="btn ghost lg" href="/privacy">How it stays private</a><?php endif; ?>
-    </div>
-    <ul class="stdchips" aria-label="Built for">
-      <li>No uploads</li><li>Works offline</li><li>WCAG 2.2 AA target</li><li>Open source</li><?php if ($n >= 100): ?><li><a href="/stats"><?= number_format($n) ?> tasks done</a></li><?php endif; ?>
-    </ul>
+<?php
+$kitN = count(kit_tools()); $allN = $kitN + count(tools());
+$byCat = kit_by_cat(); $cats = kit_cats();
+$top = $u['opens']; arsort($top);
+$most = array_slice(array_keys($top), 0, 5);
+foreach (['compress-pdf', 'sign-pdf', 'image-converter', 'remove-background', 'passport-photo'] as $d) if (count($most) < 5 && !in_array($d, $most, true)) $most[] = $d;
+$favs = tools();
+?>
+<section class="ah" data-home><div class="wrap ah-grid">
+  <div class="ah-main">
+    <span class="ah-pill"><span class="dot" aria-hidden="true"></span> Nothing uploaded</span>
+    <h1>Your files stay <span class="ah-accent">yours.</span></h1>
+    <p class="ah-sub"><?= $allN ?> free tools for PDFs, photos and everyday jobs. Everything runs on this device.</p>
+    <section class="ah-drop" aria-label="Drop anything" data-drop tabindex="0" role="button">
+      <span class="ah-plus" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+      <h2>Drop anything</h2>
+      <p>A PDF, photo or file. We suggest the right tools. Nothing leaves this device.</p>
+      <div class="ah-hints" data-drop-hints><span>PDF → Compress · Sign · Word</span><span>Photo → Background · Passport</span></div>
+      <input type="file" hidden data-drop-input>
+    </section>
+    <div class="ah-suggest" data-drop-out hidden aria-live="polite"></div>
   </div>
-  <div class="stage rise" style="animation-delay:.15s" aria-hidden="true">
-    <div class="phone">
-      <div class="doc"><b>PDF</b> lease-2026.pdf<i></i><i></i><div class="sig">B. Hasan</div></div>
-      <div class="ok">Signed on this device</div>
-    </div>
-    <div class="path"></div><div class="packet"></div>
-    <div class="server">their<br>server</div>
-    <div class="zero">0 bytes<small>sent to any server</small></div>
-  </div>
-</div></section>
+  <aside class="ah-side">
+    <section class="ah-block">
+      <div class="ah-h"><h2>★ Your tools</h2><button type="button" class="ah-link" data-fav-edit>Edit</button></div>
+      <div class="ah-favs" data-favs>
+        <?php foreach (['compress-pdf', 'sign-pdf', 'remove-background', 'beam'] as $s): ?><a href="<?= e(tool_url($s)) ?>" class="ah-fav"><span class="ah-ic g-<?= e(tool_meta($s)[0]) ?>"><?= tool_icon($s) ?></span><span><?= e(t($favs[$s][0])) ?></span></a><?php endforeach; ?>
+      </div>
+      <p class="ah-note" data-favs-note>Tap ☆ on any tool to keep it here. Saved in this browser only.</p>
+    </section>
+    <section class="ah-block" data-recent-box hidden>
+      <div class="ah-h"><h2>Recent</h2><button type="button" class="ah-link" data-recent-clear>Clear</button></div>
+      <div class="ah-recent" data-recent></div>
+    </section>
+    <a class="ah-puzzle" href="/games">
+      <span class="ah-pz-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 10v4M5 12h4M15 11h.01M18 13h.01"/></svg></span>
+      <span class="ah-pz-t"><b>Today's puzzles</b><span>Five · Crowns · Zip · Sun &amp; Moon</span></span>
+      <span class="ah-pz-go">Play</span>
+    </a>
+  </aside>
+</div>
 
-<div class="marquee" aria-hidden="true"><div>
-  <?php for ($k = 0; $k < 2; $k++) foreach (tools() as $t): ?><span><?= e($t[0]) ?></span><?php endforeach; ?>
-</div></div>
+<div class="wrap ah-lower">
+  <section class="ah-block">
+    <div class="ah-h"><h2>Browse by job</h2><a class="ah-link" href="<?= e(lurl('/tools')) ?>">All <?= $allN ?> tools</a></div>
+    <div class="ah-jobs">
+      <a class="ah-job" href="#tools"><b class="n c-main"><?= count(tools()) ?></b><b>Main tools</b><span>PDF, photos, scanner, invoice</span></a>
+      <?php $ci = 0; foreach ($cats as $k => [$cn, $cic, $cp]): if (empty($byCat[$k])) continue; ?><a class="ah-job" href="<?= e(lurl('/tools/c/' . $k)) ?>"><b class="n c-<?= e($k) ?>"><?= count($byCat[$k]) ?></b><b><?= e($cn) ?></b><span><?= e($cp) ?></span></a><?php endforeach; ?>
+    </div>
+  </section>
+  <section class="ah-block">
+    <div class="ah-h"><h2>Most used</h2><a class="ah-link" href="/stats">Live numbers</a></div>
+    <ol class="ah-most">
+      <?php foreach ($most as $i => $s): ?><li><a href="<?= e(tool_url($s)) ?>"><span class="r"><?= $i + 1 ?></span><span class="ah-ic sm g-<?= e(tool_meta($s)[0]) ?>"><?= tool_icon($s, 18) ?></span><span class="nm"><?= e(t($favs[$s][0])) ?></span><span class="go" aria-hidden="true">›</span></a></li><?php endforeach; ?>
+    </ol>
+  </section>
+</div></section>
 
 <?php if (demo_on()): ?>
 <section class="wrap" style="padding-top:36px"><div class="demohero reveal">
@@ -40,7 +70,7 @@ $tints = ['pdf' => 't1', 'photos' => 't3', 'work' => 't2', 'access' => 't5'];
 <section class="v3tools" id="tools"><div class="wrap">
   <div class="head">
     <h2>Every tool runs on your device.</h2>
-    <div class="tsearch"><label for="tool-q" class="sr">Search tools</label><input id="tool-q" type="search" placeholder="Search tools… (press / )" autocomplete="off" data-toolq aria-describedby="tool-q-n"><span class="sr" id="tool-q-n" aria-live="polite" data-toolq-n></span></div>
+    <div class="tsearch"><label for="tool-q" class="sr">Search tools</label><input id="tool-q" type="search" placeholder="Search tools…" autocomplete="off" data-toolq aria-describedby="tool-q-n"><span class="sr" id="tool-q-n" aria-live="polite" data-toolq-n></span></div>
     <div class="filters" role="group" aria-label="Filter tools">
       <button type="button" aria-pressed="true" data-filter="">All</button>
       <?php foreach (tool_groups() as $k => $label): ?><button type="button" aria-pressed="false" data-filter="<?= e($k) ?>"><?= e($label) ?></button><?php endforeach; ?>
@@ -88,9 +118,9 @@ $tints = ['pdf' => 't1', 'photos' => 't3', 'work' => 't2', 'access' => 't5'];
   <div class="darkband reveal" style="background:#0a0b10">
     <div>
       <span class="newtag">New · Agints Lab</span>
-      <h2>See your own X-ray. Then play a game.</h2>
-      <p>Turn on your camera for an X-ray effect with bones that follow you, plus heat vision, night vision and an ASCII camera. Or relax with 2048, Snake, Memory match and Tic-tac-toe. All on your device, nothing uploaded.</p>
-      <div class="v3ctas" style="margin-top:18px"><a class="btn coral" href="/lab">Try the X-ray camera</a><a class="btn ghost" style="color:#fff;box-shadow:inset 0 0 0 1.5px #fff" href="/lab#games">Play games</a></div>
+      <h2>See your own X-ray.</h2>
+      <p>Turn on your camera for an X-ray effect with bones that follow you, plus heat vision, night vision and an ASCII camera. All on your device, nothing uploaded.</p>
+      <div class="v3ctas" style="margin-top:18px"><a class="btn coral" href="/lab">Try the X-ray camera</a><a class="btn ghost" style="color:#fff;box-shadow:inset 0 0 0 1.5px #fff" href="/games">Play games</a></div>
     </div>
     <div aria-hidden="true" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:300px;justify-self:center">
       <?php foreach ([2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4] as $v): ?><span style="aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font:800 1.05rem Bricolage,sans-serif;background:<?= ['2' => '#efe6d8', '4' => '#ede0c8', '8' => '#f2b179', '16' => '#f59563', '32' => '#f67c5f', '64' => '#f65e3b'][(string)$v] ?? '#edc850' ?>;color:#2a241e"><?= $v ?></span><?php endforeach; ?>

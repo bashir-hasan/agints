@@ -153,6 +153,7 @@ function page_tool(string $slug): void
     $all = tools();
     if (!isset($all[$slug])) abort(404);
     [$name, $industry, $icon, , $blurb, , $scripts] = $all[$slug];
+    $GLOBALS['__tool'] = '/' . $slug;
     stat_hit($slug);
     render('tools/' . $slug, ['title' => $name, 'desc' => $blurb, 'industry' => $industry, 'icon' => $icon, 'slug' => $slug, 'scripts' => $scripts]);
 }

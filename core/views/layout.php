@@ -17,7 +17,7 @@ if ($isTool) {
 }
 ?>
 <!doctype html>
-<html lang="<?= e(lang()) ?>" dir="<?= e(lang_dir()) ?>">
+<html lang="<?= e(lang()) ?>" dir="<?= e(lang_dir()) ?>" data-v="<?= e(APP_VERSION) ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -55,16 +55,17 @@ if ($isTool) {
 <?php if (($gsv = (string)cfg('gsc_verify', '730Z00RtcfkFVKwnbnW-QgBwmKj-Xk49vMtvD_FJFv0')) !== ''): ?><meta name="google-site-verification" content="<?= e($gsv) ?>">
 <?php endif; ?><link rel="stylesheet" href="/assets/css/app.css?v=<?= asset_v() ?>">
 <?php if (lang() !== 'en'): ?><script src="/assets/js/i18n.js?v=<?= asset_v() ?>"></script>
-<?php endif; ?><script src="/assets/js/app.js?v=<?= asset_v() ?>" defer></script>
+<?php endif; ?><script src="/assets/js/app.js?v=<?= asset_v() ?>" defer></script><script src="/assets/js/search.js?v=<?= asset_v() ?>" defer></script>
 <?php foreach (($scripts ?? []) as [$src, $module]): $src .= str_starts_with($src, '/assets/js/') ? '?v=' . asset_v() : ''; ?>
 <?php if ($module): ?><script type="module" src="<?= e($src) ?>"></script><?php else: ?><script src="<?= e($src) ?>" defer></script><?php endif; ?>
 <?php endforeach; ?>
 </head>
-<body<?= !empty($bodyClass) ? ' class="' . e($bodyClass) . '"' : '' ?>>
+<body<?= !empty($bodyClass) ? ' class="' . e($bodyClass) . '"' : '' ?><?= !empty($GLOBALS['__tool']) ? ' data-tool="' . e($GLOBALS['__tool']) . '"' : '' ?><?= empty($bare) ? ' data-tabbar' : '' ?>>
 <a class="skip" href="#main"><?= e(t('Skip to content')) ?></a>
 <?php if (empty($bare)): ?>
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="Agints home"><span class="mark" aria-hidden="true"><i></i></span>agints</a>
+  <span class="safe-pill"><span class="dot" aria-hidden="true"></span> <?= e(t('Nothing uploaded')) ?></span>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu" data-menu><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <nav class="nav" id="nav" aria-label="Main">
     <a href="<?= e(lurl('/tools')) ?>"<?= str_starts_with($GLOBALS['__path'] ?? '', '/tools') ? ' class="on" aria-current="page"' : '' ?>><?= e(t('Tools')) ?></a>
@@ -80,7 +81,12 @@ if ($isTool) {
       <?php else: ?><a href="/login"><?= e(t('Log in')) ?></a><a href="/signup" class="btn sm coral"><?= e(t('Start free')) ?></a><?php endif; ?>
     <?php endif; ?>
     <a href="#" class="btn sm" data-install hidden>Install app</a>
+    <div class="nav-extra">
+      <button type="button" class="navlink" data-theme-toggle><?= e(t('Dark or light mode')) ?></button>
+      <div class="nav-langs" translate="no" aria-label="<?= e(t('Language')) ?>"><?php foreach (langs() as $lc => [$ln]): ?><a href="<?= e(lang_url($lc, page_translated() ? null : '/tools')) ?>" hreflang="<?= e($lc) ?>" lang="<?= e($lc) ?>"<?= $lc === lang() ? ' aria-current="true"' : '' ?>><?= e($ln) ?></a><?php endforeach; ?></div>
+    </div>
   </nav>
+  <button class="theme-btn search-btn" type="button" data-search-open aria-label="Search tools (/)" title="Search tools (/)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
   <details class="langmenu"><summary class="theme-btn" aria-label="<?= e(t('Language')) ?>: <?= e(langs()[lang()][0]) ?>" title="<?= e(t('Language')) ?>"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span class="langcode"><?= e(strtoupper(lang())) ?></span></summary>
     <div class="langlist" translate="no"><?php $lp = page_translated() ? null : '/tools'; foreach (langs() as $lc => [$ln]): ?><a href="<?= e(lang_url($lc, $lp ?? null)) ?>" hreflang="<?= e($lc) ?>" lang="<?= e($lc) ?>"<?= $lc === lang() ? ' aria-current="true"' : '' ?>><?= e($ln) ?></a><?php endforeach; ?></div>
   </details>
@@ -131,6 +137,14 @@ if ($isTool) {
 <?php if (empty($bare)): ?><footer><div class="wrap">
   <div><strong>Agints</strong> · <?= e(t('Everyday tools that never upload your files')) ?> · <?= e(t('No sign-up, no ads.')) ?></div>
   <div><a href="<?= e(lurl('/tools')) ?>"><?= e(t('All tools')) ?></a><a href="/about"><?= e(t('About')) ?></a><a href="/blog"><?= e(t('Blog')) ?></a><a href="/pricing">Pricing</a><?php if (demo_on()): ?><a href="/demo">Demo</a><?php endif; ?><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a><a href="/games">Games</a><a href="/extension">Browser extension</a><a href="/accessibility">Accessibility</a><a href="/changelog">What's new</a><a href="/stats">Usage</a><a href="https://github.com/bashir-hasan/agints" rel="noopener">Source code</a></div>
-</div></footer><?php endif; ?>
+</div></footer>
+<?php $rp = $GLOBALS['__path'] ?? $reqPath; $acc = accounts_on() ? (current_user() ? '/account' : '/login') : '/pricing'; $tab = fn($on) => $on ? ' class="on" aria-current="page"' : ''; ?>
+<nav class="tabbar" aria-label="<?= e(t('Quick links')) ?>">
+  <a href="<?= e(lurl('/')) ?>"<?= $tab($rp === '/' || $rp === '') ?>><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg><span><?= e(t('Home')) ?></span></a>
+  <a href="<?= e(lurl('/tools')) ?>"<?= $tab(str_starts_with($rp, '/tools') || !empty($GLOBALS['__tool'])) ?>><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span><?= e(t('Tools')) ?></span></a>
+  <button type="button" class="tab-fab" data-search-open aria-label="<?= e(t('Search tools')) ?>"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+  <a href="/games"<?= $tab($rp === '/games') ?>><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg><span><?= e(t('Games')) ?></span></a>
+  <a href="<?= e($acc) ?>"<?= $tab(in_array($rp, ['/account', '/login', '/pricing'], true)) ?>><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 14.5-4 16 0"/></svg><span><?= e(accounts_on() ? t('Account') : t('Pricing')) ?></span></a>
+</nav><?php endif; ?>
 </body>
 </html>

@@ -17,11 +17,11 @@ tr_start();
 if ($path !== '/sw.js') security_headers();
 
 $routes = [
-    ['GET', '/', fn() => render('home', ['title' => null])],
+    ['GET', '/', fn() => render('home', ['title' => null, 'scripts' => [['/assets/js/home.js', true]]])],
     ['GET', '/(' . implode('|', array_map('preg_quote', array_keys(tools()))) . ')', 'page_tool'],
     ['GET', '/tools', fn() => page_kit_index()],
     ['GET', '/i18n/(es|fr|de|hi|bn|ar|zh|ja)\.json', 'i18n_json'],
-    ['GET', '/tools/index\.json', function () { header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: public, max-age=3600'); echo kit_index_json(); }],
+    ['GET', '/tools/index\.json', function () { set_lang((string)($_GET['l'] ?? 'en')); header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: public, max-age=3600'); echo kit_index_json(); }],
     ['GET', '/tools/c/([a-z]+)', 'page_kit_index'],
     ['GET', '/tools/([a-z0-9-]+)', 'page_kit_tool'],
     ['GET', '/games', fn() => render('games', ['title' => 'Games: daily puzzles and quick classics', 'desc' => 'Free daily puzzles (a word game, Crowns, Zip, Sun & Moon) plus Block drop, Colour sort, 2048, Snake and more. No sign-up, no ads, works on phone and computer.', 'scripts' => [['/assets/js/games.js', true]]])],

@@ -5,7 +5,7 @@
   </div>
   <div class="ksearch">
     <label for="ksq" class="sr-only"><?= e(t('Search tools')) ?></label>
-    <input id="ksq" type="search" data-ksearch placeholder="<?= e(t('Search {n} tools…', ['n' => $count])) ?>" autocomplete="off" data-index="<?= e(lurl('/tools/index.json')) ?>">
+    <input id="ksq" type="search" data-ksearch placeholder="<?= e(t('Search {n} tools…', ['n' => $count])) ?>" autocomplete="off" data-index="/tools/index.json?l=<?= e(lang()) ?>&amp;v=<?= e(APP_VERSION) ?>">
     <div class="kresults" data-kresults aria-live="polite" hidden></div>
   </div>
   <div class="kfav" data-kfav hidden><h2 class="small"><?= e(t('Your favourites')) ?></h2><div class="kchips" data-kfav-list></div></div>

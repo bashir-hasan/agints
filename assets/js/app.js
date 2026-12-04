@@ -275,7 +275,7 @@ document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.addEventListen
     if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
     if (document.querySelector('.gamebox:focus, .gamebox :focus')) return; // games use their own keys
     if (e.key === '?') { e.preventDefault(); open('keys'); return; }
-    if (e.key === '/') { e.preventDefault(); if (q) { q.focus(); q.select(); } else location.href = '/#tools'; return; }
+    if (e.key === '/') { e.preventDefault(); if (window.agintsSearch) window.agintsSearch(); else if (q) { q.focus(); q.select(); } else location.href = '/tools'; return; }
     if (e.key === 'g') { g = Date.now(); return; }
     if (Date.now() - g < 1200) {
       const to = { h: '/', t: '/#tools', g: '/games', p: '/pricing', a: '/account' }[e.key]; g = 0;

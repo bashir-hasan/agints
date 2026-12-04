@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.19.0 (4 December 2026)
+
+- New home page, built from the mobile redesign and adapted for desktop: "Drop anything" (drop, choose or paste a file and get the right tools, then it opens in the tool you pick without being uploaded), your starred tools, recently used tools, browse by job with live counts, most used tools and today's puzzles.
+- Phones get a bottom bar: Home, Tools, Search, Games and Account. The header shows "Nothing uploaded"; language and dark mode moved into the menu.
+- A search sheet on every page (the search button, the bottom bar or the / key) with category filters, your tools and recent searches.
+- Every tool page has a star (keep it on the home page) and a share button.
+- Lab no longer has a Games tab; games live on /games, and old /lab#games links go there.
+- Tool search on other languages now shows translated tool names.
+
 ## 3.18.0 (4 December 2026)
 
 - 36 new image tools, all working on the device and translated into the 8 site languages: PNG, JPG, WebP, SVG, GIF and BMP converters; a favicon generator (favicon.ico plus app icons, as a ZIP); crop to a shape, rotate, flip, make square (blurred or coloured background), borders, rounded corners and circle crop; text, watermarks and memes; black and white, sepia, invert, brightness/contrast/saturation, blur, pixelate and sharpen; removing a plain background and filling transparency; image info, a colour picker, a colour palette, ASCII art, splitting into a grid (ZIP) and changing the DPI of a JPG or PNG without touching the pixels; a placeholder image maker.

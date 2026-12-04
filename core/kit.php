@@ -61,7 +61,8 @@ function kit_index_json(): string
 {
     $out = [];
     foreach (kit_tools() as $slug => $t) $out[] = [$slug, t($t[0]), t($t[1]), $t[4]];
-    foreach (tools() as $slug => $t) $out[] = ['/' . $slug, t($t[0]), t($t[4]), 'main'];
+    $map = ['pdf' => 'pdf', 'photos' => 'images'];
+    foreach (tools() as $slug => $t) { $g = tool_meta($slug)[0]; $out[] = ['/' . $slug, t($t[0]), t($t[4]), $map[$g] ?? 'main', tool_meta($slug)[1], $g]; }
     return json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 }
 
@@ -82,6 +83,7 @@ function page_kit_tool(string $slug): void
     if (!kit_valid($slug)) abort(404);
     $GLOBALS['__translated'] = true;
     [$name, $blurb, $kind, $cfg, $cat] = kit_tools()[$slug];
+    $GLOBALS['__tool'] = $slug;
     stat_hit($slug);
     $related = array_slice(array_keys(array_filter(kit_by_cat()[$cat], fn($k) => $k !== $slug, ARRAY_FILTER_USE_KEY)), 0, 60);
     // Show the closest neighbours: tools whose slug shares a word, then the rest of the category.
