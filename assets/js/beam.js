@@ -6,7 +6,7 @@ const HIGH = 10 * 1024 * 1024, LOW = 4 * 1024 * 1024; // keep the connection bus
 const ui = { start: $('[data-start]'), wait: $('[data-wait]'), join: $('[data-join]'), live: $('[data-live]'), status: $('[data-status]'), code: $('[data-code]'), qr: $('[data-qr]'), safety: $('[data-safety]'), inbox: $('[data-inbox]'), outbox: $('[data-outbox]') };
 let pc = null, dc = null, room = null, polling = false;
 
-const show = (k) => ['start', 'wait', 'join', 'live'].forEach(x => { ui[x].hidden = x !== k; });
+const show = (k) => { ['start', 'wait', 'join', 'live'].forEach(x => { ui[x].hidden = x !== k; }); const n = $('[data-startnote]'); if (n) n.hidden = k !== 'start'; if (k !== 'join') stopScan(); };
 const status = (t, bad) => { ui.status.textContent = t; ui.status.className = 'out' + (bad ? ' bad' : ''); };
 const fmt = (c) => c.slice(0, 4) + '-' + c.slice(4);
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
@@ -73,11 +73,13 @@ $('[data-share]')?.addEventListener('click', () => { if (navigator.share) naviga
 if (!navigator.share) $('[data-share]')?.remove();
 
 // ---- receiving: join with a code ----
-$('[data-receive]').addEventListener('click', () => { show('join'); $('[data-codein]').focus(); });
-$('[data-joinform]').addEventListener('submit', async (e) => {
-  e.preventDefault();
+$('[data-receive]').addEventListener('click', () => { show('join'); if (canScan) startScan(); else { $('[data-scanhint]').hidden = false; $('[data-scan]').hidden = true; $('[data-codein]').focus(); } });
+$('[data-joinform]').addEventListener('submit', (e) => { e.preventDefault(); join(); });
+let joining = false;
+async function join() {
+  if (joining) return; joining = true; stopScan();
   const code = $('[data-codein]').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (!/^[A-Z2-9]{8}$/.test(code)) { status('The code has 8 letters and numbers, like ABCD-2345.', true); return; }
+  if (!/^[A-Z2-9]{8}$/.test(code)) { joining = false; status('The code has 8 letters and numbers, like ABCD-2345.', true); return; }
   try {
     status('Joining…'); const r = await api({ a: 'join', code }); room = { code, token: r.token, role: 'b' };
     makePc(r.ice); pc.addEventListener('datachannel', (ev) => wire(ev.channel));
@@ -86,10 +88,33 @@ $('[data-joinform]').addEventListener('submit', async (e) => {
     if (!offer) throw new Error('none');
     await pc.setRemoteDescription({ type: 'offer', sdp: offer }); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc);
     await api({ a: 'answer', code, token: room.token, sdp: pc.localDescription.sdp }); status('Connecting…');
-  } catch (e) { status(e.message === 'none' ? 'No room with that code. It may have expired (codes last 15 minutes).' : e.message === 'taken' ? 'Someone already joined this room. Ask for a new code.' : e.message === 'slow' ? 'Too many tries. Wait a few minutes.' : 'Could not join. Check the code and your connection.', true); }
-});
+  } catch (e) { joining = false; status(e.message === 'none' ? 'No room with that code. It may have expired (codes last 15 minutes).' : e.message === 'taken' ? 'Someone already joined this room. Ask for a new code.' : e.message === 'slow' ? 'Too many tries. Wait a few minutes.' : 'Could not join. Check the code and your connection.', true); }
+}
 $('[data-back]').addEventListener('click', () => { show('start'); status(''); });
-if (/^#[A-Za-z2-9]{8}$/.test(location.hash)) { show('join'); $('[data-codein]').value = fmt(location.hash.slice(1).toUpperCase()); history.replaceState(null, '', '/beam'); }
+
+// ---- scanning the other device's QR code with this camera ----
+const canScan = 'BarcodeDetector' in window && !!navigator.mediaDevices?.getUserMedia;
+let stream = null, scanTimer = 0;
+function stopScan() { clearInterval(scanTimer); scanTimer = 0; if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } const c = $('[data-cam]'); if (c) c.hidden = true; const b = $('[data-scan]'); if (b && canScan) b.hidden = false; }
+function codeFrom(text) {
+  const t = String(text || '').trim(); let m = t.match(/[#/]([A-Za-z2-9]{8})\s*$/) || t.match(/^([A-Za-z2-9]{4})-?([A-Za-z2-9]{4})$/);
+  if (!m) return null; return (m[2] ? m[1] + m[2] : m[1]).toUpperCase();
+}
+async function startScan() {
+  if (!canScan) return;
+  let det; try { const f = await BarcodeDetector.getSupportedFormats(); if (!f.includes('qr_code')) throw 0; det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { $('[data-scanhint]').hidden = false; $('[data-scan]').hidden = true; return; }
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); }
+  catch (e) { status('The camera is not available. Allow camera access, or type the code instead.', true); return; }
+  const v = $('[data-video]'); v.srcObject = stream; await v.play().catch(() => {});
+  $('[data-cam]').hidden = false; $('[data-scan]').hidden = true; status('Point the camera at the QR code on the other device.');
+  scanTimer = setInterval(async () => {
+    if (!stream || v.readyState < 2) return;
+    try { const found = await det.detect(v); for (const f of found) { const c = codeFrom(f.rawValue); if (c) { if (navigator.vibrate) navigator.vibrate(60); $('[data-codein]').value = fmt(c); stopScan(); join(); return; } } } catch (e) {}
+  }, 250);
+}
+$('[data-scan]').addEventListener('click', startScan);
+$('[data-scanstop]').addEventListener('click', () => { stopScan(); $('[data-codein]').focus(); });
+if (!canScan) { $('[data-scan]').hidden = true; }
 
 // How the devices are connected: same network (fastest), directly over the internet, or through a relay server.
 async function route() {
@@ -157,11 +182,22 @@ async function pump() {
   }
   sending = false;
 }
-function sendFiles(files) { for (const file of files) queue.push({ file, ui: row(ui.outbox, file.name, file.size) }); pump(); }
-const drop = $('[data-sendpick]'), fin = drop.querySelector('input');
+function sendFiles(files) {
+  files = files.filter(f => f && f.size >= 0); if (!files.length) return;
+  if (!dc || dc.readyState !== 'open') { status('Not connected yet. Connect the two devices first, then add files.', true); return; }
+  for (const file of files) queue.push({ file, ui: row(ui.outbox, file.name || 'file', file.size) });
+  status(files.length === 1 ? 'Sending…' : 'Sending ' + files.length + ' files…');
+  pump();
+}
+const drop = $('[data-sendpick]'), fin = $('[data-anyfile]'), min = $('[data-mediafile]');
+// Read the chosen files once, then clear the picker so the same file can be picked again.
+// Some phones fire "input" but not "change" after picking from the gallery, so both are handled.
+const picked = (inp) => { const list = [...(inp.files || [])]; if (!list.length) return; inp.value = ''; sendFiles(list); };
+for (const inp of [fin, min]) { inp.addEventListener('change', () => picked(inp)); inp.addEventListener('input', () => picked(inp)); }
 drop.addEventListener('click', (e) => { if (e.target !== fin) fin.click(); });
 drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fin.click(); } });
-fin.addEventListener('change', () => { sendFiles([...fin.files]); fin.value = ''; });
+$('[data-pickmedia]').addEventListener('click', () => min.click());
+$('[data-pickfiles]').addEventListener('click', () => fin.click());
 ['dragover', 'dragenter'].forEach(t => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', (e) => sendFiles([...e.dataTransfer.files]));
@@ -188,3 +224,5 @@ function onMessage(ev) {
   }
 }
 window.addEventListener('beforeunload', (e) => { if (sending || inc) { e.preventDefault(); e.returnValue = ''; } });
+// Opened from a scanned QR code or a shared link: connect straight away.
+if (/^#[A-Za-z2-9]{8}$/.test(location.hash)) { show('join'); $('[data-codein]').value = fmt(location.hash.slice(1).toUpperCase()); history.replaceState(null, '', location.pathname); join(); }

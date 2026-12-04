@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.21.1 (4 December 2026)
+
+- Beam: either device can show a QR code and the other scans it. "Scan or type a code" opens the camera and connects as soon as it reads the code (Chrome on Android and other browsers that can read QR codes). Elsewhere, the phone's own camera app works: the link now connects straight away.
+- Beam: new "Photos & videos" and "Other files" buttons. The photo picker now shows videos too, picked files are added reliably on phones that only report the pick late, and you get a clear message if the devices are not connected yet.
+
 ## 3.21.0 (4 December 2026)
 
 - 23 new design tools, translated into the 8 site languages: colour converter (HEX, RGB, HSL, HSV, CMYK, names), HEX to RGB, RGB to HEX, colour picker, WCAG contrast checker, tints and shades (50 to 950), palette generator (complementary, analogous, triadic, split, square, monochrome), random colours, colour mixer, colour name finder, colour blindness simulator, CSS gradient, box shadow, text shadow, border radius, frosted glass and filter generators, fluid font size (clamp), PX to REM, type scale, golden ratio, SVG optimizer and SVG to CSS background.
