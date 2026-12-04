@@ -129,4 +129,29 @@ export default {
     for (const set of Object.values(DIGITS)) [...set].forEach((d, i) => { map[d] = to[i]; });
     return s.replace(/[0-9০-৯०-९٠-٩۰-۹０-９]/g, (d) => map[d] || d);
   },
+  revwords(s, o) { return lines(s).map(l => { const w = l.split(/(\s+)/).filter(x => x !== ''); const words = w.filter(x => !/^\s+$/.test(x)).reverse(); let k = 0; return w.map(x => /^\s+$/.test(x) ? x : words[k++]).join(''); }).join('\n'); },
+  shufwords(s, o) { const r = (n) => { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }; const mix = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = r(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    if (o.mode === 'letters') return s.replace(/\p{L}{4,}/gu, (w) => w[0] + mix([...w.slice(1, -1)]).join('') + w[w.length - 1]);
+    return o.mode === 'lines' ? lines(s).map(l => mix(l.split(/\s+/).filter(Boolean)).join(' ')).join('\n') : mix(s.split(/\s+/).filter(Boolean)).join(' '); },
+  syllables(s, _, T) { const ws = words(s).filter(w => /[a-z]/i.test(w)); if (!ws.length) return { table: { head: [], rows: [] } };
+    const rows = [...new Set(ws.map(w => w.toLowerCase()))].slice(0, 500).map(w => [w, syl(w)]), total = ws.reduce((a, w) => a + syl(w), 0);
+    return { table: { head: [T('Word'), T('Syllables')], rows }, note: T('Total') + ': ' + fmt(total) + ' ' + T('syllables in') + ' ' + fmt(ws.length) + ' ' + T('words') + ' · ' + T('Counted by English spelling rules, so a few words may be off by one.') }; },
+  multirep(s, o, T) { const pairs = String(o.rules || '').split('\n').map(l => l.split(/\s*(?:=>|→|\t)\s*/)).filter(p => p.length >= 2 && p[0] !== ''); let out = s, n = 0;
+    for (const [a, b] of pairs) { let re; try { re = new RegExp(o.regex ? a : (o.whole ? '\\b' + reEsc(a) + '\\b' : reEsc(a)), 'g' + (o.cs ? '' : 'i') + 'u'); } catch (e) { return { error: T('That pattern is not valid.') + ' ' + a }; } out = out.replace(re, (...m) => { n++; return o.regex ? b.replace(/\$(\d)/g, (_, d) => m[+d] ?? '') : b; }); }
+    return { text: out, pre: out, note: fmt(n) + ' ' + T('replacements') }; },
+  rmwords(s, o, T) { const list = String(o.words || '').split(/[\n,]+/).map(w => w.trim()).filter(Boolean); if (!list.length) return s;
+    const re = new RegExp('(^|[^\\p{L}\\p{N}_])(' + list.map(reEsc).join('|') + ')(?=$|[^\\p{L}\\p{N}_])', 'g' + (o.cs ? '' : 'i') + 'u'); let n = 0;
+    const out = s.replace(re, (m, pre) => { n++; return pre; }).replace(/[ \t]{2,}/g, ' ').replace(/ +([,.;:!?])/g, '$1').replace(/^[ \t]+|[ \t]+$/gm, '');
+    return { text: out, pre: out, note: fmt(n) + ' ' + T('words removed') }; },
+  piglatin(s) { return s.replace(/[A-Za-z]+/g, (w) => { const cap = /^[A-Z]/.test(w), l = w.toLowerCase(), m = l.match(/^([^aeiou]*(?:qu)?)(.*)$/); let r = !m[1] ? l + 'way' : m[2] ? m[2] + m[1] + 'ay' : l + 'ay'; return cap ? r[0].toUpperCase() + r.slice(1) : r; }); },
+  glitch(s, o) { const up = [...'̍̎̄̅̿̑̆̐͒͗͑̇̈̊͂̓̈́͊͋͌̃̂̌͐̀́̋̏̒̓̔̽̉ͣͤͥͦͧͨͩͪͫͬͭͮͯ̾͛͆̚'], down = [...'̖̗̘̙̜̝̞̟̠̤̥̦̩̪̫̬̭̮̯̰̱̲̳̹̺̻̼͇͈͉͍͎͓͔͕͖͙͚̣ͅ'], n = Math.max(1, Math.min(15, Number(o.level) || 4)), r = (a) => a[Math.floor(Math.random() * a.length)];
+    return [...s].map(c => /\s/.test(c) ? c : c + Array.from({ length: n }, () => r(up)).join('') + Array.from({ length: n }, () => r(down)).join('')).join(''); },
+  leet(s, o) { const basic = { a: '4', e: '3', i: '1', o: '0', s: '5', t: '7' }, adv = { a: '4', b: '8', c: '(', d: '|)', e: '3', g: '6', h: '#', i: '1', l: '|', o: '0', s: '$', t: '7', z: '2' }, m = o.level === 'adv' ? adv : basic;
+    if (o.back) { const rev = {}; for (const [k, v] of Object.entries(m)) rev[v] = k; return s.replace(/\|\)|[48(3#1|0$7265]/g, (c) => rev[c] || c); }
+    return s.replace(/[a-z]/gi, (c) => m[c.toLowerCase()] || c); },
+  sortwords(s, o) { let w = s.split(/[\s,]+/).filter(Boolean); if (o.unique) { const seen = new Set(); w = w.filter(x => { const k = x.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }); }
+    const col = new Intl.Collator(LANG, { numeric: true, sensitivity: 'base' }); w.sort(o.by === 'len' ? (a, b) => a.length - b.length || col.compare(a, b) : col.compare); if (o.desc) w.reverse(); return w.join(o.sep === 'line' ? '\n' : o.sep === 'comma' ? ', ' : ' '); },
+  combine([a, b], o, T) { const A = lines(a).map(x => x.trim()).filter(Boolean), B = lines(b).map(x => x.trim()).filter(Boolean); if (!A.length || !B.length) return { pre: T('Put one list in each box.'), text: '' };
+    const sep = o.sep === 'none' ? '' : o.sep === 'dash' ? '-' : ' ', out = []; for (const x of A) for (const y of B) { out.push(x + sep + y); if (o.both) out.push(y + sep + x); }
+    const res = out.slice(0, 20000).map(x => o.wrap === 'quotes' ? '"' + x + '"' : o.wrap === 'brackets' ? '[' + x + ']' : x).join('\n'); return { text: res, pre: res, note: fmt(out.length) + ' ' + T('combinations') }; },
 };

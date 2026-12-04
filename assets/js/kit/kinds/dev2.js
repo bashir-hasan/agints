@@ -110,7 +110,7 @@ const pick = (a) => a[rnd(a.length)];
 const KEYS = { 8: 'Backspace', 9: 'Tab', 13: 'Enter', 16: 'Shift', 17: 'Control', 18: 'Alt', 27: 'Escape', 32: 'Space', 37: 'ArrowLeft', 38: 'ArrowUp', 39: 'ArrowRight', 40: 'ArrowDown', 46: 'Delete' };
 let keyHandler = null;
 
-export default {
+const M = {
   yamljson(s, o, T) {
     if (!s.trim()) return '';
     try { return JSON.stringify(yaml(s), null, o.ind === 't' ? '\t' : Number(o.ind) || 2); } catch (e) { return { error: T('Could not read this YAML') + ' (' + e.message + '). ' + T('This tool reads common YAML; anchors and tags are not supported.') }; }
@@ -238,4 +238,82 @@ export default {
     const q = (v) => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
     return [Object.keys(rows[0]).join(','), ...rows.map(r => Object.values(r).map(q).join(','))].join('\n');
   },
+  cronbuild(_, o, T) {
+    const m = o.freq, at = String(o.time || '09:00').split(':').map(Number), H = at[0] || 0, Mi = at[1] || 0; let e;
+    if (m === 'minute') e = '*/' + Math.max(1, Number(o.every) || 5) + ' * * * *';
+    else if (m === 'hour') e = Mi + ' */' + Math.max(1, Number(o.every) || 1) + ' * * *';
+    else if (m === 'day') e = Mi + ' ' + H + ' * * *';
+    else if (m === 'weekdays') e = Mi + ' ' + H + ' * * 1-5';
+    else if (m === 'week') e = Mi + ' ' + H + ' * * ' + (Number(o.dow) || 0);
+    else if (m === 'month') e = Mi + ' ' + H + ' ' + Math.min(28, Math.max(1, Number(o.dom) || 1)) + ' * *';
+    else e = Mi + ' ' + H + ' ' + Math.min(28, Math.max(1, Number(o.dom) || 1)) + ' ' + Math.min(12, Math.max(1, Number(o.mon) || 1)) + ' *';
+    const cmd = String(o.cmd || '').trim();
+    return { pre: e + (cmd ? ' ' + cmd : ''), text: e + (cmd ? ' ' + cmd : ''), note: T('Times follow the server\'s clock and time zone.') + ' ' + T('Check it with the Cron expression explainer.') };
+  },
+  ulid(_, o) {
+    const C = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', n = Math.max(1, Math.min(500, Number(o.n) || 5)), out = [];
+    for (let k = 0; k < n; k++) { let t = Date.now(), ts = ''; for (let i = 0; i < 10; i++) { ts = C[t % 32] + ts; t = Math.floor(t / 32); } const r = new Uint8Array(16); crypto.getRandomValues(r); out.push(ts + [...r].map(b => C[b % 32]).join('')); }
+    return { list: out.map((u, i) => ['#' + (i + 1), o.lower ? u.toLowerCase() : u]) };
+  },
+  secheaders(s, _, T) {
+    const h = {}; s.split('\n').forEach(l => { const i = l.indexOf(':'); if (i > 0 && !/^https?$/i.test(l.slice(0, i).trim())) h[l.slice(0, i).trim().toLowerCase()] = l.slice(i + 1).trim(); });
+    if (!Object.keys(h).length) return { table: { head: [], rows: [] }, note: T('Paste the response headers, one per line, like: Content-Security-Policy: default-src \'self\'') };
+    const chk = [['strict-transport-security', 'HSTS', v => /max-age=(\d+)/i.test(v) && +v.match(/max-age=(\d+)/i)[1] >= 15552000, 'Use max-age of at least 15552000 (180 days).'], ['content-security-policy', 'CSP', v => !/unsafe-eval/.test(v) && /default-src|script-src/.test(v), 'Set default-src or script-src, and avoid unsafe-eval.'], ['x-content-type-options', 'X-Content-Type-Options', v => /nosniff/i.test(v), 'Should be nosniff.'], ['x-frame-options', 'X-Frame-Options', v => /deny|sameorigin/i.test(v), 'DENY or SAMEORIGIN (or frame-ancestors in CSP).'], ['referrer-policy', 'Referrer-Policy', v => /no-referrer|strict-origin|same-origin/i.test(v), 'strict-origin-when-cross-origin is a good default.'], ['permissions-policy', 'Permissions-Policy', v => !!v, 'Turn off features you do not use, like camera=().'], ['cross-origin-opener-policy', 'Cross-Origin-Opener-Policy', v => /same-origin/i.test(v), 'same-origin isolates your windows.']];
+    const rows = chk.map(([k, name, ok, tip]) => { const v = h[k] ?? (k === 'x-frame-options' && /frame-ancestors/.test(h['content-security-policy'] || '') ? 'frame-ancestors (CSP)' : undefined); return [name, v === undefined ? '✗ ' + T('Missing') : ok(v) || v === 'frame-ancestors (CSP)' ? '✓ ' + T('Good') : '⚠ ' + T('Weak'), v === undefined || !(ok(v) || v === 'frame-ancestors (CSP)') ? T(tip) : '']; });
+    const leaks = ['server', 'x-powered-by', 'x-aspnet-version'].filter(k => h[k]).map(k => k + ': ' + h[k]);
+    const score = rows.filter(r => r[1].startsWith('✓')).length;
+    return { table: { head: [T('Header'), T('Status'), T('Tip')], rows }, note: score + ' / ' + rows.length + (leaks.length ? ' · ' + T('These reveal server software; consider hiding them') + ': ' + leaks.join(', ') : '') };
+  },
+  semver(s, o, T) {
+    const P = (v) => { const m = String(v).trim().replace(/^v/i, '').match(/^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+[0-9A-Za-z.-]+)?$/); return m ? [+m[1], +m[2], +m[3], m[4] ? m[4].split('.') : []] : null; };
+    const cmp = (a, b) => { for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] - b[i]; if (!a[3].length || !b[3].length) return b[3].length - a[3].length; for (let i = 0; i < Math.max(a[3].length, b[3].length); i++) { const x = a[3][i], y = b[3][i]; if (x === undefined) return -1; if (y === undefined) return 1; const nx = /^\d+$/.test(x), ny = /^\d+$/.test(y); if (nx && ny && +x !== +y) return +x - +y; if (nx !== ny) return nx ? -1 : 1; if (x !== y) return x < y ? -1 : 1; } return 0; };
+    const vs = s.split(/[\s,]+/).filter(Boolean), parsed = vs.map(v => [v, P(v)]), bad = parsed.filter(p => !p[1]).map(p => p[0]); if (!vs.length) return '';
+    const ok = parsed.filter(p => p[1]).sort((a, b) => cmp(a[1], b[1]) * (o.desc ? -1 : 1));
+    let note = bad.length ? T('Not valid versions') + ': ' + bad.join(', ') : '';
+    const rng = String(o.range || '').trim();
+    if (rng) { const m = rng.match(/^(\^|~|>=|<=|>|<|=)?\s*v?(\d+)(?:\.(\d+|x|\*))?(?:\.(\d+|x|\*))?$/); if (!m) note += ' ' + T('Range not understood; use forms like ^1.2.0, ~1.2.3, >=2.0.0 or 1.x.');
+      else { const op = m[1] || (m[3] === undefined || /x|\*/.test(m[3] || '') || /x|\*/.test(m[4] || '') ? 'x' : '='), base = [+m[2], /^\d+$/.test(m[3]) ? +m[3] : 0, /^\d+$/.test(m[4]) ? +m[4] : 0, []];
+        const inR = (v) => { const c = cmp(v, base); if (op === '=') return c === 0; if (op === '>') return c > 0; if (op === '>=') return c >= 0; if (op === '<') return c < 0; if (op === '<=') return c <= 0; if (op === '^') return c >= 0 && (base[0] ? v[0] === base[0] : base[1] ? v[0] === 0 && v[1] === base[1] : v[0] === 0 && v[1] === 0 && v[2] === base[2]); if (op === '~') return c >= 0 && v[0] === base[0] && v[1] === base[1]; return v[0] === base[0] && (!/^\d+$/.test(m[3] || '') || v[1] === base[1]); };
+        const hits = ok.filter(p => inR(p[1])).map(p => p[0]); note += ' ' + T('Matching') + ' ' + rng + ': ' + (hits.join(', ') || '—') + (hits.length ? ' · ' + T('Highest') + ': ' + hits.reduce((a, b) => cmp(P(a), P(b)) >= 0 ? a : b) : ''); } }
+    return { text: ok.map(p => p[0]).join('\n'), pre: ok.map(p => p[0]).join('\n'), note: note.trim() };
+  },
+  ipconv(s, _, T) {
+    const v = s.trim(); if (!v) return { stats: [] }; let n;
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(v)) { const p = v.split('.').map(Number); if (p.some(x => x > 255)) return { error: T('Each part must be 0 to 255.') }; n = ((p[0] << 24) >>> 0) + (p[1] << 16) + (p[2] << 8) + p[3]; }
+    else if (/^0x[0-9a-f]{1,8}$/i.test(v)) n = parseInt(v, 16); else if (/^[01]{32}$/.test(v.replace(/[.\s]/g, ''))) n = parseInt(v.replace(/[.\s]/g, ''), 2); else if (/^\d+$/.test(v) && +v <= 4294967295) n = +v;
+    else if (/^::ffff:\d/.test(v)) return M.ipconv(v.slice(7), _, T); else return { error: T('Enter an IPv4 address, a whole number, hex like 0xC0A80001 or 32 binary digits.') };
+    const dot = [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255], f = dot[0], priv = f === 10 || (f === 172 && dot[1] >= 16 && dot[1] <= 31) || (f === 192 && dot[1] === 168), kind = f === 127 ? 'Loopback' : priv ? 'Private' : f === 169 && dot[1] === 254 ? 'Link-local' : f === 100 && dot[1] >= 64 && dot[1] <= 127 ? 'Carrier-grade NAT' : f >= 224 && f <= 239 ? 'Multicast' : f >= 240 ? 'Reserved' : f === 0 ? 'This network' : 'Public';
+    return { stats: [[T('Dotted'), dot.join('.')], [T('Decimal'), String(n)], ['Hex', '0x' + n.toString(16).toUpperCase().padStart(8, '0')], [T('Binary'), dot.map(x => x.toString(2).padStart(8, '0')).join('.')], ['IPv4-mapped IPv6', '::ffff:' + dot.join('.')], [T('Reverse DNS'), [...dot].reverse().join('.') + '.in-addr.arpa'], [T('Type'), T(kind)]] };
+  },
+  base58(s, o, T) {
+    const A = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+    if (o.mode === 'enc') { const b = new TextEncoder().encode(s); let x = 0n; for (const c of b) x = x * 256n + BigInt(c); let out = ''; while (x > 0n) { out = A[Number(x % 58n)] + out; x /= 58n; } for (const c of b) { if (c) break; out = '1' + out; } return out; }
+    const t = s.trim(); if (!t) return ''; if (/[^1-9A-HJ-NP-Za-km-z]/.test(t)) return { error: T('Base58 does not use 0, O, I or l.') };
+    let x = 0n; for (const c of t) x = x * 58n + BigInt(A.indexOf(c)); const bytes = []; while (x > 0n) { bytes.unshift(Number(x % 256n)); x /= 256n; } for (const c of t) { if (c !== '1') break; bytes.unshift(0); }
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(bytes)); } catch (e) { return bytes.map(b => b.toString(16).padStart(2, '0')).join(''); }
+  },
+  crc32(s, o, T) {
+    const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+    const b = new TextEncoder().encode(s); let c = 0xFFFFFFFF; for (const x of b) c = t[(c ^ x) & 255] ^ (c >>> 8); c = (c ^ 0xFFFFFFFF) >>> 0;
+    let a1 = 1, a2 = 0; for (const x of b) { a1 = (a1 + x) % 65521; a2 = (a2 + a1) % 65521; }
+    return { stats: [['CRC-32 (hex)', c.toString(16).padStart(8, '0')], ['CRC-32 (' + T('decimal') + ')', String(c)], ['Adler-32', ((a2 * 65536 + a1) >>> 0).toString(16).padStart(8, '0')], [T('Bytes'), String(b.length)]], note: T('Checksums catch accidental changes; they are not secure against tampering. Use SHA-256 for that.') };
+  },
+  loc(s, o, T) {
+    const L = s.replace(/\r\n?/g, '\n').split('\n'); if (!s.trim()) return { stats: [] };
+    const style = o.lang; let blank = 0, comment = 0, code = 0, inBlock = false;
+    const line1 = { c: /^\s*\/\//, py: /^\s*#/, sql: /^\s*--/, html: null }[style], bo = { c: '/*', py: '"""', sql: '/*', html: '<!--' }[style], bc = { c: '*/', py: '"""', sql: '*/', html: '-->' }[style];
+    for (const l of L) { const t = l.trim(); if (!t) { blank++; continue; } if (inBlock) { comment++; if (t.includes(bc)) inBlock = false; continue; } if (bo && t.startsWith(bo)) { comment++; if (!t.slice(bo.length).includes(bc)) inBlock = true; continue; } if (line1 && line1.test(l)) { comment++; continue; } code++; }
+    return { stats: [[T('Lines of code'), code], [T('Comment lines'), comment], [T('Blank lines'), blank], [T('Total lines'), L.length], [T('Characters'), s.length]] };
+  },
+  xmlmin(s, o, T) {
+    if (!s.trim()) return ''; const d = new DOMParser().parseFromString(s, 'application/xml'); if (d.getElementsByTagName('parsererror').length) return { error: T('This XML is not valid.') };
+    let out = s.replace(/>\s+</g, '><').replace(/^\s+|\s+$/g, ''); if (o.comments) out = out.replace(/<!--[\s\S]*?-->/g, '');
+    return { text: out, pre: out, note: s.length + ' → ' + out.length + ' ' + T('characters') + ' (' + Math.round(100 - out.length / s.length * 100) + '% ' + T('smaller') + ')' };
+  },
+  qsbuild(s, o, T) {
+    const pairs = s.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const i = l.search(/[=:\t]/); return i < 0 ? [l, ''] : [l.slice(0, i).trim(), l.slice(i + 1).trim()]; });
+    if (!pairs.length) return ''; const q = pairs.map(([k, v]) => encodeURIComponent(k) + '=' + (o.plus ? encodeURIComponent(v).replace(/%20/g, '+') : encodeURIComponent(v))).join('&');
+    const base = String(o.url || '').trim(); return base ? base + (base.includes('?') ? '&' : '?') + q : q;
+  },
 };
+export default M;

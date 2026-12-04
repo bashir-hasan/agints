@@ -202,5 +202,64 @@ const M = {
     if (tm.run) tm.iv = setInterval(() => { if (left() <= 0) { clearInterval(tm.iv); tm.run = false; tm.left = 0; beep(); if (pomo) { if (tm.phase === 'work') tm.phase = 'break'; else { tm.phase = 'work'; tm.round++; } tm.left = total(); tm.kind = 'pomo' + total(); } if (box.isConnected) redraw(); return; } if (big.isConnected) paint(); }, 200);
     return { html: box, text: '', note: pomo ? T('25 minutes of focus, then a short break; every fourth break is longer. A sound plays at each change.') : T('A sound plays when the time is up. Keep this tab open.') };
   },
+  finalgrade(_, o, T) {
+    const cur = N(o.cur), want = N(o.want), w = N(o.weight) / 100; if ([cur, want, w].some(isNaN) || !(w > 0) || w >= 1.0001) return bad(T);
+    const need = (want - cur * (1 - w)) / w;
+    return { stats: [[T('You need on the final'), fmt(need, 1) + '%'], [T('If you score 100%'), fmt(cur * (1 - w) + 100 * w, 1) + '%'], [T('If you score 0%'), fmt(cur * (1 - w), 1) + '%']], note: need > 100 ? T('Above 100%: the target cannot be reached with this final alone.') : need <= 0 ? T('You have already reached the target.') : '' };
+  },
+  attendance(_, o, T) {
+    const held = Math.round(N(o.held)), att = Math.round(N(o.att)), req = N(o.req) / 100; if (!(held > 0) || isNaN(att) || att > held || !(req > 0 && req < 1)) return bad(T, T('Attended classes cannot be more than classes held.'));
+    const p = att / held, rows = [[T('Attendance now'), fmt(p * 100, 2) + '%']];
+    if (p >= req) rows.push([T('Classes you can miss'), fmt(Math.floor(att / req - held), 0)]); else rows.push([T('Classes in a row you must attend'), fmt(Math.ceil((req * held - att) / (1 - req)), 0)]);
+    return { stats: rows };
+  },
+  gold(_, o, T) {
+    const unit = { g: 1, vori: 11.664, tola: 11.664, ana: 0.729, roti: 0.1215, oz: 31.1035 }[o.unit] || 1, w = N(o.w) * unit, price = N(o.price) / ({ g: 1, vori: 11.664, tola: 11.664 }[o.punit] || 1); if (!(w > 0) || !(price > 0)) return bad(T);
+    const metal = w * price, making = o.mtype === 'pct' ? metal * (N(o.making) || 0) / 100 : (N(o.making) || 0) * (o.mtype === 'perg' ? w : 1), sub = metal + making, vat = sub * (N(o.vat) || 0) / 100;
+    return { stats: [[T('Weight'), fmt(w, 3) + ' g'], [T('Gold value'), fmt(metal)], [T('Making charge'), fmt(making)], ['VAT', fmt(vat)], [T('Total'), fmt(sub + vat)]], note: T('1 vori (tola) = 11.664 g = 16 ana; 1 ana = 6 roti. Use the price your jeweller quotes for the purity you are buying.') };
+  },
+  retire(_, o, T) {
+    const now = N(o.age), ret = N(o.ret), saved = N(o.saved) || 0, mon = N(o.monthly) || 0, r = N(o.rate) / 100, inf = N(o.infl) / 100, spend = N(o.spend) || 0; if (!(ret > now)) return bad(T, T('Retirement age must be after your age now.'));
+    const yrs = ret - now, mr = r / 12; let bal = saved; for (let k = 0; k < yrs * 12; k++) bal = bal * (1 + mr) + mon;
+    const real = bal / Math.pow(1 + inf, yrs), yearly = real * 0.04;
+    return { stats: [[T('Savings at retirement'), fmt(bal, 0)], [T('In today\'s money'), fmt(real, 0)], [T('Yearly income at 4% (today\'s money)'), fmt(yearly, 0)], [T('Monthly'), fmt(yearly / 12, 0)]].concat(spend ? [[T('Covers your planned spending?'), yearly / 12 >= spend ? '✓ ' + T('Yes') : '✗ ' + T('Short by') + ' ' + fmt(spend - yearly / 12, 0) + ' ' + T('a month')]] : []), note: T('A rough plan: returns are not guaranteed, and the 4% rule is only a rule of thumb.') };
+  },
+  debt(_, o, T) {
+    const b = N(o.bal), r = N(o.rate) / 1200, p = N(o.pay); if (!(b > 0) || !(p > 0) || isNaN(r)) return bad(T);
+    if (p <= b * r) return bad(T, T('The payment does not cover the monthly interest, so the debt never goes down.'));
+    let bal = b, m = 0, int = 0; while (bal > 0 && m < 1200) { const i = bal * r; int += i; bal = bal + i - p; m++; }
+    const end = new Date(); end.setMonth(end.getMonth() + m);
+    return { stats: [[T('Months to pay off'), fmt(m, 0) + ' (' + fmt(m / 12, 1) + ' ' + T('years') + ')'], [T('Total interest'), fmt(int)], [T('Total paid'), fmt(b + int)], [T('Debt-free by'), end.toLocaleDateString(LANG, { month: 'long', year: 'numeric' })]] };
+  },
+  weighted(_, o, T) {
+    const rows = String(o.list || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => l.split(/[\s,;:×x*]+/).map(Number)).filter(r => r.length >= 2 && r.every(isFinite));
+    if (!rows.length) return bad(T, T('Write one value and its weight per line, like: 85 3'));
+    const sw = rows.reduce((a, r) => a + r[1], 0), s = rows.reduce((a, r) => a + r[0] * r[1], 0); if (!sw) return bad(T);
+    return { stats: [[T('Weighted average'), fmt(s / sw, 4)], [T('Plain average'), fmt(rows.reduce((a, r) => a + r[0], 0) / rows.length, 4)], [T('Total weight'), fmt(sw, 4)]] };
+  },
+  recipe(s, o, T) {
+    const f = o.mode === 'serv' ? (N(o.to) || 1) / (N(o.from) || 1) : N(o.factor) || 1; if (!String(s).trim()) return '';
+    const frac = { '½': .5, '⅓': 1 / 3, '⅔': 2 / 3, '¼': .25, '¾': .75, '⅛': .125 }, nice = (x) => { if (Math.abs(x - Math.round(x)) < 0.05) return String(Math.round(x)); const w = Math.floor(x), r = x - w, F = [[.25, '¼'], [1 / 3, '⅓'], [.5, '½'], [2 / 3, '⅔'], [.75, '¾']], best = F.find(([v]) => Math.abs(r - v) < 0.04); return best ? (w ? w + ' ' : '') + best[1] : fmt(x, 2); };
+    return s.split('\n').map(l => l.replace(/^(\s*[-•*]?\s*)(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?(?:\s*[½⅓⅔¼¾⅛])?|[½⅓⅔¼¾⅛])/, (m, pre, q) => { let v; const t = q.trim().replace(',', '.'); if (/^\d+\s+\d+\/\d+$/.test(t)) { const [w, fr] = t.split(/\s+/); const [a, b] = fr.split('/'); v = +w + a / b; } else if (/\//.test(t)) { const [a, b] = t.split('/'); v = a / b; } else { const u = t.match(/[½⅓⅔¼¾⅛]/); v = (parseFloat(t) || 0) + (u ? frac[u[0]] : 0); } return pre + nice(v * f); })).join('\n');
+  },
+  hrzones(_, o, T) {
+    const age = N(o.age), rest = N(o.rest); if (!(age > 0)) return bad(T); const max = N(o.max) > 0 ? N(o.max) : 208 - 0.7 * age, kv = rest > 0;
+    const z = [[T('Zone 1 · very light'), .5, .6], [T('Zone 2 · light (endurance)'), .6, .7], [T('Zone 3 · moderate'), .7, .8], [T('Zone 4 · hard'), .8, .9], [T('Zone 5 · maximum'), .9, 1]];
+    const bpm = (p) => Math.round(kv ? rest + (max - rest) * p : max * p);
+    return { table: { head: [T('Zone'), T('Beats per minute')], rows: z.map(([n, a, b]) => [n, bpm(a) + '–' + bpm(b)]) }, note: T('Maximum heart rate') + ': ' + Math.round(max) + ' (' + (N(o.max) > 0 ? T('yours') : T('estimated: 208 − 0.7 × age')) + ')' + (kv ? ' · ' + T('Using your resting rate (Karvonen method).') : '') + ' ' + T('A guide only; check with a doctor before hard training if you have a heart condition.') };
+  },
+  basecalc(_, o, T) {
+    const B = Number(o.base) || 16, p = (v) => { const t = String(v || '').trim().replace(/^0[xbo]/i, ''); if (!t) return NaN; const ok = new RegExp('^-?[' + '0123456789abcdef'.slice(0, B) + ']+$', 'i'); return ok.test(t) ? BigInt.asIntN(64, BigInt((t[0] === '-' ? '-' : '') + (B === 16 ? '0x' : B === 2 ? '0b' : B === 8 ? '0o' : '') + t.replace('-', ''))) : NaN; };
+    const a = p(o.a), b = p(o.b); if (typeof a !== 'bigint' || typeof b !== 'bigint') return bad(T, T('Use digits that belong to the chosen base.'));
+    let r; try { r = { '+': a + b, '-': a - b, '*': a * b, '/': b ? a / b : null, '%': b ? a % b : null, '&': a & b, '|': a | b, '^': a ^ b, '<<': a << (b & 63n), '>>': a >> (b & 63n) }[o.op]; } catch (e) { r = null; }
+    if (r === null || r === undefined) return bad(T, T('Cannot divide by zero.'));
+    const s = (x, base) => (x < 0n ? '-' : '') + (x < 0n ? -x : x).toString(base).toUpperCase();
+    return { stats: [[T('Hex'), s(r, 16)], [T('Decimal'), s(r, 10)], [T('Octal'), s(r, 8)], [T('Binary'), s(r, 2)]] };
+  },
+  ppi(_, o, T) {
+    const w = N(o.w), h = N(o.h), d = N(o.d); if (!(w > 0) || !(h > 0) || !(d > 0)) return bad(T);
+    const px = Math.hypot(w, h), ppi = px / d, ar = d / px, g = (a, b) => b ? g(b, a % b) : a, k = g(w, h);
+    return { stats: [[T('Pixels per inch (PPI)'), fmt(ppi, 1)], [T('Screen width'), fmt(w * ar, 2) + ' in · ' + fmt(w * ar * 2.54, 1) + ' cm'], [T('Screen height'), fmt(h * ar, 2) + ' in · ' + fmt(h * ar * 2.54, 1) + ' cm'], [T('Aspect ratio'), (w / k) + ':' + (h / k)], [T('Dot pitch'), fmt(25.4 / ppi, 4) + ' mm'], [T('Total pixels'), fmt(w * h / 1e6, 2) + ' MP']] };
+  },
 };
 export default M;

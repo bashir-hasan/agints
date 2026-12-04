@@ -164,4 +164,46 @@ export default {
     const day = v * r / 1000;
     return { stats: [[T('Per day'), fmt(day, 2)], [T('Per month'), fmt(day * 30, 2)], [T('Per year'), fmt(day * 365, 2)]], note: T('RPM is what you earn per 1,000 views after YouTube\'s share. Find yours in YouTube Studio under Analytics, Revenue. It changes with country, topic and season.') };
   },
+  emojiletters(s, o) {
+    const sq = (c, base) => String.fromCodePoint(base + c.toUpperCase().charCodeAt(0) - 65);
+    return s.replace(/[A-Za-z0-9]/g, (c) => { if (/\d/.test(c)) return o.style === 'reg' ? c + '️⃣' : c; if (o.style === 'reg') return String.fromCodePoint(0x1F1E6 + c.toUpperCase().charCodeAt(0) - 65) + '​'; if (o.style === 'sq') return sq(c, 0x1F130); if (o.style === 'sqb') return sq(c, 0x1F170); if (o.style === 'circ') return sq(c, 0x1F150); return sq(c, 0x24B6); });
+  },
+  preview(_, o, T) {
+    const box = document.createElement('div'); box.className = 'kit-ogp'; const dom = (String(o.url || 'example.com').replace(/^https?:\/\//, '').split('/')[0] || 'example.com');
+    let img = ''; if (o.file) { img = URL.createObjectURL(o.file); }
+    const card = (cls, label, parts) => { const c = document.createElement('div'); c.className = 'ogp ' + cls; const h = document.createElement('small'); h.textContent = label; c.append(h); const inner = document.createElement('div'); inner.className = 'ogp-in'; if (img) { const i = document.createElement('img'); i.src = img; i.alt = ''; inner.append(i); } else { const ph = document.createElement('div'); ph.className = 'ogp-ph'; ph.textContent = '1200 × 630'; inner.append(ph); } const t = document.createElement('div'); t.className = 'ogp-t'; parts.forEach(([tag, txt]) => { const e = document.createElement(tag); e.textContent = txt; t.append(e); }); inner.append(t); c.append(inner); return c; };
+    const cut = (s, n) => (s || '').length > n ? s.slice(0, n - 1) + '…' : (s || '');
+    box.append(card('fb', 'Facebook / LinkedIn', [['span', dom.toUpperCase()], ['b', cut(o.title, 88)], ['p', cut(o.desc, 110)]]), card('x', 'X / Twitter', [['b', cut(o.title, 70)], ['span', dom]]), card('wa', 'WhatsApp', [['b', cut(o.title, 60)], ['p', cut(o.desc, 80)], ['span', dom]]));
+    const tl = (o.title || '').length, dl = (o.desc || '').length;
+    return { html: box, text: '', note: T('Title') + ': ' + tl + ' ' + T('characters') + (tl > 60 ? ' (' + T('may be cut off') + ')' : '') + ' · ' + T('Description') + ': ' + dl + (dl > 155 ? ' (' + T('may be cut off') + ')' : '') + ' · ' + T('Real cards differ a little between apps and devices.') };
+  },
+  signature(_, o, T) {
+    const e = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'), c = o.color || '#ff5a36', row = (label, v, href) => v ? '<tr><td style="padding:1px 8px 1px 0;color:#888;font-size:12px">' + e(label) + '</td><td style="font-size:12px">' + (href ? '<a href="' + e(href) + '" style="color:' + c + ';text-decoration:none">' + e(v) + '</a>' : e(v)) + '</td></tr>' : '';
+    const web = String(o.web || '').trim(), webHref = web && !/^https?:/.test(web) ? 'https://' + web : web;
+    const html = '<table cellpadding="0" cellspacing="0" style="font-family:Arial,Helvetica,sans-serif;color:#222;line-height:1.4"><tr>' + (o.logo ? '<td style="padding-right:14px;vertical-align:top"><img src="' + e(o.logo) + '" alt="" width="64" style="display:block;border-radius:8px"></td>' : '') + '<td style="vertical-align:top;border-left:3px solid ' + c + ';padding-left:12px"><div style="font-size:15px;font-weight:bold">' + e(o.name) + '</div><div style="font-size:13px;color:#555">' + e([o.role, o.company].filter(Boolean).join(' · ')) + '</div><table cellpadding="0" cellspacing="0" style="margin-top:6px">' + row(T('Phone'), o.phone, o.phone ? 'tel:' + String(o.phone).replace(/[^\d+]/g, '') : '') + row(T('Email'), o.email, o.email ? 'mailto:' + o.email : '') + row(T('Web'), web, webHref) + '</table></td></tr></table>';
+    const box = document.createElement('div'); box.className = 'kit-sig'; const prev = document.createElement('div'); prev.className = 'kit-sig-prev'; const ifr = document.createElement('iframe'); ifr.setAttribute('sandbox', ''); ifr.srcdoc = '<!doctype html><meta charset="utf-8"><body style="margin:12px;background:#fff">' + html; ifr.title = T('Preview'); prev.append(ifr); box.append(prev);
+    return { html: box, text: html, note: T('Copy the code and paste it into your email app\'s HTML signature setting. For Gmail, select the preview above, copy it and paste it into the signature box.') };
+  },
+  mailto(_, o, T) {
+    const to = String(o.to || '').split(/[,;\s]+/).filter(Boolean).join(','), q = []; if (!to) return { error: T('Add at least one email address.') };
+    if (o.cc) q.push('cc=' + encodeURIComponent(o.cc)); if (o.bcc) q.push('bcc=' + encodeURIComponent(o.bcc)); if (o.subj) q.push('subject=' + encodeURIComponent(o.subj)); if (o.body) q.push('body=' + encodeURIComponent(o.body));
+    const href = 'mailto:' + to + (q.length ? '?' + q.join('&') : ''); return { list: [[T('Link'), href], ['HTML', '<a href="' + href.replace(/&/g, '&amp;') + '">' + (o.label || to) + '</a>']] };
+  },
+  sms(_, o, T) {
+    const d = String(o.phone || '').replace(/[^\d+]/g, ''); if (d.replace('+', '').length < 6) return { error: T('Enter the full number with the country code, like +880 1700 000000.') };
+    const b = o.body ? encodeURIComponent(o.body) : '';
+    return { list: [[T('Text message (works on most phones)'), 'sms:' + d + (b ? '?&body=' + b : '')], [T('Phone call'), 'tel:' + d], ['WhatsApp', 'https://wa.me/' + d.replace('+', '') + (b ? '?text=' + b : '')]] };
+  },
+  username(s, _, T) {
+    const u = s.trim().replace(/^@/, ''); if (!u) return { table: { head: [], rows: [] } };
+    const R = [['Instagram', /^[A-Za-z0-9._]{1,30}$/, (x) => !/\.\.|^\.|\.$/.test(x), '1–30: letters, numbers, . and _'], ['X / Twitter', /^[A-Za-z0-9_]{4,15}$/, () => true, '4–15: letters, numbers and _'], ['TikTok', /^[A-Za-z0-9._]{2,24}$/, (x) => !/\.$/.test(x), '2–24: letters, numbers, . and _'], ['YouTube', /^[A-Za-z0-9._-]{3,30}$/, () => true, '3–30: letters, numbers, . _ -'], ['Threads', /^[A-Za-z0-9._]{1,30}$/, () => true, '1–30: letters, numbers, . and _'], ['GitHub', /^[A-Za-z0-9-]{1,39}$/, (x) => !/^-|-$|--/.test(x), '1–39: letters, numbers and single -'], ['Telegram', /^[A-Za-z][A-Za-z0-9_]{4,31}$/, (x) => !/_$/.test(x), '5–32: starts with a letter'], ['Reddit', /^[A-Za-z0-9_-]{3,20}$/, () => true, '3–20: letters, numbers, _ and -'], ['LinkedIn URL', /^[A-Za-z0-9-]{3,100}$/, () => true, '3–100: letters, numbers and -']];
+    return { table: { head: [T('Platform'), T('Format'), T('Rules')], rows: R.map(([n, re, ok, rule]) => [n, re.test(u) && ok(u) ? '✓ ' + T('Allowed') : '✗ ' + T('Not allowed'), T(rule)]) }, note: T('This checks only the format rules. It cannot tell if the name is already taken.') };
+  },
+  waformat(s, o, T) {
+    const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const html = esc(s).replace(/```([\s\S]+?)```/g, '<code>$1</code>').replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, '$1<b>$2</b>').replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,!?:;]|$)/g, '$1<i>$2</i>').replace(/(^|[\s(])~([^~\n]+)~(?=[\s).,!?:;]|$)/g, '$1<s>$2</s>').replace(/^&gt; (.*)$/gm, '<q>$1</q>').replace(/^[-*] (.*)$/gm, '• $1').replace(/\n/g, '<br>');
+    const box = document.createElement('div'); box.className = 'kit-wa'; const bubble = document.createElement('div'); bubble.className = 'kit-wa-b';
+    const tmp = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html').body.firstChild; bubble.append(...tmp.childNodes); box.append(bubble);
+    return { html: box, text: s, note: T('Formatting') + ': *' + T('bold') + '*  _' + T('italic') + '_  ~' + T('strike') + '~  `' + T('code') + '`  > ' + T('quote') + '  - ' + T('list') };
+  },
 };

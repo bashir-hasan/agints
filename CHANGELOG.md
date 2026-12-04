@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.29.0 (5 December 2026)
+
+- 37 more tools, translated into the 8 site languages (546 tools in all).
+- Text: reverse word order, word shuffler, syllable counter, find and replace many at once, remove words, Pig Latin, glitch text, leet speak, sort words and keyword combiner.
+- Developer: cron builder, ULID generator, security headers checker, semver sorter, IP address converter, Base58, CRC32 checksum, lines of code counter, XML minifier and query string builder.
+- Calculators: final exam grade, attendance, gold jewellery price (gram, vori, ana, roti), retirement savings, debt payoff, weighted average, recipe scaler, heart rate zones, hex/binary/octal calculator and screen size and PPI.
+- Social: emoji letters, link preview mockup, email signature generator, mailto links, SMS and call links, username rules checker and WhatsApp text formatter.
+
 ## 3.28.0 (5 December 2026)
 
 - 32 more image and PDF tools, translated into the 8 site languages (509 tools in all).
