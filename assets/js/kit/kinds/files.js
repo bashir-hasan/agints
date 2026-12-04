@@ -243,3 +243,4 @@ export default {
     return { stats: [[T('At full speed'), show(s)], [T('More realistic'), show(real)]], note: T('Internet speeds are usually in megabits (Mbps); file sizes are in megabytes (MB). 1 MB/s is 8 Mbps. "More realistic" allows about 15% for overheads.') };
   },
 };
+export { readZip, entryBlob, deflateZip };

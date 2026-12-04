@@ -80,7 +80,6 @@ if ($isTool) {
       <?php if ($me): ?><?php if ($me['role'] === 'admin'): ?><a href="/admin">Admin</a><?php endif; ?><a href="/account" class="btn sm ghost"><?= e(t('Account')) ?></a><form method="post" action="/logout" class="navout"><?= csrf_field() ?><button type="submit" class="navlink" title="Log out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> <?= e(t('Log out')) ?></button></form>
       <?php else: ?><a href="/login"><?= e(t('Log in')) ?></a><a href="/signup" class="btn sm coral"><?= e(t('Start free')) ?></a><?php endif; ?>
     <?php endif; ?>
-    <a href="#" class="btn sm" data-install hidden>Install app</a>
     <div class="nav-extra">
       <button type="button" class="navlink" data-theme-toggle><?= e(t('Dark or light mode')) ?></button>
       <div class="nav-langs" translate="no" aria-label="<?= e(t('Language')) ?>"><?php foreach (langs() as $lc => [$ln]): ?><a href="<?= e(lang_url($lc, page_translated() ? null : '/tools')) ?>" hreflang="<?= e($lc) ?>" lang="<?= e($lc) ?>"<?= $lc === lang() ? ' aria-current="true"' : '' ?>><?= e($ln) ?></a><?php endforeach; ?></div>
@@ -135,6 +134,7 @@ if ($isTool) {
 <?php if ($isTool) require APP . '/views/tools/_faq.php'; ?>
 </main>
 <?php if (empty($bare)): ?><footer><div class="wrap">
+  <div class="foot-install" data-install hidden><div><strong><?= e(t('Install Agints as an app')) ?></strong><span><?= e(t('Open your tools from the home screen, even offline.')) ?></span></div><a href="#" class="btn coral sm" data-install-btn><?= e(t('Install app')) ?></a></div>
   <div><strong>Agints</strong> · <?= e(t('Everyday tools that never upload your files')) ?> · <?= e(t('No sign-up, no ads.')) ?></div>
   <div><a href="<?= e(lurl('/tools')) ?>"><?= e(t('All tools')) ?></a><a href="/about"><?= e(t('About')) ?></a><a href="/blog"><?= e(t('Blog')) ?></a><a href="/pricing">Pricing</a><?php if (demo_on()): ?><a href="/demo">Demo</a><?php endif; ?><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a><a href="/games">Games</a><a href="/extension">Browser extension</a><a href="/accessibility">Accessibility</a><a href="/changelog">What's new</a><a href="/stats">Usage</a><a href="https://github.com/bashir-hasan/agints" rel="noopener">Source code</a></div>
 </div></footer>

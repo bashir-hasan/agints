@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.26.1 (4 December 2026)
+
+- The "Install app" button moved from the top menu to the footer, as a card that explains what installing does. On phones the button runs the full width.
+
 ## 3.26.0 (4 December 2026)
 
 - 46 more text and developer tools, translated into the 8 site languages.

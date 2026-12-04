@@ -77,11 +77,11 @@
   const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (isIOS && !standalone) $$('[data-install]').forEach(b => b.hidden = false);
   document.addEventListener('click', async (ev) => {
-    const t = ev.target.closest('[data-install]');
+    const t = ev.target.closest('[data-install-btn]');
     if (!t) return;
     ev.preventDefault();
     if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; $$('[data-install]').forEach(b => b.hidden = true); }
-    else if (isIOS) alert('To install Agints: tap the Share button at the bottom of Safari, then "Add to Home Screen".');
+    else if (isIOS) { const m = 'To install Agints: tap the Share button at the bottom of Safari, then "Add to Home Screen".'; alert(window.agintsT ? window.agintsT(m) : m); }
   });
 
   // Copy, share, paste, print

@@ -143,7 +143,7 @@ $favs = tools();
     <div class="v3ctas" style="margin:0">
       <a class="btn lg" href="#tools">Pick a tool</a>
       <a class="btn ghost lg" href="/pricing">See plans</a>
-      <a href="#" class="btn ghost lg" data-install hidden>Install app</a>
+      <a href="#" class="btn ghost lg" data-install data-install-btn hidden>Install app</a>
     </div>
   </div>
 </div></section>
