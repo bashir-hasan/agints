@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.26.0 (4 December 2026)
+
+- 46 more text and developer tools, translated into the 8 site languages.
+- Text: remove line breaks, text wrapper, remove punctuation, accents, numbers or non-ASCII characters, invisible character remover, comma-separated to list and back, filter lines, column extractor, NATO phonetic alphabet, text to braille, anagram and palindrome checkers, readability checker, keyword density, tabs to spaces, text to HTML, random line picker, bullet and numbered lists, character frequency, sentence splitter and a number script converter (0-9, Bangla, Hindi, Arabic, Persian).
+- Developer: YAML to JSON, JSON diff, JSON to Go, PHP and Python, JSON Schema generator, Base32, Punycode, Unicode escapes, quoted-printable, Luhn, IBAN and ISBN checkers, robots.txt (with an option to block AI training crawlers), .htaccess redirects, XML sitemap, .gitignore, curl to fetch or Python, MIME type lookup, keyboard event viewer, HTML to JSX and a mock data generator.
+
 ## 3.25.0 (4 December 2026)
 
 - 19 new audio and video tools, translated into the 8 site languages: audio trimmer (with fades), audio converter (to WAV, any sample rate, mono), volume changer and normaliser, speed changer, reverse audio, merge audio files, remove silence from the ends, stereo to mono (or left/right/swap), audio info (peak, loudness, bitrate), waveform image, tone generator, white/pink/brown noise generator, voice recorder, screen recorder (with optional microphone), webcam recorder, video screenshot, video contact sheet, extract audio from video and video info.
