@@ -137,7 +137,7 @@ async function run(now) {
   }, now || !live ? 0 : 120);
 }
 function show(r) {
-  outView.replaceChildren(); lastBlob = null; lastName = '';
+  outView.replaceChildren(); lastBlob = null; lastName = ''; copyBtn.hidden = false;
   if (r && r.blob) { lastBlob = r.blob; lastName = r.name || ''; dlBtn.hidden = false; }
   else if (cfg.noinput && !cfg.dl) dlBtn.hidden = true;
   mode(typeof r === 'string');
@@ -164,6 +164,7 @@ function show(r) {
   }
   if (r.note) outView.append(el('p', { class: 'small muted kit-note', text: r.note }));
   if (r.pre !== undefined) { lastText = r.text ?? r.pre; outView.append(el('pre', { class: 'kit-pre', text: r.pre })); }
+  copyBtn.hidden = !lastText && !!(r.blob || r.html);
 }
 inputs.forEach(i => i.addEventListener('input', () => { if (live) run(); }));
 // Files dropped or chosen: text files are read into the box.
@@ -173,6 +174,15 @@ if (inputs[0]) {
   bar.append(el('button', { type: 'button', class: 'btn sm ghost', text: T('Upload a file'), onclick: () => pick.click() }), pick);
   inputs.forEach(i => { i.addEventListener('dragover', e => e.preventDefault()); i.addEventListener('drop', async e => { const f = e.dataTransfer.files[0]; if (f) { e.preventDefault(); i.value = await f.text(); run(); } }); });
 }
-document.addEventListener('agints-file', async (e) => { if (inputs[0] && e.detail && e.detail.file) { e.preventDefault(); inputs[0].value = await e.detail.file.text(); run(); } });
+window.addEventListener('agints-file', async (e) => { const f = e.detail && (e.detail.file || e.detail); if (inputs[0] && f instanceof Blob) { e.preventDefault(); inputs[0].value = await f.text(); run(); } });
+// Tools that take a file: drop it anywhere on the tool, or paste a copied picture.
+const fileInput = box.querySelector('input[type=file]');
+if (fileInput && !inputs.length) {
+  const give = (f) => { try { const dt = new DataTransfer(); dt.items.add(f); fileInput.files = dt.files; fileInput.dispatchEvent(new Event('change')); } catch (e) {} };
+  box.addEventListener('dragover', (e) => { e.preventDefault(); box.classList.add('drag'); });
+  box.addEventListener('dragleave', () => box.classList.remove('drag'));
+  box.addEventListener('drop', (e) => { e.preventDefault(); box.classList.remove('drag'); const f = e.dataTransfer.files[0]; if (f) give(f); });
+  document.addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])][0]; if (f) give(f); });
+}
 run(true);
 if (cfg.tick) setInterval(() => { if (!document.hidden) run(true); }, cfg.tick);

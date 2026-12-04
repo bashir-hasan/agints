@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.18.0 (4 December 2026)
+
+- 36 new image tools, all working on the device and translated into the 8 site languages: PNG, JPG, WebP, SVG, GIF and BMP converters; a favicon generator (favicon.ico plus app icons, as a ZIP); crop to a shape, rotate, flip, make square (blurred or coloured background), borders, rounded corners and circle crop; text, watermarks and memes; black and white, sepia, invert, brightness/contrast/saturation, blur, pixelate and sharpen; removing a plain background and filling transparency; image info, a colour picker, a colour palette, ASCII art, splitting into a grid (ZIP) and changing the DPI of a JPG or PNG without touching the pixels; a placeholder image maker.
+- Pictures can be dropped onto a tool or pasted from the clipboard.
+- The Google Analytics question is now a simple cookie notice with an Accept button. Visitors who said no before are still not tracked.
+- The header switches to the menu button below 1100 px wide, so longer languages no longer wrap onto two lines.
+
 ## 3.17.0 (4 December 2026)
 
 - 129 new tools in the library, all running in the browser and translated into the 8 site languages:
