@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.27.1 (4 December 2026)
+
+- Sites that had the old free limit of 10 a day saved in their settings move to 50 a day once, automatically. A different number set in Admin → Settings is left alone.
+
 ## 3.27.0 (4 December 2026)
 
 - Plans: Free, Pro and Business all list every tool (now 477). The free plan gives 50 tasks a day (was 10 by default).

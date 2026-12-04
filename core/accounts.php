@@ -4,7 +4,13 @@
 // Files are never sent to the server.
 
 /* ---------- Plans ---------- */
-function free_limit(): int { return max(1, (int)cfg('free_daily_limit', 50)); }
+function free_limit(): int
+{
+    static $done = false;
+    // One-time move from the old default of 10 to 50 a day (asked for in 3.27). Runs once; later admin changes are kept.
+    if (!$done) { $done = true; if ((int)cfg('free_daily_limit', 50) === 10 && !cfg('free_limit_v50') && ($GLOBALS['CONFIG']['db_name'] ?? '') !== '') { try { cfg_save('free_daily_limit', 50); cfg_save('free_limit_v50', 1); } catch (Throwable $e) {} } }
+    return max(1, (int)cfg('free_daily_limit', 50));
+}
 /* Every tool on the site: the main tools plus the tool kit. */
 function tool_total(): int { return count(tools()) + (function_exists('kit_tools') ? count(kit_tools()) : 0); }
 
