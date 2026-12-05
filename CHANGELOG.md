@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.31.0 (6 December 2026)
+
+- Admin → Google data: live visitors from Google Analytics (people on the site now, per-minute chart, pages, countries and devices, refreshed every 30 seconds), Analytics reports for 7, 28 or 90 days (users, sessions, page views, engagement, top pages, channels, sources, countries, devices, languages, events) and Google Search results from Search Console (clicks, impressions, click rate, position, top searches, pages, countries).
+- The dashboard shows "N on the site now" from Google Analytics.
+- Settings → Google data: property ID, Search Console property and a read-only service account key, with step-by-step setup and a connection test. No Google library: tokens are signed on the server and cached.
+
 ## 3.30.0 (6 December 2026)
 
 - New admin design. On computers: a dark sidebar with icons, grouped sections (Overview, People, Manage, Shortcuts), your name and avatar, a dark or light mode switch and log out. One click collapses it to an icon bar, and the choice is remembered.

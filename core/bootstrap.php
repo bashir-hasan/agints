@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '3.30.0';
+const APP_VERSION = '3.31.0';
 const GA4_DEFAULT = 'G-Q71LXWR4Y3'; // Agints.tech Google Analytics 4 property
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
@@ -111,6 +111,7 @@ function admin_icon(string $k): string
         'close' => '<path d="M6 6l12 12"/><path d="M18 6 6 18"/>',
         'side' => '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d="m15 10-2 2 2 2"/>',
         'theme' => '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>',
+        'google' => '<path d="M20.5 12.2c0-.6-.1-1.2-.2-1.7H12v3.3h4.8a4.1 4.1 0 0 1-1.8 2.7"/><path d="M15 16.5A5.9 5.9 0 0 1 6.3 13.4"/><path d="M6.3 10.6A5.9 5.9 0 0 1 15.9 8"/><path d="M18.3 5.6A8.9 8.9 0 1 0 20.5 12.2"/>',
         'more' => '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
     ][$k] ?? '';
     return '<svg class="adm-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>';
@@ -121,12 +122,12 @@ function admin_shell(string $content): string
     $path = '/' . trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
     $blk = isset($_GET['blocked']);
     $on = [
-        'dash' => $path === '/admin', 'an' => $path === '/admin/analytics',
+        'dash' => $path === '/admin', 'an' => $path === '/admin/analytics', 'goo' => str_starts_with($path, '/admin/google'),
         'users' => str_starts_with($path, '/admin/users') && !$blk, 'blk' => $blk,
         'blog' => str_starts_with($path, '/admin/blog'), 'set' => $path === '/admin/settings',
     ];
     $groups = [
-        'Overview' => [['/admin', 'Dashboard', 'home', $on['dash']], ['/admin/analytics', 'Analytics', 'chart', $on['an']]],
+        'Overview' => [['/admin', 'Dashboard', 'home', $on['dash']], ['/admin/analytics', 'Analytics', 'chart', $on['an']], ['/admin/google', 'Google data', 'google', $on['goo']]],
         'People' => [['/admin/users', 'Users', 'users', $on['users']], ['/admin/users?blocked=1', 'Blocked', 'block', $on['blk']]],
         'Manage' => [['/admin/blog', 'Blog', 'blog', $on['blog']], ['/admin/settings', 'Settings', 'cog', $on['set']]],
         'Shortcuts' => [['/stats', 'Public usage', 'pulse', false], ['/', 'Back to site', 'site', false], ['/account', 'My account', 'me', false]],
@@ -153,7 +154,7 @@ function admin_shell(string $content): string
         . '<button class="adm-ib" type="button" data-theme-toggle aria-label="Switch between dark and light mode">' . admin_icon('theme') . '</button></header>';
     $h .= '<div class="admin-main">' . $content . '</div></div>';
     $h .= '<nav class="adm-tabs" aria-label="Admin quick links">'
-        . $link('/admin', 'Home', 'home', $on['dash']) . $link('/admin/analytics', 'Analytics', 'chart', $on['an'])
+        . $link('/admin', 'Home', 'home', $on['dash']) . $link('/admin/google', 'Google', 'google', $on['goo'])
         . $link('/admin/users', 'Users', 'users', $on['users'] || $on['blk']) . $link('/admin/blog', 'Blog', 'blog', $on['blog'])
         . '<button type="button" data-adm-open aria-controls="adm-side" aria-expanded="false"' . ($on['set'] ? ' class="on"' : '') . '>' . admin_icon('more') . '<span>More</span></button></nav>';
     return $h . '</div>';
@@ -272,4 +273,5 @@ require APP . '/beam.php';
 require APP . '/business.php';
 require APP . '/admin_settings.php';
 require APP . '/admin_blog.php';
+require APP . '/google.php';
 if (db_on()) { try { migrate(); } catch (Throwable $e) { error_log('agints migrate: ' . $e->getMessage()); } }

@@ -518,7 +518,8 @@ function page_admin(): void
     $yprice = fn($p) => (float)preg_replace('/[^\d.]/', '', (string)cfg('price_' . $p . '_yearly', $p === 'pro' ? '44' : '190'));
     $paying = all("SELECT plan, plan_period, COUNT(*) n FROM users WHERE demo = 0 AND plan <> 'free' AND plan_status IN ('active','trialing','canceling') GROUP BY plan, plan_period");
     $mrr = 0; foreach ($paying as $r) $mrr += ($r['plan_period'] === 'year' ? $yprice($r['plan']) / 12 : $price($r['plan'])) * (int)$r['n'];
-    render('admin/index', ['title' => 'Admin', 'robots' => 'noindex',
+    $gr = google_ready();
+    render('admin/index', ['title' => 'Admin', 'robots' => 'noindex', 'gLive' => $gr['key'] && $gr['ga'], 'scripts' => [['/assets/js/admin-google.js', false]],
         'users' => (int)val('SELECT COUNT(*) FROM users WHERE demo = 0'), 'new30' => (int)val('SELECT COUNT(*) FROM users WHERE demo = 0 AND created_at > UTC_TIMESTAMP() - INTERVAL 30 DAY'),
         'blocked' => (int)val('SELECT COUNT(*) FROM users WHERE blocked = 1'), 'views30' => (int)val("SELECT COALESCE(SUM(n),0) FROM metrics WHERE k LIKE 'pv:%' AND day > UTC_DATE() - INTERVAL 30 DAY"),
         'byPlan' => $byPlan, 'mrr' => $mrr, 'rev30' => (int)val("SELECT COALESCE(SUM(amount),0) FROM payments WHERE type LIKE 'order.%' AND created_at > UTC_TIMESTAMP() - INTERVAL 30 DAY"),

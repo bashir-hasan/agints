@@ -42,3 +42,15 @@
   }
   document.querySelectorAll('[data-confirm]').forEach(function (b) { b.addEventListener('click', function (e) { if (!window.confirm(b.getAttribute('data-confirm'))) e.preventDefault(); }); });
 })();
+
+// Admin → Settings → Google data: test the connection.
+(function () {
+  var box = document.querySelector('[data-gtest]'); if (!box) return;
+  var out = box.querySelector('[data-gtest-out]'), b = box.querySelector('[data-gtest-go]'), csrf = box.querySelector('[data-csrf]').value;
+  b.addEventListener('click', function () {
+    b.disabled = true; out.textContent = 'Asking Google…';
+    fetch('/admin/google/test', { method: 'POST', credentials: 'same-origin', body: new URLSearchParams({ _csrf: csrf }) })
+      .then(function (r) { return r.json(); }).then(function (j) { b.disabled = false; out.textContent = j.message || j.error || 'Done.'; })
+      .catch(function () { b.disabled = false; out.textContent = 'Network error. Try again.'; });
+  });
+})();

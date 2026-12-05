@@ -31,6 +31,11 @@ function settings_schema(): array
             'gsc_verify' => ['pattern', 'Google Search Console verification code (the content="…" part of the HTML tag)', '/^[A-Za-z0-9_-]{20,80}$/', ''],
             'plausible_domain' => ['pattern', 'Plausible Analytics domain (cookie-free, no banner needed)', '/^([a-z0-9-]+\.)+[a-z]{2,}$/', ''],
         ]],
+        'google' => ['Google data', [
+            'ga4_property_id' => ['pattern', 'Google Analytics 4 property ID (numbers only, from Admin → Property details; not the G- ID)', '/^\d{6,14}$/', ''],
+            'gsc_site' => ['pattern', 'Search Console property, exactly as Search Console shows it: sc-domain:agints.tech or https://agints.tech/', '/^(sc-domain:[a-z0-9.-]+\.[a-z]{2,}|https?:\/\/[^\s"<>]+\/)$/i', ''],
+            'google_sa_json' => ['gkey', 'Service account key (paste the whole JSON file)', ''],
+        ]],
         'email' => ['Email', [
             'smtp_host' => ['pattern', 'SMTP server (cPanel: Email Accounts → Connect Devices → Outgoing server, often mail.yourdomain)', '/^[a-z0-9.-]+\.[a-z]{2,}$/i', ''],
             'smtp_port' => ['int', 'SMTP port (465 = SSL, recommended; 587 = STARTTLS)', 1, 65535, 465],
@@ -94,6 +99,12 @@ function admin_settings_save(): void
             case 'pattern': $v = trim((string)$raw); if ($v !== '' && !preg_match($f[2], $v)) $errors[] = "$label: that doesn't look right."; else cfg_save($k, $v); break;
             case 'price': $v = trim((string)$raw); if (!preg_match('/^[^\s<>"]{0,3}\d{1,6}([.,]\d{1,2})?$/u', $v)) $errors[] = "$label: use a price like \$4 or \$19.99."; else cfg_save($k, $v); break;
             case 'secret': $v = trim((string)$raw); if ($v !== '') { if (strlen($v) > 300 || preg_match('/\s/', $v)) $errors[] = "$label: that doesn't look like a key."; else cfg_save($k, $v); } break;
+            case 'gkey':
+                $v = trim((string)$raw); if ($v === '') break;
+                $j = json_decode($v, true);
+                if (strlen($v) > 6000 || !is_array($j) || ($j['type'] ?? '') !== 'service_account' || empty($j['client_email']) || empty($j['private_key'])) $errors[] = "$label: paste the whole JSON key file of a service account.";
+                else { cfg_save($k, json_encode(['type' => 'service_account', 'client_email' => $j['client_email'], 'private_key' => $j['private_key']])); if (function_exists('google_cache_clear')) google_cache_clear(); }
+                break;
             case 'json':
                 $v = trim((string)$raw); if ($v === '') { cfg_save($k, null); break; }
                 $j = json_decode($v, true); if (!is_array($j) || !array_is_list($j) || array_filter($j, fn($s) => !is_array($s) || empty($s['urls']))) $errors[] = "$label: must be a JSON list like [{\"urls\":[\"stun:stun.cloudflare.com:3478\"]}]."; else cfg_save($k, $j); break;
@@ -158,5 +169,6 @@ function secret_hint(string $k): string
 {
     $v = (string)cfg($k, ''); if ($v === '') return 'Not set';
     if ($k === 'smtp_pass') return 'Set · from ' . cfg_source($k);
+    if ($k === 'google_sa_json') { $j = json_decode($v, true); return 'Set · ' . ($j['client_email'] ?? 'service account') . ' · from ' . cfg_source($k); }
     return 'Set · ends in …' . substr($v, -4) . ' · from ' . cfg_source($k);
 }

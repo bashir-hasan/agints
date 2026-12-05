@@ -10,7 +10,7 @@ $maxV = max(1, ...array_map(fn($d) => max($d['views'], $d['tasks']), array_value
 ?>
 <div class="rise" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
   <div><span class="eyebrow2">Admin</span><h1 style="font-size:clamp(2rem,4vw,3rem);margin:6px 0 0">Dashboard</h1></div>
-  <span class="quota"><span class="live-dot" aria-hidden="true"></span> Live · <?= e(gmdate('j M Y, H:i')) ?> UTC</span>
+  <span style="display:flex;gap:8px;flex-wrap:wrap"><?php if (!empty($gLive)): ?><a class="quota g-chip" href="/admin/google" data-glive-chip><span class="live-dot" aria-hidden="true"></span> <b data-n>–</b> on the site now</a><?php endif; ?><span class="quota"><span class="live-dot" aria-hidden="true"></span> Live · <?= e(gmdate('j M Y, H:i')) ?> UTC</span></span>
 </div>
 <?php require APP . '/views/admin/_nav.php'; ?>
 <div class="kpis">

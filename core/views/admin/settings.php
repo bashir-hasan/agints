@@ -36,6 +36,9 @@
           <?php if ($type === 'secret'): ?>
             <input id="<?= e($id) ?>" name="<?= e($k) ?>" type="password" placeholder="<?= $demo ? 'Hidden in the demo' : 'Paste a new value to replace it' ?>" autocomplete="new-password">
             <p class="hint"><?= $demo ? 'Hidden in the demo.' : e(secret_hint($k)) ?></p>
+          <?php elseif ($type === 'gkey'): ?>
+            <textarea id="<?= e($id) ?>" name="<?= e($k) ?>" rows="4" spellcheck="false" autocomplete="off" style="font-family:ui-monospace,monospace" placeholder="<?= $demo ? 'Hidden in the demo' : '{ &quot;type&quot;: &quot;service_account&quot;, … }  Paste a new key to replace it' ?>"></textarea>
+            <p class="hint"><?= $demo ? 'Hidden in the demo.' : e(secret_hint($k)) ?> Only the email and private key are kept, and the key is never shown again.</p>
           <?php elseif ($type === 'emails'): ?>
             <textarea id="<?= e($id) ?>" name="<?= e($k) ?>" rows="3"><?= e($demo ? 'admin@agints.demo' : implode("\n", (array)$val)) ?></textarea>
           <?php elseif ($type === 'json'): ?>
@@ -51,6 +54,21 @@
     <?php if ($demo): ?><p class="small muted" style="margin:0">Read-only demo: saving is turned off.</p><?php endif; ?>
   </form>
 
+  <?php if ($tab === 'google'): ?>
+  <div class="panel stack" data-gtest>
+    <h2>Connect Google (one time)</h2>
+    <ol class="small" style="margin:0;padding-inline-start:20px;line-height:1.7">
+      <li>Open <a href="https://console.cloud.google.com/" rel="noopener" target="_blank">Google Cloud Console</a>, create a project, and turn on <b>Google Analytics Data API</b> and <b>Google Search Console API</b> (APIs &amp; Services → Library).</li>
+      <li>APIs &amp; Services → Credentials → Create credentials → <b>Service account</b>. Open it → Keys → Add key → JSON. A file downloads; paste all of it above and save.</li>
+      <li>Google Analytics → Admin → Property access management → add the service account's email as <b>Viewer</b>. Copy the <b>Property ID</b> (numbers) from Property details into the box above.</li>
+      <li>Search Console → Settings → Users and permissions → Add user → the same email, <b>Restricted</b>.</li>
+      <li>Press <b>Test connection</b>, then open <a href="/admin/google">Google data</a>.</li>
+    </ol>
+    <div class="sbtns"><button class="btn sm coral" type="button" data-gtest-go>Test connection</button></div>
+    <div class="out" data-gtest-out role="status" aria-live="polite"></div>
+    <input type="hidden" data-csrf value="<?= e(csrf()) ?>">
+  </div>
+  <?php endif; ?>
   <?php if ($tab === 'payments'): ?>
   <div class="panel stack" data-polar>
     <h2>Polar tools</h2>
