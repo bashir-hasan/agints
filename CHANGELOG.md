@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.30.0 (6 December 2026)
+
+- New admin design. On computers: a dark sidebar with icons, grouped sections (Overview, People, Manage, Shortcuts), your name and avatar, a dark or light mode switch and log out. One click collapses it to an icon bar, and the choice is remembered.
+- On phones and tablets: a top bar with a menu button that slides the full menu in from the side, plus a floating bottom bar with Home, Analytics, Users, Blog and More.
+
 ## 3.29.2 (6 December 2026)
 
 - Admin menu: stays a dark sidebar in both light and dark mode (it turned light in dark mode). On phones the menu now wraps into rows, so every link is visible without sideways scrolling.

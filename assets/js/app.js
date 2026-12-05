@@ -290,3 +290,29 @@ document.querySelectorAll('[data-copy-btn]').forEach((b) => b.addEventListener('
   const src = b.closest('.panel, .row, form, div').querySelector('[data-copy-src]') || document.querySelector('[data-copy-src]'); if (!src) return;
   try { await navigator.clipboard.writeText(src.value); b.textContent = 'Copied'; } catch (e) { src.select(); }
 }));
+
+// Admin area: collapsible sidebar on desktop, slide-in menu and bottom tabs on phones.
+(() => {
+  const adm = document.querySelector('.adm'); if (!adm) return;
+  const side = adm.querySelector('.adm-side'), scrim = adm.querySelector('.adm-scrim');
+  const openers = adm.querySelectorAll('[data-adm-open]');
+  let last = null;
+  const setOpen = (on) => {
+    adm.classList.toggle('open', on); if (scrim) scrim.hidden = !on;
+    openers.forEach(b => b.setAttribute('aria-expanded', on ? 'true' : 'false'));
+    document.body.style.overflow = on ? 'hidden' : '';
+    if (on) { last = document.activeElement; const f = side.querySelector('.adm-nav a.on') || side.querySelector('a'); if (f) f.focus(); }
+    else if (last) last.focus();
+  };
+  openers.forEach(b => b.addEventListener('click', () => setOpen(true)));
+  adm.querySelectorAll('[data-adm-close]').forEach(b => b.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && adm.classList.contains('open')) setOpen(false); });
+  matchMedia('(min-width:961px)').addEventListener('change', (m) => { if (m.matches) setOpen(false); });
+  const mini = adm.querySelector('[data-adm-mini]');
+  if (mini) mini.addEventListener('click', () => {
+    const on = !document.documentElement.classList.contains('adm-mini');
+    document.documentElement.classList.toggle('adm-mini', on);
+    mini.title = on ? 'Expand menu' : 'Collapse menu';
+    try { localStorage.setItem('agints.admmini', on ? '1' : ''); } catch (e) {}
+  });
+})();

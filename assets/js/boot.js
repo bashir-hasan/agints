@@ -14,3 +14,6 @@ document.documentElement.classList.add('js');
   if (a.size) h.classList.add('a11y-size-' + a.size);
   ['contrast', 'links', 'readable', 'still', 'focus', 'guide'].forEach(function (k) { if (a[k]) h.classList.add('a11y-' + k); });
 })();
+
+// Admin menu collapsed or not, before paint.
+try { if (localStorage.getItem('agints.admmini')) document.documentElement.classList.add('adm-mini'); } catch (e) {}

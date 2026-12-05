@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '3.29.2';
+const APP_VERSION = '3.30.0';
 const GA4_DEFAULT = 'G-Q71LXWR4Y3'; // Agints.tech Google Analytics 4 property
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
@@ -94,17 +94,69 @@ function json_out($data, int $code = 200): void
 }
 function abort(int $code = 404): void { http_response_code($code); render('error', ['code' => $code, 'title' => $code === 404 ? 'Not found' : 'Something went wrong']); exit; }
 
+function admin_icon(string $k): string
+{
+    $d = [
+        'home' => '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/>',
+        'chart' => '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
+        'users' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 14.8c1.7.7 2.7 2.4 3 5.2"/>',
+        'block' => '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
+        'blog' => '<path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7"/><path d="M8.5 16.5h5"/>',
+        'cog' => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+        'pulse' => '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+        'site' => '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>',
+        'me' => '<circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4 4-6.5 8-6.5s7.2 2.5 8 6.5"/>',
+        'out' => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/>',
+        'menu' => '<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>',
+        'close' => '<path d="M6 6l12 12"/><path d="M18 6 6 18"/>',
+        'side' => '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d="m15 10-2 2 2 2"/>',
+        'theme' => '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/>',
+        'more' => '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+    ][$k] ?? '';
+    return '<svg class="adm-i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>';
+}
+
 function admin_shell(string $content): string
 {
     $path = '/' . trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
     $blk = isset($_GET['blocked']);
-    $links = [['/admin', 'Dashboard', $path === '/admin'], ['/admin/analytics', 'Analytics', $path === '/admin/analytics'],
-        ['/admin/users', 'Users', str_starts_with($path, '/admin/users') && !$blk], ['/admin/users?blocked=1', 'Blocked', $blk], ['/admin/blog', 'Blog', str_starts_with($path, '/admin/blog')], ['/admin/settings', 'Settings', $path === '/admin/settings'], ['/stats', 'Public usage', false], ['/', 'Back to site', false], ['/account', 'My account', false]];
-    $h = '<div class="admin-shell"><nav class="aside" aria-label="Admin"><a class="brand" href="/admin"><span class="mark" aria-hidden="true"><i></i></span>agints <em>admin</em></a>';
-    foreach ($links as [$href, $label, $on]) $h .= '<a href="' . e($href) . '"' . ($on ? ' class="on" aria-current="page"' : '') . '>' . e($label) . '</a>';
-    $h .= '<button class="theme-btn" type="button" data-theme-toggle aria-label="Switch between dark and light mode">◐</button>';
-    $h .= '<form method="post" action="/logout" class="asideout">' . csrf_field() . '<button type="submit">Log out</button></form>';
-    return $h . '</nav><div class="admin-main">' . $content . '</div></div>';
+    $on = [
+        'dash' => $path === '/admin', 'an' => $path === '/admin/analytics',
+        'users' => str_starts_with($path, '/admin/users') && !$blk, 'blk' => $blk,
+        'blog' => str_starts_with($path, '/admin/blog'), 'set' => $path === '/admin/settings',
+    ];
+    $groups = [
+        'Overview' => [['/admin', 'Dashboard', 'home', $on['dash']], ['/admin/analytics', 'Analytics', 'chart', $on['an']]],
+        'People' => [['/admin/users', 'Users', 'users', $on['users']], ['/admin/users?blocked=1', 'Blocked', 'block', $on['blk']]],
+        'Manage' => [['/admin/blog', 'Blog', 'blog', $on['blog']], ['/admin/settings', 'Settings', 'cog', $on['set']]],
+        'Shortcuts' => [['/stats', 'Public usage', 'pulse', false], ['/', 'Back to site', 'site', false], ['/account', 'My account', 'me', false]],
+    ];
+    $link = fn($href, $label, $ic, $active) => '<a href="' . e($href) . '" title="' . e($label) . '"' . ($active ? ' class="on" aria-current="page"' : '') . '>' . admin_icon($ic) . '<span>' . e($label) . '</span></a>';
+    $u = current_user() ?: [];
+    $name = trim((string)($u['name'] ?? '')) ?: 'Admin';
+    $mail = !empty($u['demo']) ? 'Demo account' : (string)($u['email'] ?? '');
+    $brand = '<a class="adm-brand" href="/admin"><span class="mark" aria-hidden="true"><i></i></span><span>agints</span><em>admin</em></a>';
+
+    $h = '<div class="adm">';
+    $h .= '<aside class="adm-side" id="adm-side" aria-label="Admin menu"><div class="adm-head">' . $brand
+        . '<button type="button" class="adm-ib adm-mini-btn" data-adm-mini aria-label="Collapse or expand the menu" title="Collapse menu">' . admin_icon('side') . '</button>'
+        . '<button type="button" class="adm-ib adm-x" data-adm-close aria-label="Close menu">' . admin_icon('close') . '</button></div><nav class="adm-nav" aria-label="Admin">';
+    foreach ($groups as $g => $items) {
+        $h .= '<p class="adm-sec">' . e($g) . '</p>';
+        foreach ($items as [$href, $label, $ic, $active]) $h .= $link($href, $label, $ic, $active);
+    }
+    $h .= '</nav><div class="adm-foot"><div class="adm-me" title="' . e($mail) . '"><span class="adm-av" aria-hidden="true">' . e(mb_strtoupper(mb_substr($name, 0, 1))) . '</span><span class="adm-who"><b>' . e($name) . '</b><small>' . e($mail) . '</small></span></div>'
+        . '<div class="adm-acts"><button class="adm-ib" type="button" data-theme-toggle aria-label="Switch between dark and light mode" title="Dark or light mode">' . admin_icon('theme') . '</button>'
+        . '<form method="post" action="/logout" class="adm-out">' . csrf_field() . '<button class="adm-ib" type="submit" aria-label="Log out" title="Log out">' . admin_icon('out') . '</button></form></div></div></aside>';
+    $h .= '<div class="adm-scrim" data-adm-close hidden></div>';
+    $h .= '<div class="adm-body"><header class="adm-top"><button type="button" class="adm-ib" data-adm-open aria-controls="adm-side" aria-expanded="false" aria-label="Open menu">' . admin_icon('menu') . '</button>' . $brand
+        . '<button class="adm-ib" type="button" data-theme-toggle aria-label="Switch between dark and light mode">' . admin_icon('theme') . '</button></header>';
+    $h .= '<div class="admin-main">' . $content . '</div></div>';
+    $h .= '<nav class="adm-tabs" aria-label="Admin quick links">'
+        . $link('/admin', 'Home', 'home', $on['dash']) . $link('/admin/analytics', 'Analytics', 'chart', $on['an'])
+        . $link('/admin/users', 'Users', 'users', $on['users'] || $on['blk']) . $link('/admin/blog', 'Blog', 'blog', $on['blog'])
+        . '<button type="button" data-adm-open aria-controls="adm-side" aria-expanded="false"' . ($on['set'] ? ' class="on"' : '') . '>' . admin_icon('more') . '<span>More</span></button></nav>';
+    return $h . '</div>';
 }
 function render(string $view, array $vars = [], string $layout = 'layout'): void
 {
