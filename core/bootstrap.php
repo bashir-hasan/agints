@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '3.29.1';
+const APP_VERSION = '3.29.2';
 const GA4_DEFAULT = 'G-Q71LXWR4Y3'; // Agints.tech Google Analytics 4 property
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
@@ -102,7 +102,7 @@ function admin_shell(string $content): string
         ['/admin/users', 'Users', str_starts_with($path, '/admin/users') && !$blk], ['/admin/users?blocked=1', 'Blocked', $blk], ['/admin/blog', 'Blog', str_starts_with($path, '/admin/blog')], ['/admin/settings', 'Settings', $path === '/admin/settings'], ['/stats', 'Public usage', false], ['/', 'Back to site', false], ['/account', 'My account', false]];
     $h = '<div class="admin-shell"><nav class="aside" aria-label="Admin"><a class="brand" href="/admin"><span class="mark" aria-hidden="true"><i></i></span>agints <em>admin</em></a>';
     foreach ($links as [$href, $label, $on]) $h .= '<a href="' . e($href) . '"' . ($on ? ' class="on" aria-current="page"' : '') . '>' . e($label) . '</a>';
-    $h .= '<button class="theme-btn" type="button" data-theme-toggle aria-label="Switch between dark and light mode" style="margin:8px 12px 0;color:var(--paper)">◐</button>';
+    $h .= '<button class="theme-btn" type="button" data-theme-toggle aria-label="Switch between dark and light mode">◐</button>';
     $h .= '<form method="post" action="/logout" class="asideout">' . csrf_field() . '<button type="submit">Log out</button></form>';
     return $h . '</nav><div class="admin-main">' . $content . '</div></div>';
 }

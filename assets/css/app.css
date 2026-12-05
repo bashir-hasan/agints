@@ -1077,3 +1077,22 @@ footer .foot-install .btn{flex:none}
 html[data-theme=dark] .signer .sbar{background:rgba(15,14,21,.95)}
 html:not([data-theme=dark]) .ah-accent,html:not([data-theme=dark]) .stepc .n{color:var(--coral-d)}
 .ogp-ph{color:#65676b!important}
+
+/* Admin menu: always a dark sidebar, in light and dark mode (3.29.2) */
+.aside{background:#16151d;color:#f2eee7}
+html[data-theme=dark] .aside{background:#16151d;border-right:1px solid #2a2836}
+.aside a,.aside .brand,.aside .theme-btn{color:#f2eee7}
+.aside a.on{background:var(--coral);color:#16151d}
+.aside .brand{background:none;box-shadow:none;border:0}
+.aside .theme-btn{margin:8px 12px 0;background:none;border:1px solid rgba(255,255,255,.2)}
+.asideout button{color:#ffb4a9}
+@media (max-width:860px){
+  .admin-shell{align-content:flex-start}
+  .aside{flex-direction:row;flex-wrap:wrap;overflow:visible;gap:6px;padding:12px;align-items:center;align-content:flex-start;flex-basis:100%}
+  html[data-theme=dark] .aside{border-right:0;border-bottom:1px solid #2a2836}
+  .aside .brand{display:flex;flex:1 0 100%;padding:2px 4px 6px;min-height:0}
+  .aside a{min-height:38px;padding:0 12px;font-size:.9rem;background:rgba(255,255,255,.06)}
+  .aside a.on{background:var(--coral)}
+  .aside .theme-btn{margin:0;min-height:38px}
+  .asideout{margin:0}.asideout button{width:auto;padding:0 12px;min-height:38px}
+}

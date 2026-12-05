@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.29.2 (6 December 2026)
+
+- Admin menu: stays a dark sidebar in both light and dark mode (it turned light in dark mode). On phones the menu now wraps into rows, so every link is visible without sideways scrolling.
+
 ## 3.29.1 (5 December 2026)
 
 - Contrast fixes in light and dark mode: the sign-PDF toolbar in dark mode, the highlighted sentence in Read aloud, the page number on PDF pages, category colours and the orange headline accent on the home page, shade and colour-name labels in the colour tools, and the image placeholder in the link preview mockup.
