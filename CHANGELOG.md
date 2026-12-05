@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.31.1 (6 December 2026)
+
+- Google data on phones: full labels above each bar, and top searches shown as cards instead of a wide table.
+
 ## 3.31.0 (6 December 2026)
 
 - Admin → Google data: live visitors from Google Analytics (people on the site now, per-minute chart, pages, countries and devices, refreshed every 30 seconds), Analytics reports for 7, 28 or 90 days (users, sessions, page views, engagement, top pages, channels, sources, countries, devices, languages, events) and Google Search results from Search Console (clicks, impressions, click rate, position, top searches, pages, countries).

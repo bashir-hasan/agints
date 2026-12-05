@@ -1188,3 +1188,5 @@ html[data-theme=dark] .g-live-n b{color:#4fd69c}
 @media (max-width:760px){.g3{grid-template-columns:1fr}}
 .g-chip{text-decoration:none;color:inherit}.g-chip:hover{outline:2px solid #1f9d6a}
 .g-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}@media (min-width:900px){.g-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}@media (max-width:520px){.g-kpis .kpi{padding:16px}.g-kpis .kpi .v{font-size:1.6rem}}
+@media (max-width:560px){.g-qt thead{display:none}.g-qt tr{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--line)}.g-qt td{border:0;padding:0;font-size:.88rem}.g-qt td:first-child{grid-column:1/-1;font-weight:600;font-size:.95rem}.g-qt td[data-l]::before{content:attr(data-l);display:block;font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.g-head .sbtns .btn{flex:1 1 auto}}
+@media (max-width:560px){.g-page .hbar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l n" "t t";gap:4px 10px;margin:10px 0}.g-page .hl{grid-area:l}.g-page .hn{grid-area:n}.g-page .ht{grid-area:t;height:8px}}

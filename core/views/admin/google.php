@@ -88,8 +88,8 @@ $spark = function (array $vals, string $label) {
     <p class="small muted" style="margin:0">Search Console numbers usually arrive 2 to 3 days late, so the last days look low.</p></div>
   <div class="panel tbl-wrap"><h3>Top searches</h3>
     <?php if (!$gsc['queries']): ?><p class="small muted">No searches yet. New sites often take a few weeks to show up.</p><?php else: ?>
-    <div class="g-scroll"><table class="tbl"><thead><tr><th>Search</th><th>Clicks</th><th>Impressions</th><th>Click rate</th><th>Position</th></tr></thead><tbody>
-      <?php foreach ($gsc['queries'] as $r): ?><tr><td><?= e($r['k']) ?></td><td><?= $n($r['c']) ?></td><td><?= $n($r['i']) ?></td><td><?= $pct($r['ctr']) ?></td><td><?= number_format($r['p'], 1) ?></td></tr><?php endforeach; ?>
+    <div class="g-scroll"><table class="tbl g-qt"><thead><tr><th>Search</th><th>Clicks</th><th>Impressions</th><th>Click rate</th><th>Position</th></tr></thead><tbody>
+      <?php foreach ($gsc['queries'] as $r): ?><tr><td><?= e($r['k']) ?></td><td data-l="Clicks"><?= $n($r['c']) ?></td><td data-l="Impressions"><?= $n($r['i']) ?></td><td data-l="Click rate"><?= $pct($r['ctr']) ?></td><td data-l="Position"><?= number_format($r['p'], 1) ?></td></tr><?php endforeach; ?>
     </tbody></table></div><?php endif; ?>
   </div>
   <div class="g2">
