@@ -1,7 +1,23 @@
 // Brick breaker: 50 generated levels, power-ups, mouse/touch/keyboard paddle.
-export default function brick(ctx) {
+export default async function brick(ctx) {
   const W = 480, H = 640, TOTAL = 50;
-  const { g, c, pos } = ctx.canvas(W, H);
+  const k3 = await ctx.three({ aspect: W / H, bg: 0x141127, fov: 42, sky: 0xcfd8ff, ground: 0x1a1430, sunPos: [4, 16, 10], shadowSize: 10 });
+  const { roundedBox } = k3.kit;
+  const { THREE, scene, camera } = k3, c = k3.canvas;
+  camera.position.set(0, 22.5, 10.5); camera.lookAt(0, 0, .9);
+  const X = (x) => (x - W / 2) / 40, Z = (y) => (y - H / 2) / 40;
+  const hint = document.createElement('div'); hint.className = 'g3hint'; hint.textContent = ctx.str('tapStart'); ctx.stage.append(hint);
+  // arena
+  k3.mesh(new THREE.PlaneGeometry(13, 17.2).rotateX(-Math.PI / 2), 0x221d3d, { receive: true, cast: false }).position.set(0, -.3, 0);
+  const grid = new THREE.GridHelper(17, 34, 0x3b3366, 0x2a2450); grid.position.y = -.29; grid.scale.x = 13 / 17; scene.add(grid);
+  const wallM = { mat: { color: 0x3b2f6b, roughness: .4, metalness: .2 } };
+  for (const [w, d, x, z] of [[.4, 17.2, -6.5, 0], [.4, 17.2, 6.5, 0], [13.4, .4, 0, -8.6]]) k3.mesh(new THREE.BoxGeometry(w, .9, d), 0x3b2f6b, Object.assign({ receive: true }, wallM)).position.set(x, .15, z);
+  const brickGeo = roundedBox(THREE, 44 / 40 - .04, 18 / 40 - .04, .5, .07), padGeo = roundedBox(THREE, 1, .38, .4, .16), ballGeo = new THREE.SphereGeometry(.19, 20, 14), dropGeo = new THREE.TorusGeometry(.26, .1, 10, 20), partGeo = new THREE.BoxGeometry(.12, .12, .12);
+  const padMesh = k3.mesh(padGeo, new THREE.MeshStandardMaterial({ color: 0xff7a45, emissive: 0xff5b2e, emissiveIntensity: .35, roughness: .3 }));
+  const ballMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff1c9, emissiveIntensity: .9 });
+  const pool = (geo, mk) => { const list = []; return { get(i, m) { while (list.length <= i) { const me = k3.mesh(geo, m || mk()); list.push(me); } list[i].visible = true; return list[i]; }, hide(n) { for (let i = n; i < list.length; i++) list[i].visible = false; } }; };
+  const bP = pool(brickGeo, () => 0xffffff), baP = pool(ballGeo, () => ballMat), dP = pool(dropGeo, () => 0xffffff), pP = pool(partGeo, () => 0xffffff);
+  const DROPC = { W: 0x3d8bff, M: 0xa259ff, S: 0x18c1c9, L: 0xff6fb5 };
   const COLS = 10, BW = 44, BH = 18, GAP = 2, OX = (W - COLS * (BW + GAP) + GAP) / 2, OY = 70;
   const HUE = ['#ff5b2e', '#ffc83d', '#2bb673', '#3d8bff', '#a259ff', '#ff6fb5', '#18c1c9'];
   let level = 1, bricks = [], balls = [], drops = [], parts = [], paddle, lives, score, lost, state, wideT = 0, slowT = 0, shake = 0;
@@ -93,25 +109,20 @@ export default function brick(ctx) {
     for (const p of [...parts]) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 400 * dt; p.t -= dt; if (p.t <= 0) parts.splice(parts.indexOf(p), 1); }
   }
   function draw() {
-    g.save(); if (shake > 0) g.translate((Math.random() - .5) * 8 * shake, (Math.random() - .5) * 8 * shake);
-    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#191629'); bg.addColorStop(1, '#0d0c14'); g.fillStyle = bg; g.fillRect(-10, -10, W + 20, H + 20);
-    g.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 40; i++) g.fillRect((i * 97) % W, (i * 53) % H, 2, 2);
-    for (const k of bricks) {
-      if (k.steel) { g.fillStyle = '#6b6f7a'; rr(k.x, k.y, BW, BH, 4); g.fillStyle = '#9aa0ab'; g.fillRect(k.x + 4, k.y + 4, BW - 8, 3); continue; }
-      g.fillStyle = k.col; g.globalAlpha = k.hp < k.max ? .6 : 1; rr(k.x, k.y, BW, BH, 4); g.globalAlpha = 1;
-      g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(k.x + 3, k.y + 3, BW - 6, 3);
-      if (k.hp > 1) { g.fillStyle = 'rgba(0,0,0,.35)'; g.font = '700 11px Inter,sans-serif'; g.textAlign = 'center'; g.fillText(k.hp, k.x + BW / 2, k.y + 13); }
-    }
-    for (const d of drops) { g.fillStyle = { W: '#3d8bff', M: '#a259ff', S: '#18c1c9', L: '#ff6fb5' }[d.k]; g.beginPath(); g.arc(d.x, d.y, 11, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '800 12px Inter,sans-serif'; g.textAlign = 'center'; g.fillText(d.k === 'L' ? '♥' : d.k, d.x, d.y + 4); }
-    for (const p of parts) { g.globalAlpha = Math.max(0, p.t * 2); g.fillStyle = p.col; g.fillRect(p.x, p.y, 4, 4); } g.globalAlpha = 1;
-    const pg = g.createLinearGradient(0, paddle.y - 7, 0, paddle.y + 7); pg.addColorStop(0, '#ffd27a'); pg.addColorStop(1, '#ff5b2e'); g.fillStyle = pg; rr(paddle.x - paddle.w / 2, paddle.y - paddle.h / 2, paddle.w, paddle.h, 7);
-    for (const b of balls) { g.fillStyle = '#fff'; g.shadowColor = '#ffd27a'; g.shadowBlur = 12; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.fill(); g.shadowBlur = 0; }
-    if (state === 'ready' && ctx.stage.querySelector('canvas')) { g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '600 15px Inter,sans-serif'; g.textAlign = 'center'; g.fillText(ctx.str('tapStart'), W / 2, H / 2 + 60); }
-    g.restore();
+    if (!paddle) return;
+    const t = performance.now() / 1000;
+    bricks.forEach((k, i) => { const m = bP.get(i, k3.mat(k.steel ? '#8a90a0' : k.col, k.steel ? { metalness: .8, roughness: .25 } : { roughness: .45 })); m.position.set(X(k.x + BW / 2), k.hp < k.max ? .05 : .2, Z(k.y + BH / 2)); m.scale.y = k.hp < k.max ? .6 : 1; });
+    bP.hide(bricks.length);
+    padMesh.scale.x = paddle.w / 40; padMesh.position.set(X(paddle.x), .2, Z(paddle.y));
+    balls.forEach((b, i) => { const m = baP.get(i); m.position.set(X(b.x), .25, Z(b.y)); }); baP.hide(balls.length);
+    drops.forEach((d, i) => { const m = dP.get(i, k3.mat('#' + DROPC[d.k].toString(16).padStart(6, '0'), { emissive: DROPC[d.k], emissiveIntensity: .5 })); m.position.set(X(d.x), .4, Z(d.y)); m.rotation.set(t * 3, t * 2, 0); }); dP.hide(drops.length);
+    parts.forEach((p, i) => { const m = pP.get(i, k3.mat(p.col, { emissive: p.col, emissiveIntensity: .4 })); m.position.set(X(p.x), .3 + (.5 - p.t), Z(p.y)); m.scale.setScalar(Math.max(.01, p.t * 2)); }); pP.hide(parts.length);
+    camera.position.x = shake > 0 ? (Math.random() - .5) * shake : 0;
+    hint.hidden = state !== 'ready';
+    k3.render();
   }
-  function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); }
 
-  const move = (e) => { if (!paddle) return; paddle.x = pos(e).x; };
+  const move = (e) => { if (!paddle) return; const p = k3.pick(e, .2); if (p) paddle.x = p.x * 40 + W / 2; };
   c.addEventListener('pointermove', move);
   c.addEventListener('pointerdown', (e) => { move(e); if (state === 'ready') launch(); });
   ctx.onKey((e) => { if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'Enter') && state === 'ready') launch(); });

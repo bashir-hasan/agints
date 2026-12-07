@@ -102,7 +102,11 @@ function loop(update, draw) {
   id = requestAnimationFrame(step);
   return () => { alive = false; cancelAnimationFrame(id); };
 }
-const pauseBtn = $('[data-gpause]');
+const pauseBtn = $('[data-gpause]'), lowBtn = $('[data-glow]');
+function paintLow() { let v = false; try { v = localStorage.getItem('agints.lowgfx') === '1'; } catch (e) {} lowBtn.setAttribute('aria-pressed', v ? 'true' : 'false'); lowBtn.title = v ? str('gfxSimple') : str('gfxFull'); }
+lowBtn.addEventListener('click', () => { let v = false; try { v = localStorage.getItem('agints.lowgfx') === '1'; localStorage.setItem('agints.lowgfx', v ? '0' : '1'); } catch (e) {} paintLow(); toast(v ? str('gfxFull') : str('gfxSimple')); if (cur) open(cur.id, false); });
+function toast(t) { const d = document.createElement('div'); d.className = 'gtoast'; d.textContent = t; d.setAttribute('role', 'status'); stage.parentNode.append(d); setTimeout(() => d.remove(), 2600); }
+paintLow();
 function setPause(p) {
   if (!cur || !cur.realtime) return; paused = p; pauseBtn.setAttribute('aria-pressed', p ? 'true' : 'false');
   if (p) overlay({ icon: '⏸', title: str('paused'), buttons: [{ label: str('resume'), fn: () => setPause(false) }, { label: str('levels'), fn: () => { paused = false; cur.ctx.menu(); } }] });
@@ -167,7 +171,7 @@ async function open(id, push = true) {
   if (push) history.pushState({ g: id }, '', '#' + id);
   stage.replaceChildren(); stage.className = 'gstage gs-' + id; overlay(null); paused = false; keyHandlers = []; keyUpHandlers = []; held.clear();
   player.querySelectorAll('.gpad').forEach((p) => p.remove());
-  pauseBtn.hidden = t.dataset.realtime !== '1';
+  pauseBtn.hidden = t.dataset.realtime !== '1'; lowBtn.hidden = t.dataset.d3 !== '1';
   const cleanups = [];
   const ctx = {
     id, stage, str, sound, rng, held, DIR, overlay, levelPicker, onSwipe, makeCanvas,
@@ -178,6 +182,11 @@ async function open(id, push = true) {
     onKey(f) { keyHandlers.push(f); }, onKeyUp(f) { keyUpHandlers.push(f); },
     loop(u, d) { const s = loop(u, d); cleanups.push(s); return s; },
     canvas(w, h) { const c = makeCanvas(w, h); cleanups.push(c.done); return c; },
+    async three(opts = {}) {
+      const kit = await import('./three-kit.js' + V);
+      const k = await kit.scene3d(stage, Object.assign({ onSlow: () => { kit.setLowGfx(true); paintLow(); toast(str('lowAuto')); } }, opts));
+      k.kit = kit; cleanups.push(k.dispose); return k;
+    },
     dpad(f, extra) { return dpad(f, extra); },
     later(f) { cleanups.push(f); },
     get paused() { return paused || !ov.hidden; },
@@ -189,7 +198,7 @@ async function open(id, push = true) {
   try {
     const mod = await import('./' + id + '.js' + V);
     if (!cur || cur.id !== id) return;
-    const end = mod.default(ctx); if (typeof end === 'function') cleanups.push(end);
+    const end = await mod.default(ctx); if (typeof end === 'function') cleanups.push(end);
   } catch (e) { console.error(e); overlay({ icon: '⚠️', title: str('loadFail'), buttons: [{ label: str('back'), fn: () => close() }] }); }
   player.scrollIntoView({ behavior: 'smooth', block: 'start' });
   stage.focus({ preventScroll: true });

@@ -1,8 +1,32 @@
 // Star defender: 30 waves, a boss every fifth wave, power-ups. Auto-fire; move with keys, mouse or finger.
-export default function shooter(ctx) {
+export default async function shooter(ctx) {
   const W = 480, H = 640, TOTAL = 30;
-  const { g, c, pos } = ctx.canvas(W, H);
-  const stars = Array.from({ length: 70 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, s: 20 + (i % 3) * 40 }));
+  const k3 = await ctx.three({ aspect: W / H, bg: 0x07060d, fov: 44, sky: 0xbfc8ff, ground: 0x120f22, hemi: 1.3, sunPos: [3, 14, 6], shadowSize: 10 });
+  const { pool, ui } = k3.kit;
+  const { THREE, scene, camera } = k3, c = k3.canvas;
+  camera.position.set(0, 20, 11); camera.lookAt(0, 0, 1.1);
+  const X = (x) => (x - W / 2) / 40, Z = (y) => (y - H / 2) / 40;
+  // starfield streaming past below the play area
+  const SN = 420, sp = new Float32Array(SN * 3); for (let i = 0; i < SN; i++) { sp[i * 3] = (Math.random() - .5) * 30; sp[i * 3 + 1] = -2 - Math.random() * 14; sp[i * 3 + 2] = (Math.random() - .5) * 34; }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  const starPts = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: .09, sizeAttenuation: true })); scene.add(starPts);
+  const planet = k3.mesh(new THREE.SphereGeometry(3, 32, 20), 0x3b2f6b, { cast: false, mat: { roughness: .9, emissive: 0x1a1240, emissiveIntensity: .5 } }); planet.position.set(-8.5, -14, -7);
+  // ship
+  const shipG = new THREE.Group(); scene.add(shipG);
+  const hull = k3.mesh(new THREE.ConeGeometry(.34, 1.1, 4).rotateX(-Math.PI / 2).rotateZ(Math.PI / 4), 0xe8ecf5, { parent: shipG, mat: { metalness: .5, roughness: .3 } }); hull.scale.y = .5;
+  const wing = k3.mesh(new THREE.BoxGeometry(1, .06, .38), 0xc7cde0, { parent: shipG, mat: { metalness: .5, roughness: .35 } }); wing.position.z = .22;
+  const cock = k3.mesh(new THREE.SphereGeometry(.13, 14, 10), 0x3d8bff, { parent: shipG, mat: { emissive: 0x1d5bd0, emissiveIntensity: .6 } }); cock.position.set(0, .12, -.08); cock.scale.z = 1.8;
+  const flame = k3.mesh(new THREE.ConeGeometry(.13, .5, 10).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff9a3d }), { parent: shipG, cast: false }); flame.position.z = .7;
+  const shieldM = k3.mesh(new THREE.SphereGeometry(.75, 24, 16), new THREE.MeshBasicMaterial({ color: 0x18c1c9, transparent: true, opacity: .25 }), { parent: shipG, cast: false });
+  // enemies
+  const foeGeo = new THREE.SphereGeometry(.4, 18, 12), finGeo = new THREE.BoxGeometry(.16, .1, .28), eyeGeo = new THREE.SphereGeometry(.08, 8, 8);
+  function makeFoe() { const gq = new THREE.Group(); scene.add(gq); const b = k3.mesh(foeGeo, 0xffffff, { parent: gq }); b.scale.set(1, .6, .7); const f1 = k3.mesh(finGeo, 0xffffff, { parent: gq }); f1.position.x = -.48; const f2 = k3.mesh(finGeo, 0xffffff, { parent: gq }); f2.position.x = .48; const e1 = k3.mesh(eyeGeo, 0xffffff, { parent: gq }); e1.position.set(-.15, .15, .2); const e2 = k3.mesh(eyeGeo, 0xffffff, { parent: gq }); e2.position.set(.15, .15, .2); gq.userData = { b, f1, f2, e1, e2 }; return gq; }
+  const boss = new THREE.Group(); scene.add(boss); boss.visible = false;
+  { const b = k3.mesh(new THREE.SphereGeometry(1, 28, 18), 0xa259ff, { parent: boss, mat: { metalness: .3, roughness: .35 } }); b.scale.set(1.5, .5, .75); const d = k3.mesh(new THREE.SphereGeometry(.6, 22, 14, 0, Math.PI * 2, 0, Math.PI / 2), 0xffc83d, { parent: boss, mat: { emissive: 0x6b4a00, emissiveIntensity: .5 } }); d.position.y = .2; for (const o of [-.75, 0, .75]) { const gun = k3.mesh(new THREE.CylinderGeometry(.1, .12, .5, 10).rotateX(Math.PI / 2), 0x16151d, { parent: boss }); gun.position.set(o, -.1, .7); } }
+  const foeP = pool(k3, () => makeFoe()), shotP = pool(k3, new THREE.BoxGeometry(.08, .08, .4), new THREE.MeshBasicMaterial({ color: 0xffd27a })), bombP = pool(k3, new THREE.SphereGeometry(.13, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff5b6e }));
+  const DROPG = { P: new THREE.OctahedronGeometry(.3), S: new THREE.IcosahedronGeometry(.28), L: new THREE.TorusKnotGeometry(.16, .07, 40, 6) }, DROPC = { P: 0xffc83d, S: 0x18c1c9, L: 0xff6fb5 };
+  const dropP = pool(k3, (d) => k3.mesh(DROPG.P, 0xffffff)), partP = pool(k3, new THREE.BoxGeometry(.09, .09, .09), 0xffffff);
+  const bannerEl = ui(ctx.stage, 'g3banner'), bossBar = ui(ctx.stage, 'g3bar g3boss'), bossIn = document.createElement('i'); bossBar.append(bossIn);
   let wave, ship, shots, foes, bombs, drops, parts, lives, score, fireT, state, banner, inv, power, powerT, target, shield;
   const ENEMY = [['#ff6fb5', '#ffd1e8'], ['#3d8bff', '#bcd7ff'], ['#2bb673', '#c4f0d8'], ['#ffc83d', '#fff0c2']];
 
@@ -40,8 +64,7 @@ export default function shooter(ctx) {
   }
   function update(dt) {
     if (state !== 'play') return;
-    for (const s of stars) { s.y += s.s * dt; if (s.y > H) { s.y = 0; s.x = Math.random() * W; } }
-    banner -= dt; inv -= dt; powerT -= dt; if (powerT <= 0) power = 1;
+        banner -= dt; inv -= dt; powerT -= dt; if (powerT <= 0) power = 1;
     let mx = (ctx.held.has('ArrowRight') || ctx.held.has('d') ? 1 : 0) - (ctx.held.has('ArrowLeft') || ctx.held.has('a') ? 1 : 0);
     let my = (ctx.held.has('ArrowDown') || ctx.held.has('s') ? 1 : 0) - (ctx.held.has('ArrowUp') || ctx.held.has('w') ? 1 : 0);
     if (mx || my) { target = null; ship.x += mx * 330 * dt; ship.y += my * 330 * dt; }
@@ -84,34 +107,25 @@ export default function shooter(ctx) {
       else { score += 100; ctx.hud({ score }); startWave(wave + 1); }
     }
   }
-  function drawShip(x, y) {
-    g.save(); g.translate(x, y);
-    g.fillStyle = '#ff9a3d'; g.beginPath(); g.moveTo(-6, 16); g.lineTo(0, 26 + Math.random() * 8); g.lineTo(6, 16); g.fill();
-    g.fillStyle = '#e8ecf5'; g.beginPath(); g.moveTo(0, -20); g.lineTo(16, 14); g.lineTo(0, 8); g.lineTo(-16, 14); g.closePath(); g.fill();
-    g.fillStyle = '#3d8bff'; g.beginPath(); g.ellipse(0, -2, 4, 8, 0, 0, 7); g.fill(); g.restore();
-  }
   function draw() {
-    g.fillStyle = '#07060d'; g.fillRect(0, 0, W, H);
-    for (const s of stars) { g.fillStyle = s.s > 60 ? '#fff' : '#6d6a88'; g.fillRect(s.x, s.y, s.s > 60 ? 2 : 1, s.s > 60 ? 2 : 1); }
-    for (const f of foes) {
-      if (f.boss) {
-        g.save(); g.translate(f.x, f.y); g.fillStyle = '#a259ff'; g.beginPath(); g.ellipse(0, 0, 60, 26, 0, 0, 7); g.fill(); g.fillStyle = '#ffc83d'; g.beginPath(); g.ellipse(0, -8, 26, 18, 0, 0, 7); g.fill();
-        g.fillStyle = '#16151d'; [-30, 0, 30].forEach((o) => g.fillRect(o - 4, 14, 8, 14)); g.restore();
-        g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(60, 46, W - 120, 8); g.fillStyle = '#ff5b2e'; g.fillRect(60, 46, (W - 120) * f.hp / f.max, 8);
-        continue;
-      }
-      const [a, b] = ENEMY[f.kind]; g.save(); g.translate(f.x, f.y); const wob = Math.sin(performance.now() / 200 + f.hx) * 3;
-      g.fillStyle = a; g.beginPath(); g.ellipse(0, 0, 16, 11, 0, 0, 7); g.fill(); g.fillRect(-18, -2 + wob, 6, 10); g.fillRect(12, -2 - wob, 6, 10);
-      g.fillStyle = b; g.beginPath(); g.arc(-6, -2, 3, 0, 7); g.arc(6, -2, 3, 0, 7); g.fill(); if (f.hp > 1) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); } g.restore();
-    }
-    g.fillStyle = '#ffd27a'; for (const s of shots) g.fillRect(s.x - 2, s.y - 8, 4, 14);
-    g.fillStyle = '#ff5b6e'; for (const b of bombs) { g.beginPath(); g.arc(b.x, b.y, 5, 0, 7); g.fill(); }
-    for (const d of drops) { g.fillStyle = { P: '#ffc83d', S: '#18c1c9', L: '#ff6fb5' }[d.k]; g.beginPath(); g.arc(d.x, d.y, 12, 0, 7); g.fill(); g.fillStyle = '#16151d'; g.font = '800 12px Inter,sans-serif'; g.textAlign = 'center'; g.fillText(d.k === 'L' ? '♥' : d.k, d.x, d.y + 4); }
-    for (const p of parts) { g.globalAlpha = Math.max(0, p.t * 1.6); g.fillStyle = p.col; g.fillRect(p.x, p.y, 3, 3); } g.globalAlpha = 1;
-    if (state === 'play' && (inv <= 0 || Math.floor(inv * 10) % 2 === 0)) { drawShip(ship.x, ship.y); if (shield > 0) { g.strokeStyle = '#18c1c9'; g.lineWidth = 2; g.beginPath(); g.arc(ship.x, ship.y, 28, 0, 7); g.stroke(); } }
-    if (banner > 0) { g.globalAlpha = Math.min(1, banner); g.fillStyle = '#fff'; g.font = '800 34px Bricolage,Inter,sans-serif'; g.textAlign = 'center'; g.fillText(wave % 5 === 0 ? ctx.str('boss') : ctx.str('shots', wave), W / 2, H / 2); g.globalAlpha = 1; }
+    const t = performance.now() / 1000;
+    const arr = starPts.geometry.attributes.position.array; for (let i = 0; i < SN; i++) { arr[i * 3 + 2] += (state === 'play' ? .06 : .02) * (1 + (i % 3)); if (arr[i * 3 + 2] > 17) arr[i * 3 + 2] = -17; } starPts.geometry.attributes.position.needsUpdate = true;
+    planet.rotation.y = t * .05;
+    shipG.visible = state === 'play' && (inv <= 0 || Math.floor(inv * 10) % 2 === 0);
+    shipG.position.set(X(ship.x), .3, Z(ship.y)); shipG.rotation.z += ((target ? (target.x - ship.x) * -.004 : 0) - shipG.rotation.z) * .2;
+    flame.scale.z = .8 + Math.random() * .5; shieldM.visible = shield > 0;
+    const regular = foes.filter((f) => !f.boss), bf = foes.find((f) => f.boss);
+    foeP.sync(regular, (gq, f) => { const [a, b] = ENEMY[f.kind], u = gq.userData; u.b.material = k3.mat(a, { emissive: f.hp > 1 ? 0xffffff : 0x000000, emissiveIntensity: f.hp > 1 ? .18 : 0 }); u.f1.material = u.f2.material = k3.mat(a); u.e1.material = u.e2.material = k3.mat(b, { emissive: b, emissiveIntensity: .5 }); gq.position.set(X(f.x), .3 + Math.sin(t * 3 + f.t) * .08, Z(f.y)); const wob = Math.sin(t * 5 + (f.hx || 0)) * .4; u.f1.rotation.z = wob; u.f2.rotation.z = -wob; gq.rotation.x = f.dive ? .5 : 0; gq.rotation.y = f.dive ? Math.sin(f.dive.t * 4) * .6 : 0; });
+    boss.visible = !!bf; bossBar.hidden = !bf;
+    if (bf) { boss.position.set(X(bf.x), .4, Z(bf.y)); boss.rotation.y = Math.sin(bf.t) * .2; bossIn.style.width = (100 * bf.hp / bf.max) + '%'; }
+    shotP.sync(shots, (m, s) => m.position.set(X(s.x), .3, Z(s.y)));
+    bombP.sync(bombs, (m, b) => m.position.set(X(b.x), .3, Z(b.y)));
+    dropP.sync(drops, (m, d) => { m.geometry = DROPG[d.k]; m.material = k3.mat('#' + DROPC[d.k].toString(16).padStart(6, '0'), { emissive: DROPC[d.k], emissiveIntensity: .45 }); m.position.set(X(d.x), .4, Z(d.y)); m.rotation.set(t * 2, t * 3, 0); });
+    partP.sync(parts, (m, p) => { m.material = k3.mat(p.col, { emissive: p.col, emissiveIntensity: .6 }); m.position.set(X(p.x), .3 + (.6 - p.t), Z(p.y)); m.scale.setScalar(Math.max(.01, p.t * 2)); });
+    bannerEl.hidden = !(banner > 0); if (banner > 0) { bannerEl.style.opacity = Math.min(1, banner); bannerEl.textContent = wave % 5 === 0 ? ctx.str('boss') : ctx.str('shots', wave); }
+    k3.render();
   }
-  const tgt = (e) => { const p = pos(e); target = { x: p.x, y: p.y - (e.pointerType === 'touch' ? 60 : 0) }; };
+  const tgt = (e) => { const p = k3.pick(e, .3); if (!p) return; target = { x: p.x * 40 + W / 2, y: p.z * 40 + H / 2 - (e.pointerType === 'touch' ? 60 : 0) }; };
   c.addEventListener('pointerdown', (e) => { c.setPointerCapture(e.pointerId); tgt(e); });
   c.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) tgt(e); });
   ctx.test = { win: () => { foes = []; }, lose: () => { lives = 1; inv = 0; shield = 0; hurt(); } };

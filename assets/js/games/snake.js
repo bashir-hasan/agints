@@ -1,7 +1,29 @@
 // Snake quest: 20 maze levels; eat the target number of fruit to open the next level.
-export default function snake(ctx) {
+export default async function snake(ctx) {
   const N = 20, S = 560, CS = S / N, TOTAL = 20;
-  const { g, c, pos } = ctx.canvas(S, S);
+  const k3 = await ctx.three({ aspect: 1, bg: 0x0d1f14, fov: 40, sky: 0xe6fff0, ground: 0x10251a, sunPos: [5, 16, 9], shadowSize: 13 });
+  const { roundedBox, pool, ui } = k3.kit;
+  const { THREE, scene, camera } = k3, c = k3.canvas;
+  camera.position.set(0, 27.5, 15); camera.lookAt(0, 0, 1);
+  const wx = (i) => i % N - N / 2 + .5, wz = (i) => Math.floor(i / N) - N / 2 + .5;
+  const pos = (e) => { const p = k3.pick(e, 0); return p ? { x: (p.x + N / 2) * CS, y: (p.z + N / 2) * CS } : { x: -1e3, y: -1e3 }; };
+  // checker board
+  const cv = document.createElement('canvas'); cv.width = cv.height = N * 8; const cg = cv.getContext('2d');
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { cg.fillStyle = (x + y) % 2 ? '#2a6a3c' : '#245f35'; cg.fillRect(x * 8, y * 8, 8, 8); }
+  const tex = new THREE.CanvasTexture(cv); tex.magFilter = THREE.NearestFilter; tex.colorSpace = THREE.SRGBColorSpace;
+  k3.mesh(new THREE.BoxGeometry(N, .4, N), new THREE.MeshStandardMaterial({ map: tex, roughness: .9 }), { receive: true, cast: false }).position.y = -.2;
+  k3.mesh(new THREE.BoxGeometry(N + .8, .8, N + .8), 0x1a3a25, { receive: true, cast: false }).position.y = -.62;
+  const wallGeo = roundedBox(THREE, .96, .96, .9, .12), wallMat = k3.mat('#7a6550', { roughness: .85 });
+  let wallMesh = null, wallsFor = null;
+  function buildWalls() { if (wallMesh) { scene.remove(wallMesh); wallMesh.dispose(); } const list = [...walls]; wallMesh = new THREE.InstancedMesh(wallGeo, wallMat, Math.max(1, list.length)); wallMesh.castShadow = !k3.low; wallMesh.receiveShadow = !k3.low; const m4 = new THREE.Matrix4(); list.forEach((i, k) => { m4.makeTranslation(wx(i), .45, wz(i)); wallMesh.setMatrixAt(k, m4); }); wallMesh.count = list.length; scene.add(wallMesh); wallsFor = walls; }
+  const segGeo = roundedBox(THREE, .86, .86, .62, .28), headGeo = roundedBox(THREE, .94, .94, .72, .34);
+  const bodyP = pool(k3, segGeo, 0xffffff), partP = pool(k3, new THREE.BoxGeometry(.16, .16, .16), 0x4fd69c);
+  const head = new THREE.Group(); scene.add(head); const headM = k3.mesh(headGeo, 0x4fd69c, { parent: head }); headM.position.y = .36;
+  const eyes = [-1, 1].map((sd) => { const e = k3.mesh(new THREE.SphereGeometry(.15, 12, 10), 0xffffff, { parent: head }); const pu = k3.mesh(new THREE.SphereGeometry(.075, 8, 8), 0x16151d, { parent: e }); pu.position.x = .1; e.position.set(.22, .74, sd * .22); return e; });
+  const fruitG = new THREE.Group(); scene.add(fruitG); k3.mesh(new THREE.SphereGeometry(.38, 20, 14), 0xff4d4d, { parent: fruitG, mat: { roughness: .3 } }).position.y = .4; const leaf = k3.mesh(new THREE.SphereGeometry(.14, 8, 6), 0x2bb673, { parent: fruitG }); leaf.scale.set(1.4, .4, .7); leaf.position.set(.1, .82, 0);
+  const starM = k3.mesh(new THREE.OctahedronGeometry(.4), 0xffc83d, { mat: { emissive: 0x8a6000, emissiveIntensity: .6, metalness: .4, roughness: .3 } });
+  const hint = ui(ctx.stage, 'g3hint');
+  const ROT = { R: 0, D: -Math.PI / 2, L: Math.PI, U: Math.PI / 2 };
   const V = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] }, OPP = { U: 'D', D: 'U', L: 'R', R: 'L' };
   let level, walls, body, dir, queue, fruit, bonus, eaten, goal, stepT, state, time, wrap, parts;
 
@@ -58,19 +80,19 @@ export default function snake(ctx) {
     ctx.overlay(level >= TOTAL ? { icon: '🏆', title: ctx.str('allDone'), stars, buttons: [{ label: ctx.str('levels'), fn: menu }] } : { icon: '🐍', title: ctx.str('cleared'), text: Math.round(time) + 's', stars, buttons: [{ label: ctx.str('next'), fn: () => start(level + 1) }, { label: ctx.str('retry'), fn: () => start(level) }] });
   }
   function draw() {
-    g.fillStyle = '#16301f'; g.fillRect(0, 0, S, S);
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if ((x + y) % 2) { g.fillStyle = '#1a3a25'; g.fillRect(x * CS, y * CS, CS, CS); }
-    for (const i of walls) { const x = i % N * CS, y = Math.floor(i / N) * CS; g.fillStyle = '#5b4b3a'; g.fillRect(x, y, CS, CS); g.fillStyle = '#7a6550'; g.fillRect(x + 2, y + 2, CS - 4, CS / 2 - 3); }
-    if (fruit >= 0) { const fx = (fruit % N + .5) * CS, fy = (Math.floor(fruit / N) + .5) * CS, b = 1 + Math.sin(performance.now() / 200) * .06; g.fillStyle = '#ff4d4d'; g.beginPath(); g.arc(fx, fy + 2, CS * .38 * b, 0, 7); g.fill(); g.fillStyle = '#2bb673'; g.beginPath(); g.ellipse(fx + 4, fy - CS * .32, 5, 3, -.6, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(fx - 5, fy - 3, 3, 0, 7); g.fill(); }
-    if (bonus) { const bx = (bonus.i % N + .5) * CS, by = (Math.floor(bonus.i / N) + .5) * CS; g.globalAlpha = bonus.t < 2 ? (Math.floor(bonus.t * 6) % 2 ? .3 : 1) : 1; g.fillStyle = '#ffc83d'; g.font = `${CS * .8}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('⭐', bx, by + 1); g.globalAlpha = 1; }
-    if (state !== 'dead') body.forEach((i, k) => {
-      const x = i % N * CS, y = Math.floor(i / N) * CS, t = k / Math.max(1, body.length - 1);
-      g.fillStyle = `hsl(${140 - t * 40},70%,${55 - t * 15}%)`; g.beginPath(); g.roundRect(x + 2, y + 2, CS - 4, CS - 4, k === 0 ? 10 : 7); g.fill();
-      if (k === 0) { const [dx, dy] = V[dir]; g.fillStyle = '#fff'; [-1, 1].forEach((s) => { const ex = x + CS / 2 + dx * 6 + dy * s * 6, ey = y + CS / 2 + dy * 6 - dx * s * 6; g.beginPath(); g.arc(ex, ey, 4, 0, 7); g.fill(); g.fillStyle = '#16151d'; g.beginPath(); g.arc(ex + dx * 1.5, ey + dy * 1.5, 2, 0, 7); g.fill(); g.fillStyle = '#fff'; }); }
-    });
-    for (const p of parts) { g.globalAlpha = Math.max(0, p.t); g.fillStyle = '#4fd69c'; g.fillRect(p.x, p.y, 6, 6); } g.globalAlpha = 1;
-    if (state === 'ready') { g.fillStyle = 'rgba(0,0,0,.55)'; g.beginPath(); g.roundRect(S / 2 - 200, S - 90, 400, 44, 12); g.fill(); g.fillStyle = '#fff'; g.font = '600 15px Inter,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ctx.str('eatN', goal) + ' · ' + ctx.str('tapStart'), S / 2, S - 68); }
+    const t = performance.now() / 1000;
+    if (wallsFor !== walls) buildWalls();
+    const alive = state !== 'dead';
+    head.visible = alive && body.length > 0;
+    if (head.visible) { head.position.set(wx(body[0]), 0, wz(body[0])); head.rotation.y = ROT[dir]; headM.material = k3.mat('#4fd69c'); }
+    bodyP.sync(alive ? body.slice(1) : [], (m, i, k) => { const tt = (k + 1) / Math.max(1, body.length - 1); m.material = k3.mat(`hsl(${Math.round(140 - tt * 40)},70%,${Math.round(55 - tt * 15)}%)`); m.position.set(wx(i), .31, wz(i)); m.scale.setScalar(1 - tt * .18); });
+    fruitG.visible = fruit >= 0; if (fruit >= 0) { fruitG.position.set(wx(fruit), Math.sin(t * 3) * .08, wz(fruit)); fruitG.rotation.y = t; }
+    starM.visible = !!bonus && (bonus.t >= 2 || Math.floor(bonus.t * 6) % 2 === 0); if (bonus) { starM.position.set(wx(bonus.i), .55 + Math.sin(t * 4) * .1, wz(bonus.i)); starM.rotation.y = t * 2; }
+    partP.sync(parts, (m, p) => { m.position.set(p.x / CS - N / 2, .4 + (1 - p.t), p.y / CS - N / 2); m.scale.setScalar(Math.max(.01, p.t * 1.5)); });
+    hint.hidden = state !== 'ready'; if (state === 'ready') hint.textContent = ctx.str('eatN', goal) + ' · ' + ctx.str('tapStart');
+    k3.render();
   }
+
   ctx.onKey((e) => { const d = ctx.DIR[e.key]; if (d) turn(d); else if (e.key === ' ' && state === 'ready') state = 'play'; });
   let swiped = 0;
   ctx.later(ctx.onSwipe(c, (d) => { swiped = Date.now(); turn(d); }, 20));

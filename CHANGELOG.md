@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.34.0 (7 December 2026)
+
+- **8 games are now 3D**: Brick breaker, Dash runner, Star defender, Snake quest, Stacker, Maze chase, Box pusher and Unblock. Each game keeps its levels and controls.
+- **Lighting**: realistic reflections, soft shadows and glow on full quality.
+- **Simple graphics button** (cube icon) for older phones. If a device runs slowly, games switch to simple graphics on their own.
+- **Lab physics sandbox in 3D** with a real rigid-body engine (cannon-es). You can drop balls, metal balls, wooden crates and dice, build ramps, grab and throw things, roll dice, and tilt gravity.
+- **New Lab experiment: 3D fractal.** The Mandelbulb is ray-marched live, with orbit, zoom, shapes, colours and morphing.
+- **Puzzle boards** get raised tiles and depth.
+- three.js r171 and cannon-es 0.20 are served from this site with no CDN, and are credited on the About page.
+
 ## 3.33.0 (7 December 2026)
 
 - New Lab: a page of experiments, each with its own page, controls for mouse, keyboard and touch, light and dark mode, and full screen (with a fallback for iPhone).

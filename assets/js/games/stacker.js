@@ -1,7 +1,26 @@
 // Stacker: falling blocks with hold, next pieces, ghost and wall kicks. Faster every 10 lines.
-export default function stacker(ctx) {
-  const COLS = 10, ROWS = 20, CS = 30, W = 480, H = 600, MAXL = 15;
-  const { g, c } = ctx.canvas(W, H);
+export default async function stacker(ctx) {
+  const COLS = 10, ROWS = 20, CS = 30, W = 480, H = 600, MAXL = 15, VW = 18.4;
+  const k3 = await ctx.three({ aspect: W / H, bg: 0x121019, fov: 42, sky: 0xdfe4ff, ground: 0x1b1828, hemi: 1.2, sunPos: [6, 10, 16], shadowSize: 13 });
+  const { roundedBox, label } = k3.kit;
+  const { THREE, scene, camera } = k3, c = k3.canvas;
+  camera.position.set(3.2, 2.4, 30); camera.lookAt(3.2, 0, 0);
+  const CX = (x) => x - COLS / 2 + .5, CY = (y) => ROWS / 2 - y - .5;
+  // the well
+  k3.mesh(new THREE.BoxGeometry(COLS, ROWS, .3), 0x1b1828, { receive: true, cast: false, mat: { roughness: .95 } }).position.set(0, 0, -.65);
+  const lines3 = []; for (let x = 1; x < COLS; x++) lines3.push(CX(x) - .5, -ROWS / 2, -.49, CX(x) - .5, ROWS / 2, -.49); for (let y = 1; y < ROWS; y++) lines3.push(-COLS / 2, y - ROWS / 2, -.49, COLS / 2, y - ROWS / 2, -.49);
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lines3, 3)); scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .05 })));
+  for (const [w, h, x, y] of [[.4, ROWS + .4, -COLS / 2 - .2, -.2], [.4, ROWS + .4, COLS / 2 + .2, -.2], [COLS + .8, .4, 0, -ROWS / 2 - .2]]) k3.mesh(new THREE.BoxGeometry(w, h, 1.3), 0x3b2f6b, { receive: true, mat: { roughness: .4, metalness: .3 } }).position.set(x, y, -.15);
+  const cubeGeo = roundedBox(THREE, .94, .94, .94, .14).rotateX(Math.PI / 2);
+  const cubeMat = new THREE.MeshStandardMaterial({ roughness: .35, metalness: .05 });
+  const inst = new THREE.InstancedMesh(cubeGeo, cubeMat, COLS * ROWS + 4 + 16); inst.castShadow = !k3.low; inst.receiveShadow = !k3.low; inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(inst);
+  const ghostMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .22, depthWrite: false });
+  const ghosts = Array.from({ length: 4 }, () => k3.mesh(cubeGeo, ghostMat, { cast: false }));
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pv = new THREE.Vector3(), col3 = new THREE.Color();
+  let ni = 0;
+  const put = (x, y, z, s, hex) => { pv.set(x, y, z); sc.setScalar(s); m4.compose(pv, q, sc); inst.setMatrixAt(ni, m4); inst.setColorAt(ni, col3.set(hex)); ni++; };
+  const L = (t, y, big) => { const m = label(k3, { w: 4.6, h: big ? 1.2 : .6, color: big ? '#ffffff' : '#9a96ad', weight: 800 }); m.position.set(8.2, y, 0); m.set(t); return m; };
+  const lbNext = L('', 9.2), lbHold = L('', 1.4), lbLines = L('0', -4.6, 1), lbLinesT = L('', -5.6), lbLevel = L('1', -7.4, 1), lbLevelT = L('', -8.4);
   const P = {
     I: [[0, 1], [1, 1], [2, 1], [3, 1]], O: [[1, 0], [2, 0], [1, 1], [2, 1]], T: [[1, 0], [0, 1], [1, 1], [2, 1]],
     S: [[1, 0], [2, 0], [0, 1], [1, 1]], Z: [[0, 0], [1, 0], [1, 1], [2, 1]], J: [[0, 0], [0, 1], [1, 1], [2, 1]], L: [[2, 0], [0, 1], [1, 1], [2, 1]],
@@ -57,27 +76,24 @@ export default function stacker(ctx) {
     if (dropT >= speed()) { dropT = 0; if (fits(piece.k, piece.r, piece.x, piece.y + 1)) piece.y++; }
     if (!fits(piece.k, piece.r, piece.x, piece.y + 1)) { lockT += dt; if (lockT > .5) lock(); }
   }
-  function cell(x, y, col, a = 1, size = CS) {
-    g.globalAlpha = a; g.fillStyle = col; g.beginPath(); g.roundRect(x + 1, y + 1, size - 2, size - 2, 5); g.fill();
-    g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(x + 4, y + 4, size - 8, 4); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x + 4, y + size - 7, size - 8, 3); g.globalAlpha = 1;
-  }
-  function mini(k, x, y) { if (!k) return; const s = shape(k, 0), sz = 20, w = (k === 'I' ? 4 : k === 'O' ? 4 : 3); const ox = x + (100 - (k === 'O' ? 2 : w) * sz) / 2 - (k === 'O' ? sz : 0); s.forEach(([a, b]) => cell(ox + a * sz, y + b * sz, COL[k], 1, sz)); }
+  function mini(k, x, y) { if (!k) return; const sh = shape(k, 0), w = k === 'I' ? 4 : 3, ox = k === 'O' ? -1 : 0; sh.forEach(([a, b]) => put(x + (a + ox - (w - 1) / 2) * .62, y - b * .62, 0, .6, COL[k])); }
   function draw() {
-    g.fillStyle = '#121019'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#1b1828'; g.fillRect(0, 0, COLS * CS, ROWS * CS);
-    g.strokeStyle = 'rgba(255,255,255,.04)'; for (let x = 1; x < COLS; x++) { g.beginPath(); g.moveTo(x * CS, 0); g.lineTo(x * CS, H); g.stroke(); } for (let y = 1; y < ROWS; y++) { g.beginPath(); g.moveTo(0, y * CS); g.lineTo(COLS * CS, y * CS); g.stroke(); }
     if (!board) return;
-    board.forEach((row, y) => row.forEach((k, x) => { if (k) cell(x * CS, y * CS, flashRows.includes(y) ? '#fff' : COL[k]); }));
+    ni = 0; const t = performance.now() / 1000;
+    board.forEach((row, y) => row.forEach((k, x) => { if (k) put(CX(x), CY(y), 0, flashRows.includes(y) ? 1 + Math.sin(t * 40) * .06 : 1, flashRows.includes(y) ? '#ffffff' : COL[k]); }));
+    let gshow = false;
     if (state === 'play' && piece && clearing <= 0) {
       let gy = piece.y; while (fits(piece.k, piece.r, piece.x, gy + 1)) gy++;
-      shape(piece.k, piece.r).forEach(([a, b]) => { if (gy + b >= 0) { g.strokeStyle = COL[piece.k]; g.globalAlpha = .45; g.lineWidth = 2; g.strokeRect((piece.x + a) * CS + 3, (gy + b) * CS + 3, CS - 6, CS - 6); g.globalAlpha = 1; } });
-      shape(piece.k, piece.r).forEach(([a, b]) => { if (piece.y + b >= 0) cell((piece.x + a) * CS, (piece.y + b) * CS, COL[piece.k]); });
+      const sh = shape(piece.k, piece.r); ghostMat.color.set(COL[piece.k]); gshow = gy !== piece.y;
+      sh.forEach(([a, b], i) => { ghosts[i].visible = gshow && gy + b >= 0; ghosts[i].position.set(CX(piece.x + a), CY(gy + b), 0); });
+      sh.forEach(([a, b]) => { if (piece.y + b >= 0) put(CX(piece.x + a), CY(piece.y + b), .08, 1, COL[piece.k]); });
     }
-    const sx = COLS * CS + 20; g.fillStyle = '#9a96ad'; g.font = '700 12px Inter,sans-serif'; g.textAlign = 'left';
-    g.fillText(ctx.str('nextP').toUpperCase(), sx, 24); next.forEach((k, i) => mini(k, sx + 20, 36 + i * 62));
-    g.fillStyle = '#9a96ad'; g.fillText(ctx.str('hold').toUpperCase() + ' (C)', sx, 250); mini(hold, sx + 20, 262);
-    g.fillStyle = '#fff'; g.font = '800 26px Bricolage,Inter,sans-serif'; g.fillText(String(lines), sx, 380); g.fillStyle = '#9a96ad'; g.font = '700 12px Inter,sans-serif'; g.fillText(ctx.str('lines').toUpperCase(), sx, 398);
-    g.fillStyle = '#fff'; g.font = '800 26px Bricolage,Inter,sans-serif'; g.fillText(String(level), sx, 450); g.fillStyle = '#9a96ad'; g.font = '700 12px Inter,sans-serif'; g.fillText(ctx.str('level').toUpperCase(), sx, 468);
+    if (!gshow) ghosts.forEach((g) => { g.visible = false; });
+    next.forEach((k, i) => mini(k, 7.4, 7.6 - i * 2.2));
+    mini(hold, 7.4, -.2);
+    lbNext.set(ctx.str('nextP').toUpperCase()); lbHold.set(ctx.str('hold').toUpperCase() + ' (C)'); lbLines.set(String(lines)); lbLinesT.set(ctx.str('lines').toUpperCase()); lbLevel.set(String(level)); lbLevelT.set(ctx.str('level').toUpperCase());
+    inst.count = ni; inst.instanceMatrix.needsUpdate = true; if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+    k3.render();
   }
   ctx.onKey((e) => {
     switch (e.key) {
@@ -90,11 +106,11 @@ export default function stacker(ctx) {
   let t0 = null;
   c.addEventListener('pointerdown', (e) => { c.setPointerCapture(e.pointerId); t0 = { x: e.clientX, y: e.clientY, t: performance.now(), mx: 0, my: 0, moved: false }; });
   c.addEventListener('pointermove', (e) => {
-    if (!t0) return; const cw = c.getBoundingClientRect().width / W * CS;
+    if (!t0) return; const cw = c.getBoundingClientRect().width / VW;
     const dx = Math.trunc((e.clientX - t0.x) / cw) - t0.mx; if (dx) { for (let i = 0; i < Math.abs(dx); i++) move(Math.sign(dx)); t0.mx += dx; t0.moved = true; }
     const dy = Math.trunc((e.clientY - t0.y) / cw) - t0.my; if (dy > 0) { for (let i = 0; i < dy; i++) soft(); t0.my += dy; t0.moved = true; }
   });
-  c.addEventListener('pointerup', (e) => { if (!t0) return; const dt = performance.now() - t0.t, dy = e.clientY - t0.y; if (dy > 60 && dt < 220) hard(); else if (!t0.moved && dt < 300) { const r = c.getBoundingClientRect(); if ((e.clientX - r.left) / r.width * W > COLS * CS) doHold(); else rotate(1); } t0 = null; });
+  c.addEventListener('pointerup', (e) => { if (!t0) return; const dt = performance.now() - t0.t, dy = e.clientY - t0.y; if (dy > 60 && dt < 220) hard(); else if (!t0.moved && dt < 300) { const r = c.getBoundingClientRect(); if ((e.clientX - r.left) / r.width > .6) doHold(); else rotate(1); } t0 = null; });
   ctx.test = { lose: () => over() };
   start(1);
   ctx.loop(update, draw);

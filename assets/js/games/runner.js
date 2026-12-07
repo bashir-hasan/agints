@@ -1,7 +1,48 @@
 // Dash runner: 20 levels, jump / double jump / slide, coins for stars.
-export default function runner(ctx) {
-  const W = 640, H = 360, GY = 300, TOTAL = 20;
-  const { g, c } = ctx.canvas(W, H);
+export default async function runner(ctx) {
+  const W = 640, H = 360, GY = 300, TOTAL = 20, S = 1 / 40;
+  const k3 = await ctx.three({ aspect: W / H, bg: 0x7ec8ff, fov: 50, shadowSize: 9, far: 160, sunPos: [4, 12, 7] });
+  const { roundedBox } = k3.kit;
+  const { THREE, scene, camera } = k3, c = k3.canvas;
+  scene.fog = new THREE.Fog(0xd7efff, 22, 60);
+  const ui = (cls) => { const d = document.createElement('div'); d.className = cls; ctx.stage.append(d); return d; };
+  const hint = ui('g3hint'), bar = ui('g3bar'), barIn = document.createElement('i'), flashEl = ui('g3flash'); bar.append(barIn); hint.textContent = ctx.str('tapStart');
+  const geos = new Map(), geo = (k, f) => { if (!geos.has(k)) geos.set(k, f()); return geos.get(k); };
+  let world = null;
+  // player
+  const player = new THREE.Group(); scene.add(player);
+  const bodyM = new THREE.MeshStandardMaterial({ color: 0xff5b2e, roughness: .4 });
+  const body = k3.mesh(roundedBox(THREE, .62, .62, 1.05, .22), bodyM, { parent: player }); body.position.y = .35;
+  const eyeW = k3.mat('#ffffff'), eyeB = k3.mat('#16151d');
+  for (const z of [-.15, .15]) { const e = k3.mesh(new THREE.SphereGeometry(.11, 12, 10), eyeW, { parent: player }); e.position.set(.3, 1.05, z); const pu = k3.mesh(new THREE.SphereGeometry(.055, 8, 8), eyeB, { parent: player }); pu.position.set(.39, 1.05, z); }
+  const legs = [-.15, .15].map((z) => { const l = k3.mesh(new THREE.BoxGeometry(.16, .38, .16), 0x16151d, { parent: player }); l.position.set(0, .15, z); l.geometry.translate(0, -.19, 0); l.position.y = .38; return l; });
+  const partGeo = new THREE.BoxGeometry(.12, .12, .12), partMat = k3.mat('#ff5b2e'), partMs = [];
+  function buildWorld() {
+    if (world) scene.remove(world); world = new THREE.Group(); scene.add(world);
+    const [sky, sky2, gr, gr2] = THEMES[(level - 1) % 4];
+    scene.background = new THREE.Color(sky); scene.fog.color = new THREE.Color(sky2);
+    // ground pieces between gaps
+    const gaps = obs.filter((o) => o.k === 'gap').sort((a, b) => a.x - b.x); let from = -600;
+    const seg = (a, b) => { const m = k3.mesh(new THREE.BoxGeometry((b - a) * S, 2, 3.2), gr, { parent: world, receive: true, cast: false }); m.position.set((a + b) / 2 * S, -1, 0); for (const z of [-1.62, 1.62]) { const e = k3.mesh(new THREE.BoxGeometry((b - a) * S, .16, .16), gr2, { parent: world, receive: true, cast: false }); e.position.set((a + b) / 2 * S, .02, z); } };
+    for (const gp of gaps) { seg(from, gp.x); from = gp.x + gp.w; } seg(from, len + 1400);
+    // scenery
+    const r = ctx.rng('sc' + level);
+    for (let i = 0; i < (len + 1400) / 160; i++) { const h = 2 + r() * 4; const m = k3.mesh(geo('hill' + Math.round(h * 2), () => new THREE.ConeGeometry(2.4, Math.round(h * 2) / 2, 6)), gr2, { parent: world, cast: false }); m.position.set((i * 160 - 400) * S + r() * 2, Math.round(h * 2) / 4 - .2, -6 - r() * 8); }
+    for (let i = 0; i < (len + 1400) / 260; i++) { const m = k3.mesh(geo('cloud', () => new THREE.SphereGeometry(1, 12, 8)), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .8, roughness: 1 }), { parent: world, cast: false }); m.scale.set(2 + r() * 1.5, .6, 1); m.position.set((i * 260 - 300) * S, 6 + r() * 3, -10 - r() * 6); }
+    for (const o of obs) {
+      if (o.k === 'gap') continue;
+      if (o.k === 'spike') { const n = Math.round(o.w / 17); for (let i = 0; i < n; i++) { const m = k3.mesh(geo('spk', () => new THREE.ConeGeometry(.24, o.h * S * 1.3, 5)), 0x5b5f6b, { parent: world, mat: { metalness: .6, roughness: .3 } }); m.position.set((o.x + i * 17 + 8.5) * S, o.h * S * .65, (i % 2 ? .25 : -.25)); } continue; }
+      if (o.k === 'bird') { const gq = new THREE.Group(); world.add(gq); const b = k3.mesh(geo('bird', () => new THREE.SphereGeometry(.4, 14, 10)), 0x3a3550, { parent: gq }); b.scale.set(1.1, .6, .7); const bk = k3.mesh(geo('beak', () => new THREE.ConeGeometry(.1, .3, 6)), 0xffc83d, { parent: gq }); bk.rotation.z = Math.PI / 2; bk.position.x = -.5; o.wings = [-1, 1].map((sd) => { const w = k3.mesh(geo('wing', () => new THREE.BoxGeometry(.4, .05, .6)), 0x4a4566, { parent: gq }); w.geometry.translate(0, 0, .3); w.scale.z = sd; return w; }); gq.position.set((o.x + o.w / 2) * S, (GY - o.y - o.h / 2) * S, 0); continue; }
+      const m = k3.mesh(geo('box' + o.w + 'x' + o.h, () => roundedBox(THREE, o.w * S, .9, o.h * S, .05)), 0xb5651d, { parent: world, mat: { roughness: .8 } }); m.position.set((o.x + o.w / 2) * S, o.h * S / 2, 0);
+      const st = k3.mesh(geo('str' + o.w + 'x' + o.h, () => new THREE.BoxGeometry(o.w * S * 1.02, .08, .93)), 0x7a4212, { parent: world }); st.position.copy(m.position); st.rotation.z = Math.atan2(o.h, o.w);
+    }
+    for (const k of coins) { k.m = k3.mesh(geo('coin', () => new THREE.CylinderGeometry(.24, .24, .06, 20).rotateX(Math.PI / 2)), 0xffc83d, { parent: world, mat: { metalness: .7, roughness: .25, emissive: 0x6b4a00, emissiveIntensity: .4 } }); k.m.position.set(k.x * S, (GY - k.y) * S, 0); }
+    const pole = k3.mesh(new THREE.CylinderGeometry(.06, .06, 2.8, 8), 0x444444, { parent: world }); pole.position.set((len + 120) * S, 1.4, -.6);
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 48; const cg = cv.getContext('2d'); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { cg.fillStyle = (i + j) % 2 ? '#fff' : '#16151d'; cg.fillRect(i * 16, j * 16, 16, 16); }
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    const flag = k3.mesh(new THREE.PlaneGeometry(1.2, .9), new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide }), { parent: world }); flag.position.set((len + 120) * S + .6, 2.35, -.6);
+    const arch = k3.mesh(new THREE.BoxGeometry(.2, 3, .2), 0x444444, { parent: world }); arch.position.set((len + 120) * S, 1.5, .9);
+  }
   let level, obs, coins, got, totalCoins, x, len, speed, p, state, parts, flash;
   const THEMES = [['#7ec8ff', '#d7efff', '#4caf50', '#2e7d32'], ['#ffb38a', '#ffe2c9', '#c28e4a', '#8d6431'], ['#1c1838', '#3b2f6b', '#5b4b9a', '#2c2257'], ['#9be7d8', '#e6fff9', '#3fa58a', '#21705c']];
 
@@ -25,7 +66,7 @@ export default function runner(ctx) {
   }
   function start(n) {
     level = n; build(n); x = 0; got = 0; parts = []; flash = 0;
-    p = { y: GY, vy: 0, jumps: 0, slide: 0, run: 0 }; state = 'ready';
+    p = { y: GY, vy: 0, jumps: 0, slide: 0, run: 0 }; state = 'ready'; buildWorld();
     ctx.hud({ level: n, score: 0, scoreLabel: '🪙', extra: '0%', extraLabel: ctx.str('finish') });
   }
   function menu() { const d = ctx.save(); ctx.levelPicker(TOTAL, d.unlocked || 1, d.stars, start); }
@@ -55,7 +96,7 @@ export default function runner(ctx) {
       const oy = o.y != null ? o.y : GY - o.h, top = p.y - ph;
       if (px + 12 > o.x + 4 && px - 12 < o.x + o.w - 4 && p.y > oy + 4 && top < oy + o.h - 2) return crash();
     }
-    for (const k of [...coins]) if (Math.abs(k.x - px) < 22 && Math.abs(k.y - (p.y - ph / 2)) < 30) { coins.splice(coins.indexOf(k), 1); got++; ctx.sound.play('coin'); ctx.hud({ score: got }); }
+    for (const k of [...coins]) if (Math.abs(k.x - px) < 22 && Math.abs(k.y - (p.y - ph / 2)) < 30) { coins.splice(coins.indexOf(k), 1); if (k.m) k.m.visible = false; got++; ctx.sound.play('coin'); ctx.hud({ score: got }); }
     ctx.hud({ extra: Math.min(100, Math.round(x / len * 100)) + '%' });
     if (x >= len) {
       state = 'won'; const f = totalCoins ? got / totalCoins : 1, stars = f >= .8 ? 3 : f >= .5 ? 2 : 1;
@@ -64,32 +105,20 @@ export default function runner(ctx) {
     }
   }
   function draw() {
-    const [sky, sky2, gr, gr2] = THEMES[(level - 1) % 4];
-    const sg = g.createLinearGradient(0, 0, 0, H); sg.addColorStop(0, sky); sg.addColorStop(1, sky2); g.fillStyle = sg; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 6; i++) { const cx = ((i * 230 - x * .2) % (W + 200) + W + 200) % (W + 200) - 100; g.beginPath(); g.ellipse(cx, 60 + (i % 3) * 30, 50, 16, 0, 0, 7); g.fill(); }
-    g.fillStyle = gr2; g.globalAlpha = .35; for (let i = 0; i < 8; i++) { const hx = ((i * 160 - x * .45) % (W + 160) + W + 160) % (W + 160) - 80; g.beginPath(); g.moveTo(hx - 120, GY); g.lineTo(hx, GY - 90 - (i % 3) * 30); g.lineTo(hx + 120, GY); g.fill(); } g.globalAlpha = 1;
-    const ox = x;
-    g.fillStyle = gr; g.fillRect(0, GY, W, H - GY); g.fillStyle = gr2; g.fillRect(0, GY, W, 6);
-    for (const o of obs) {
-      const sx = o.x - ox; if (sx < -200 || sx > W + 50) continue;
-      if (o.k === 'gap') { g.fillStyle = sky2; g.fillRect(sx, GY, o.w, H - GY); g.fillStyle = '#00000022'; g.fillRect(sx, GY, 4, H - GY); continue; }
-      if (o.k === 'spike') { g.fillStyle = '#5b5f6b'; const n = Math.round(o.w / 17); for (let i = 0; i < n; i++) { g.beginPath(); g.moveTo(sx + i * 17, GY); g.lineTo(sx + i * 17 + 8.5, GY - o.h); g.lineTo(sx + i * 17 + 17, GY); g.fill(); } continue; }
-      if (o.k === 'bird') { const fl = Math.sin(performance.now() / 90) * 6; g.fillStyle = '#3a3550'; g.beginPath(); g.ellipse(sx + 19, o.y + 11, 16, 9, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(sx + 12, o.y + 8); g.lineTo(sx + 22, o.y - 6 + fl); g.lineTo(sx + 28, o.y + 8); g.fill(); g.fillStyle = '#ffc83d'; g.fillRect(sx + 2, o.y + 9, 6, 4); continue; }
-      g.fillStyle = '#b5651d'; g.fillRect(sx, GY - o.h, o.w, o.h); g.strokeStyle = '#7a4212'; g.lineWidth = 3; g.strokeRect(sx + 1.5, GY - o.h + 1.5, o.w - 3, o.h - 3); g.beginPath(); g.moveTo(sx, GY - o.h); g.lineTo(sx + o.w, GY); g.stroke();
-    }
-    for (const k of coins) { const sx = k.x - ox; if (sx < -20 || sx > W + 20) continue; const sq = Math.abs(Math.sin(performance.now() / 250 + k.x)); g.fillStyle = '#ffc83d'; g.beginPath(); g.ellipse(sx, k.y, 9 * sq + 2, 9, 0, 0, 7); g.fill(); g.fillStyle = '#fff3b0'; g.fillRect(sx - 1, k.y - 5, 2, 10); }
-    const fx = len + 120 - ox; if (fx < W + 40) { g.fillStyle = '#444'; g.fillRect(fx, GY - 110, 5, 110); for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { g.fillStyle = (i + j) % 2 ? '#fff' : '#16151d'; g.fillRect(fx + 5 + i * 12, GY - 110 + j * 12, 12, 12); } }
-    if (state !== 'dead') {
-      const ph = p.slide > 0 ? 26 : 46, px = 120, py = p.y; g.save(); g.translate(px, py);
-      g.fillStyle = '#ff5b2e'; g.beginPath(); g.roundRect(-13, -ph, 26, ph - 10, 9); g.fill();
-      g.fillStyle = '#fff'; g.beginPath(); g.arc(5, -ph + 12, 5, 0, 7); g.fill(); g.fillStyle = '#16151d'; g.beginPath(); g.arc(7, -ph + 12, 2.4, 0, 7); g.fill();
-      if (p.slide <= 0) { const a = p.y < GY ? .6 : Math.sin(p.run * 18) * .8; g.strokeStyle = '#16151d'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(-5, -10); g.lineTo(-5 + Math.sin(a) * 9, 0); g.moveTo(5, -10); g.lineTo(5 - Math.sin(a) * 9, 0); g.stroke(); }
-      g.restore();
-    }
-    g.fillStyle = '#ff5b2e'; for (const q of parts) { g.globalAlpha = Math.max(0, q.t); g.fillRect(q.x, q.y, 5, 5); } g.globalAlpha = 1;
-    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(20, 16, W - 40, 6); g.fillStyle = '#fff'; g.fillRect(20, 16, (W - 40) * Math.min(1, x / len), 6);
-    if (state === 'ready') { g.fillStyle = 'rgba(22,21,29,.7)'; g.fillRect(W / 2 - 190, H / 2 - 30, 380, 44); g.fillStyle = '#fff'; g.font = '600 15px Inter,sans-serif'; g.textAlign = 'center'; g.fillText(ctx.str('tapStart'), W / 2, H / 2 - 3); }
-    if (flash > 0) { g.fillStyle = 'rgba(255,60,60,' + flash + ')'; g.fillRect(0, 0, W, H); }
+    const t = performance.now() / 1000, px = (x + 120) * S;
+    player.visible = state !== 'dead'; player.position.set(px, (GY - p.y) * S, 0);
+    const sl = p.slide > 0; body.scale.y = sl ? .55 : 1; body.position.y = sl ? .2 : .35; player.children.forEach((ch) => { if (ch.geometry && ch.geometry.type === 'SphereGeometry') ch.position.y = sl ? .62 : 1.05; });
+    const a = p.y < GY ? .6 : Math.sin(p.run * 18) * .8; legs[0].rotation.z = sl ? 1.3 : a; legs[1].rotation.z = sl ? 1.3 : -a;
+    player.rotation.z = p.y < GY ? Math.max(-.3, Math.min(.3, -p.vy / 2400)) : 0;
+    for (const k of coins) if (k.m) k.m.rotation.y = t * 3 + k.x;
+    for (const o of obs) if (o.wings) { const f = Math.sin(t * 14) * .7; o.wings[0].rotation.x = f; o.wings[1].rotation.x = -f; }
+    parts.forEach((q, i) => { if (!partMs[i]) partMs[i] = k3.mesh(partGeo, partMat); const m = partMs[i]; m.visible = true; m.position.set((x + q.x) * S, (GY - q.y) * S, (i % 5 - 2) * .1); m.scale.setScalar(Math.max(.01, q.t * 1.4)); });
+    for (let i = parts.length; i < partMs.length; i++) partMs[i].visible = false;
+    camera.position.set(px - 4.2, 3.1 + Math.max(0, (GY - p.y) * S) * .3, 6.2); camera.lookAt(px + 3.2, 1, 0);
+    k3.sun.position.set(px + 4, 12, 7); k3.sun.target.position.set(px + 2, 0, 0);
+    barIn.style.width = Math.min(100, x / len * 100) + '%';
+    hint.hidden = state !== 'ready'; flashEl.style.opacity = flash;
+    k3.render();
   }
   ctx.onKey((e) => { if (e.repeat) return; if ([' ', 'ArrowUp', 'w', 'W', 'Enter'].includes(e.key)) jump(); else if (['ArrowDown', 's', 'S'].includes(e.key)) slide(); });
   let sy = 0; c.addEventListener('pointerdown', (e) => { sy = e.clientY; });

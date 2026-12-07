@@ -18,6 +18,7 @@ $list = [
   ['nonogram', 'Pixel logic', 'Use the number clues to paint the hidden picture. 30 pictures.', '🎨', 'brain', 0, 'Click or drag to paint, right-click to mark ✕. Keyboard: arrows move, Space paints, X marks.'],
   ['simon', 'Echo', 'Watch the pattern of lights and sounds, then repeat it. How far can you go?', '🎵', 'brain', 0, 'Click the pads, or press 1 2 3 4 (or ↑ → ↓ ←).'],
 ];
+$d3 = ['brick', 'shooter', 'runner', 'sokoban', 'unblock', 'stacker', 'snake', 'chase'];
 $strings = [
   'level' => 'Level', 'levelN' => 'Level {0}', 'bestN' => 'Best {0}', 'locked' => 'locked', 'chooseLevel' => 'Choose a level', 'score' => 'Score',
   'paused' => 'Paused', 'resume' => 'Resume', 'levels' => 'Levels', 'back' => 'Back', 'loadFail' => 'This game could not load. Try again.',
@@ -33,7 +34,7 @@ $strings = [
   'reached' => 'You reached round {0}', 'goalScore' => 'Score {0} in {1} moves', 'goalGems' => 'Collect {0} {1} in {2} moves', 'outOfMoves' => 'Out of moves',
   'finish' => 'Finish', 'crashed' => 'Ouch! Try again.', 'eatN' => 'Eat {0} fruit', 'caught' => 'Caught!', 'power' => 'Power!', 'hold' => 'Hold', 'nextP' => 'Next',
   'difficulty' => 'Difficulty', 'picture' => 'Picture', 'mark' => 'Mark', 'fill' => 'Fill', 'mode' => 'Mode', 'stars' => 'Stars', 'shots' => 'Wave {0}',
-  'redOut' => 'Drive the red car out of the exit.', 'pads' => '{0} pads', 'sixLock' => '6 pads: reach round 8 to unlock.', 'water' => 'Water reaches every pipe.', 'swaps' => 'No more moves: shuffling.',
+  'redOut' => 'Drive the red car out of the exit.', 'pads' => '{0} pads', 'sixLock' => '6 pads: reach round 8 to unlock.', 'water' => 'Water reaches every pipe.', 'swaps' => 'No more moves: shuffling.', 'gfxSimple' => 'Simple graphics: on', 'gfxFull' => 'Full 3D graphics: on', 'lowAuto' => 'This device looked slow, so simple graphics are on. Change it with the cube button.', 'loading3d' => 'Loading 3D…',
 ];
 ?>
 <section class="page gpage" data-games><div class="wrap stack">
@@ -48,7 +49,7 @@ $strings = [
   </div>
   <div class="gtiles">
     <?php foreach ($list as [$id, $name, $blurb, $icon, $cat, $rt, $help]): ?>
-    <button type="button" class="gt gt-<?= e($cat) ?>" data-gid="<?= e($id) ?>" data-cat="<?= e($cat) ?>" data-realtime="<?= $rt ?>" data-name="<?= e($name) ?>" data-help="<?= e($help) ?>">
+    <button type="button" class="gt gt-<?= e($cat) ?>" data-gid="<?= e($id) ?>" data-cat="<?= e($cat) ?>" data-realtime="<?= $rt ?>" data-d3="<?= in_array($id, $d3, true) ? 1 : 0 ?>" data-name="<?= e($name) ?>" data-help="<?= e($help) ?>">
       <span class="gt-art" aria-hidden="true"><span><?= $icon ?></span></span>
       <span class="gt-body"><span class="gt-cat"><?= e($cats[$cat]) ?></span><strong><?= e($name) ?></strong><span class="gt-blurb"><?= e($blurb) ?></span></span>
       <span class="gt-prog" data-gprog hidden></span>
@@ -70,6 +71,7 @@ $strings = [
         <button type="button" class="gp-ib" data-gmenu aria-label="Levels" title="Levels"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
         <button type="button" class="gp-ib" data-grestart aria-label="Restart" title="Restart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
         <button type="button" class="gp-ib" data-gpause aria-label="Pause" title="Pause (P)" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+        <button type="button" class="gp-ib" data-glow aria-label="Simple graphics" title="Simple graphics" aria-pressed="false" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg></button>
         <button type="button" class="gp-ib" data-gmute aria-label="Sound" aria-pressed="false"><svg data-on width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg data-off hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg></button>
         <button type="button" class="gp-ib" data-gfull aria-label="Full screen" title="Full screen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       </div>

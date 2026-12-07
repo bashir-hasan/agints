@@ -1,5 +1,5 @@
 // Box pusher: 60 levels made by pulling boxes backwards from their targets, so every level can be solved.
-export default function sokoban(ctx) {
+export default async function sokoban(ctx) {
   const TOTAL = 60, D = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
   let L, level, px, py, boxes, hist, moves, won, par;
   const key = (x, y) => y * 100 + x;
@@ -45,22 +45,47 @@ export default function sokoban(ctx) {
   function menu() { const d = ctx.save(); ctx.levelPicker(TOTAL, d.unlocked || 1, d.stars, start); }
   ctx.menu = menu;
 
-  const board = document.createElement('div'); board.className = 'sok'; ctx.stage.append(board);
-  let cells = [];
+  const k3 = await ctx.three({ aspect: 1.25, bg: 0x1d1a2b, fov: 38, sky: 0xfff3e0, ground: 0x2a2236, sunPos: [5, 14, 8], shadowSize: 10 });
+  const { roundedBox } = k3.kit;
+  const { THREE, scene, camera } = k3, c = k3.canvas;
+  let lvlG = null, boxMs = new Map(), boxPos = new Map();
+  const wx = (x) => x - L.w / 2 + .5, wz = (y) => y - L.h / 2 + .5;
+  const wallGeo = roundedBox(THREE, 1, 1, 1, .1), floorGeo = new THREE.BoxGeometry(1, .2, 1), boxGeo = roundedBox(THREE, .8, .8, .8, .1), goalGeo = new THREE.RingGeometry(.22, .34, 28).rotateX(-Math.PI / 2);
+  const crate = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); g.fillStyle = '#c98a3e'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#8a5a22'; g.lineWidth = 12; g.strokeRect(6, 6, 116, 116); g.lineWidth = 10; g.beginPath(); g.moveTo(12, 12); g.lineTo(116, 116); g.stroke(); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const boxMat = new THREE.MeshStandardMaterial({ map: crate, roughness: .7 }), boxOkMat = new THREE.MeshStandardMaterial({ map: crate, color: 0x9dffb8, emissive: 0x1a8a44, emissiveIntensity: .45, roughness: .6 });
+  // player: round body with eyes
+  const me = new THREE.Group(); scene.add(me);
+  const meB = k3.mesh(new THREE.CapsuleGeometry(.26, .3, 6, 16), 0xff5b2e, { parent: me, mat: { roughness: .35 } }); meB.position.y = .45;
+  for (const sd of [-1, 1]) { const e = k3.mesh(new THREE.SphereGeometry(.08, 10, 8), 0xffffff, { parent: me }); e.position.set(.2, .62, sd * .1); const pu = k3.mesh(new THREE.SphereGeometry(.04, 8, 6), 0x16151d, { parent: e }); pu.position.x = .05; }
+  const ROT = { R: 0, D: -Math.PI / 2, L: Math.PI, U: Math.PI / 2 }; let face = 'D';
   function build() {
-    board.style.gridTemplateColumns = 'repeat(' + L.w + ',1fr)'; board.style.aspectRatio = L.w + ' / ' + L.h; board.replaceChildren(); cells = [];
+    if (lvlG) scene.remove(lvlG); lvlG = new THREE.Group(); scene.add(lvlG); boxMs.forEach((m) => scene.remove(m)); boxMs = new Map();
     for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) {
-      const d = document.createElement('div'); d.className = 'sk ' + (L.wall[y][x] ? 'sk-wall' : 'sk-floor');
-      if (L.goals.has(key(x, y))) d.classList.add('sk-goal');
-      d.dataset.x = x; d.dataset.y = y; board.append(d); cells.push(d);
+      if (L.wall[y][x]) { const m = k3.mesh(wallGeo, (x + y) % 2 ? 0x5b4b7a : 0x544470, { parent: lvlG, receive: true, mat: { roughness: .8 } }); m.position.set(wx(x), .5, wz(y)); continue; }
+      const f = k3.mesh(floorGeo, (x + y) % 2 ? 0xe9e1d3 : 0xdcd2c0, { parent: lvlG, receive: true, cast: false, mat: { roughness: .9 } }); f.position.set(wx(x), -.1, wz(y));
+      if (L.goals.has(key(x, y))) { const gm = k3.mesh(goalGeo, 0x2bb673, { parent: lvlG, cast: false, mat: { emissive: 0x2bb673, emissiveIntensity: .5 } }); gm.position.set(wx(x), .01, wz(y)); }
     }
+    const s = Math.max(L.w, L.h * 1.25); camera.position.set(0, s * 1.15, s * .78); camera.lookAt(0, 0, .3);
+    me.position.set(wx(px), 0, wz(py));
   }
-  function draw() {
-    cells.forEach((d) => { const k = key(+d.dataset.x, +d.dataset.y); d.classList.toggle('sk-box', boxes.has(k)); d.classList.toggle('sk-ok', boxes.has(k) && L.goals.has(k)); d.classList.toggle('sk-me', +d.dataset.x === px && +d.dataset.y === py); });
-    ctx.hud({ score: moves });
+  function sync() {
+    const gone = [...boxMs.keys()].filter((k) => !boxes.has(k)), added = [...boxes].filter((k) => !boxMs.has(k));
+    gone.forEach((k, i) => { const m = boxMs.get(k); boxMs.delete(k); if (added[i] != null) boxMs.set(added[i], m); else scene.remove(m); });
+    added.slice(gone.length).forEach((k) => { const m = k3.mesh(boxGeo, boxMat); m.position.set(wx(k % 100), .4, wz(Math.floor(k / 100))); boxMs.set(k, m); });
+    boxMs.forEach((m, k) => { m.material = L.goals.has(k) ? boxOkMat : boxMat; });
+  }
+  function draw() { sync(); ctx.hud({ score: moves }); }
+  const tmp = new THREE.Vector3();
+  function render() {
+    if (!L) return; const t = performance.now() / 1000;
+    tmp.set(wx(px), 0, wz(py)); me.position.lerp(tmp, .35); const moving = me.position.distanceTo(tmp) > .02;
+    meB.position.y = .45 + (moving ? Math.abs(Math.sin(t * 20)) * .08 : Math.sin(t * 3) * .02);
+    me.rotation.y += (((ROT[face] - me.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * .3;
+    boxMs.forEach((m, k) => { tmp.set(wx(k % 100), .4, wz(Math.floor(k / 100))); m.position.lerp(tmp, .35); });
+    k3.render();
   }
   function step(dir) {
-    if (won) return false; const [dx, dy] = D[dir], nx = px + dx, ny = py + dy;
+    if (won) return false; face = dir; const [dx, dy] = D[dir], nx = px + dx, ny = py + dy;
     if (L.wall[ny][nx]) return false;
     const k = key(nx, ny);
     if (boxes.has(k)) { const bx = nx + dx, by = ny + dy, bk = key(bx, by); if (L.wall[by][bx] || boxes.has(bk)) { ctx.sound.play('bad'); return false; } hist.push([px, py, k, bk]); boxes.delete(k); boxes.add(bk); ctx.sound.play(L.goals.has(bk) ? 'coin' : 'hit', .8); }
@@ -75,9 +100,10 @@ export default function sokoban(ctx) {
   }
   // click: walk to a square (shortest path, no pushing) or push a box next to you
   let swiped = 0;
-  board.addEventListener('click', (e) => {
-    if (Date.now() - swiped < 300) return;
-    const d = e.target.closest('.sk'); if (!d || won) return; const tx = +d.dataset.x, ty = +d.dataset.y;
+  c.addEventListener('click', (e) => {
+    if (Date.now() - swiped < 300 || won) return;
+    const p = k3.pick(e, 0); if (!p) return; const tx = Math.floor(p.x + L.w / 2), ty = Math.floor(p.z + L.h / 2);
+    if (tx < 0 || ty < 0 || tx >= L.w || ty >= L.h) return;
     const adj = Math.abs(tx - px) + Math.abs(ty - py) === 1;
     if (adj) { step(tx > px ? 'R' : tx < px ? 'L' : ty > py ? 'D' : 'U'); return; }
     if (L.wall[ty][tx] || boxes.has(key(tx, ty))) return;
@@ -92,8 +118,9 @@ export default function sokoban(ctx) {
     if (e.key === 'z' || e.key === 'Z' || e.key === 'u' || e.key === 'U' || e.key === 'Backspace') undo();
     else if (e.key === 'r' || e.key === 'R') start(level);
   });
-  ctx.later(ctx.onSwipe(board, (d) => { swiped = Date.now(); step(d); }, 28));
+  ctx.later(ctx.onSwipe(c, (d) => { swiped = Date.now(); step(d); }, 28));
   ctx.dpad((d) => step(d), [['↶', undo, ctx.str('undo')], ['⟲', () => start(level), ctx.str('restartLevel')]]);
   ctx.test = { win: () => { boxes = new Set(L.goals); draw(); check(); } };
   start(Math.min(ctx.save().unlocked || 1, TOTAL));
+  ctx.loop(() => {}, render);
 }

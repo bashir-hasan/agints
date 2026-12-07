@@ -129,7 +129,7 @@ fsBtn.addEventListener('click', () => {
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') player.classList.remove('lx-max'); });
 
-const lab = { slug, stage, controls, str, msg, el, canvas, camera, microphone, model, group, button, slider, swatches, row, keep, savePNG, loop, onKey, reduce, isDark, later: (f) => cleanups.push(f) };
+const lab = { v: V, slug, stage, controls, str, msg, el, canvas, camera, microphone, model, group, button, slider, swatches, row, keep, savePNG, loop, onKey, reduce, isDark, later: (f) => cleanups.push(f) };
 if (needs === 'none') startBox.hidden = true;
-try { const mod = await import('./' + slug + '.js' + V); mod.default(lab); } catch (e) { console.error(e); msg('Something went wrong. Please reload the page.'); }
+try { const mod = await import('./' + slug + '.js' + V); await mod.default(lab); } catch (e) { console.error(e); msg('Something went wrong. Please reload the page.'); }
 window.addEventListener('pagehide', () => cleanups.forEach((f) => { try { f(); } catch (e) {} }));

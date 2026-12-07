@@ -1,7 +1,29 @@
 // Maze chase: eat every dot, dodge four monsters, power dots let you chase them. 20 levels, new maze each level.
-export default function chase(ctx) {
+export default async function chase(ctx) {
   const C = 21, R = 21, T = 26, W = C * T, H = R * T, TOTAL = 20;
-  const { g, c } = ctx.canvas(W, H);
+  const k3 = await ctx.three({ aspect: 1, bg: 0x0b0a14, fov: 40, sky: 0xe5dcff, ground: 0x120d1e, sunPos: [4, 18, 9], shadowSize: 14 });
+  const { roundedBox, pool, ui } = k3.kit;
+  const { THREE, scene, camera } = k3, c = k3.canvas;
+  camera.position.set(0, 30.5, 16); camera.lookAt(0, 0, 1);
+  const PX = (px) => px / T - C / 2, PZ = (py) => py / T - R / 2, cx = (x) => x - C / 2 + .5, cz = (y) => y - R / 2 + .5;
+  k3.mesh(new THREE.BoxGeometry(C + .6, .4, R + .6), 0x0d1410, { receive: true, cast: false, mat: { roughness: 1 } }).position.y = -.2;
+  const wallGeo = roundedBox(THREE, 1, 1, .8, .1), wallMat = new THREE.MeshStandardMaterial({ color: 0x3b2a5c, roughness: .35, metalness: .2, emissive: 0x2a1650, emissiveIntensity: .35 });
+  let wallMesh = null, wallFor = null;
+  function buildWalls() { if (wallMesh) { scene.remove(wallMesh); wallMesh.dispose(); } const list = []; for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) if (wall[y][x]) list.push([x, y]); wallMesh = new THREE.InstancedMesh(wallGeo, wallMat, list.length); wallMesh.castShadow = wallMesh.receiveShadow = !k3.low; const m4 = new THREE.Matrix4(); list.forEach(([x, y], i) => { m4.makeTranslation(cx(x), .4, cz(y)); wallMesh.setMatrixAt(i, m4); }); scene.add(wallMesh); wallFor = wall; }
+  const dotMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.12, 8, 6), new THREE.MeshStandardMaterial({ color: 0xffe48a, emissive: 0xffc83d, emissiveIntensity: .6 }), C * R); scene.add(dotMesh);
+  const powP = pool(k3, new THREE.SphereGeometry(.28, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffe48a, emissive: 0xffc83d, emissiveIntensity: 1 }));
+  // player: a green blob with eyes
+  const plG = new THREE.Group(); scene.add(plG);
+  const plB = k3.mesh(new THREE.SphereGeometry(.42, 22, 16), 0x2bd38a, { parent: plG, mat: { roughness: .3 } }); plB.position.y = .42;
+  const eyes = (parent, y, r) => [-1, 1].map((sd) => { const e = k3.mesh(new THREE.SphereGeometry(r, 12, 10), 0xffffff, { parent }); const pu = k3.mesh(new THREE.SphereGeometry(r * .5, 8, 8), 0x16151d, { parent: e }); pu.position.x = r * .62; e.position.set(.3, y, sd * .16); return e; });
+  eyes(plG, .6, .12);
+  // monsters: spiky balls
+  const spikeGeo = new THREE.IcosahedronGeometry(.36, 0), coreGeo = new THREE.SphereGeometry(.34, 18, 12);
+  function makeGhost() { const gq = new THREE.Group(); scene.add(gq); const b = new THREE.Group(); gq.add(b); const core = k3.mesh(coreGeo, 0xffffff, { parent: b }); const sp = k3.mesh(spikeGeo, 0xffffff, { parent: b }); sp.scale.setScalar(1.25); b.position.y = .45; const e = new THREE.Group(); gq.add(e); eyes(e, .56, .11); gq.userData = { b, core, sp, e }; return gq; }
+  const ghostP = pool(k3, () => makeGhost());
+  const readyEl = ui(ctx.stage, 'g3banner');
+  const ROT = { R: 0, D: -Math.PI / 2, L: Math.PI, U: Math.PI / 2 };
+  const dm4 = new THREE.Matrix4();
   const V = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] }, OPP = { U: 'D', D: 'U', L: 'R', R: 'L' };
   const GC = ['#ff4d4d', '#ff9ee0', '#18c1c9', '#ffa63d'];
   let level, wall, dots, power, pl, ghosts, lives, score, state, fright, mode, modeT, eatChain, readyT;
@@ -98,34 +120,20 @@ export default function chase(ctx) {
   }
   const lerp = (a) => [(a.px + (a.x - a.px) * Math.min(1, a.t)) * T + T / 2, (a.py + (a.y - a.py) * Math.min(1, a.t)) * T + T / 2];
   function draw() {
-    g.fillStyle = '#0d1410'; g.fillRect(0, 0, W, H);
-    for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) if (wall[y][x]) {
-      g.fillStyle = '#3b2a5c'; g.fillRect(x * T, y * T, T, T);
-      g.strokeStyle = '#b48cff'; g.lineWidth = 2;
-      for (const [d, [dx, dy]] of Object.entries(V)) { const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < C && ny < R && !wall[ny][nx]) { g.beginPath(); if (d === 'U') { g.moveTo(x * T, y * T + 1); g.lineTo(x * T + T, y * T + 1); } if (d === 'D') { g.moveTo(x * T, y * T + T - 1); g.lineTo(x * T + T, y * T + T - 1); } if (d === 'L') { g.moveTo(x * T + 1, y * T); g.lineTo(x * T + 1, y * T + T); } if (d === 'R') { g.moveTo(x * T + T - 1, y * T); g.lineTo(x * T + T - 1, y * T + T); } g.stroke(); } }
-    }
-    g.fillStyle = '#ffe48a'; for (const k of dots) { g.beginPath(); g.arc(k % C * T + T / 2, Math.floor(k / C) * T + T / 2, 3, 0, 7); g.fill(); }
-    const pb = 6 + Math.sin(performance.now() / 150) * 2; for (const k of power) { g.beginPath(); g.arc(k % C * T + T / 2, Math.floor(k / C) * T + T / 2, pb, 0, 7); g.fill(); }
-    for (const gh of ghosts) {
-      const [x, y] = gh.out > 0 ? [gh.x * T + T / 2, gh.y * T + T / 2 + Math.sin(performance.now() / 200 + gh.i) * 3] : lerp(gh), r = T * .42;
+    const now = performance.now();
+    if (wallFor !== wall) buildWalls();
+    let n = 0; for (const k of dots) { dm4.makeTranslation(cx(k % C), .3, cz(Math.floor(k / C))); dotMesh.setMatrixAt(n++, dm4); } dotMesh.count = n; dotMesh.instanceMatrix.needsUpdate = true;
+    const pb = 1 + Math.sin(now / 150) * .25; powP.sync([...power], (m, k) => { m.position.set(cx(k % C), .35, cz(Math.floor(k / C))); m.scale.setScalar(pb); });
+    ghostP.sync(ghosts, (gq, gh) => {
+      const [x, y] = gh.out > 0 ? [gh.x * T + T / 2, gh.y * T + T / 2 + Math.sin(now / 200 + gh.i) * 3] : lerp(gh), u = gq.userData;
       const fr = fright > 0 && !gh.dead, blink = fr && fright < 2 && Math.floor(fright * 6) % 2;
-      if (!gh.dead) {
-        g.fillStyle = fr ? (blink ? '#fff' : '#8fa3c7') : gh.col; g.beginPath();
-        for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + performance.now() / 400, rr = i % 2 ? r : r * 1.18; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
-        g.closePath(); g.fill();
-      }
-      g.fillStyle = '#fff'; [-1, 1].forEach((sd) => { g.beginPath(); g.ellipse(x + sd * 4.5, y - 2, 3.6, 4.4, 0, 0, 7); g.fill(); });
-      g.fillStyle = '#16151d'; const [ex, ey] = V[gh.dir]; [-1, 1].forEach((sd) => { g.beginPath(); g.arc(x + sd * 4.5 + ex * 1.4, y - 2 + ey * 1.6, 1.9, 0, 7); g.fill(); });
-      if (!fr && !gh.dead) { g.strokeStyle = '#16151d'; g.lineWidth = 2; [-1, 1].forEach((sd) => { g.beginPath(); g.moveTo(x + sd * 8, y - 8); g.lineTo(x + sd * 2, y - 6); g.stroke(); }); }
-    }
-    if (state !== 'over') {
-      const [x, y] = lerp(pl), sq = 1 + Math.sin(pl.mouth) * .06, [dx, dy] = V[pl.dir];
-      g.fillStyle = '#2bd38a'; g.beginPath(); g.ellipse(x, y, T * .44 * sq, T * .44 / sq, 0, 0, 7); g.fill();
-      g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(x - 4, y - 5, 3, 0, 7); g.fill();
-      g.fillStyle = '#fff'; [-1, 1].forEach((sd) => { g.beginPath(); g.arc(x + sd * 4 + dx * 3, y - 2 + dy * 3, 3.4, 0, 7); g.fill(); });
-      g.fillStyle = '#16151d'; [-1, 1].forEach((sd) => { g.beginPath(); g.arc(x + sd * 4 + dx * 4.4, y - 2 + dy * 4.4, 1.8, 0, 7); g.fill(); });
-    }
-    if (state === 'ready') { g.fillStyle = '#2bd38a'; g.font = '800 20px Bricolage,Inter,sans-serif'; g.textAlign = 'center'; g.fillText(ctx.str('level') + ' ' + level, W / 2, 13 * T + 18); }
+      u.b.visible = !gh.dead; const col = fr ? (blink ? '#ffffff' : '#8fa3c7') : gh.col; u.core.material = u.sp.material = k3.mat(col, { roughness: .4, flatShading: true });
+      gq.position.set(PX(x), 0, PZ(y)); u.b.rotation.y = now / 400 + gh.i; u.b.position.y = .45 + Math.abs(Math.sin(now / 160 + gh.i)) * .1; u.e.rotation.y = ROT[gh.dir];
+    });
+    plG.visible = state !== 'over';
+    if (plG.visible) { const [x, y] = lerp(pl), sq = 1 + Math.sin(pl.mouth) * .1; plG.position.set(PX(x), 0, PZ(y)); plG.rotation.y = ROT[pl.dir]; plB.scale.set(1 / sq, sq, 1 / sq); }
+    readyEl.hidden = state !== 'ready'; if (state === 'ready') readyEl.textContent = ctx.str('level') + ' ' + level;
+    k3.render();
   }
   ctx.onKey((e) => { const d = ctx.DIR[e.key]; if (d) pl.want = d; });
   ctx.later(ctx.onSwipe(c, (d) => { pl.want = d; }, 16));
