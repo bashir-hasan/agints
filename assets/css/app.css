@@ -1190,3 +1190,17 @@ html[data-theme=dark] .g-live-n b{color:#4fd69c}
 .g-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}@media (min-width:900px){.g-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}@media (max-width:520px){.g-kpis .kpi{padding:16px}.g-kpis .kpi .v{font-size:1.6rem}}
 @media (max-width:560px){.g-qt thead{display:none}.g-qt tr{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--line)}.g-qt td{border:0;padding:0;font-size:.88rem}.g-qt td:first-child{grid-column:1/-1;font-weight:600;font-size:.95rem}.g-qt td[data-l]::before{content:attr(data-l);display:block;font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.g-head .sbtns .btn{flex:1 1 auto}}
 @media (max-width:560px){.g-page .hbar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"l n" "t t";gap:4px 10px;margin:10px 0}.g-page .hl{grid-area:l}.g-page .hn{grid-area:n}.g-page .ht{grid-area:t;height:8px}}
+/* Phone menu: one column that scrolls (3.31.2) */
+@media (max-width:1100px){
+  .top .nav{flex-wrap:nowrap;justify-content:flex-start;max-height:calc(100dvh - 68px - 84px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;border-radius:0 0 22px 22px;z-index:40}
+  .top .nav>*{flex:none}
+  .nav .navdemo,.nav a.btn{justify-content:center;margin-top:6px}
+  .nav-extra{width:100%}
+}
+.navdemo{color:#16151d!important}.navdemo::before{background:#16151d}
+@media (max-width:1100px){.top .nav a:not(.btn):not(.navdemo){padding:12px}}
+/* Form fields: clearer in light mode (3.31.2) */
+html:not([data-theme=dark]) input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),html:not([data-theme=dark]) select,html:not([data-theme=dark]) textarea{background:#f7f3ec;border-color:#cdc2ae}
+html:not([data-theme=dark]) input:hover:not(:focus),html:not([data-theme=dark]) select:hover,html:not([data-theme=dark]) textarea:hover:not(:focus){border-color:#a99d88}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--coral);box-shadow:0 0 0 3px rgba(255,91,46,.18)}
+html:not([data-theme=dark]) input:focus,html:not([data-theme=dark]) textarea:focus,html:not([data-theme=dark]) select:focus{background:#fff}

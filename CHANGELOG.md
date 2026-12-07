@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.31.2 (7 December 2026)
+
+- Phone menu: one tidy column that scrolls, instead of breaking into two columns with the language buttons pushed off the edge.
+- "Live demo" button: dark text on yellow in dark mode too (it was white and hard to read).
+- Form fields in light mode: a soft tinted background and a clearer border, so boxes stand out on white cards; a coral glow when a field is selected.
+
 ## 3.31.1 (6 December 2026)
 
 - Google data on phones: full labels above each bar, and top searches shown as cards instead of a wide table.
