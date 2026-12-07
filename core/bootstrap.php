@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '3.32.0';
+const APP_VERSION = '3.33.0';
 const GA4_DEFAULT = 'G-Q71LXWR4Y3'; // Agints.tech Google Analytics 4 property
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
@@ -274,4 +274,5 @@ require APP . '/business.php';
 require APP . '/admin_settings.php';
 require APP . '/admin_blog.php';
 require APP . '/google.php';
+require APP . '/lab.php';
 if (db_on()) { try { migrate(); } catch (Throwable $e) { error_log('agints migrate: ' . $e->getMessage()); } }

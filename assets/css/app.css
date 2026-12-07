@@ -1415,3 +1415,5 @@ html[data-theme=dark] .lx-priv{color:#4fd69c}
 @media (max-width:620px){.lx-player{padding:8px;border-radius:18px}.lx-head{gap:10px}.lx-ic{width:46px;height:46px;border-radius:14px;font-size:1.5rem}.lx-canvas{max-height:calc(100dvh - 300px)}.lx-seg button{padding:8px 11px;font-size:.85rem}.lx-lab{min-width:0;width:100%}}
 body:has(.lx-player.lx-max) .tabbar,body:has(.lx-player.lx-max) .a11y-fab{display:none!important}
 @media (max-width:760px){.gover{position:fixed;inset:0;z-index:150;border-radius:0;padding:16px max(16px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}.gov-box{width:100%;max-height:calc(100dvh - 40px)}}
+.lx-acts .btn[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:none}
+body:has(.lxitem) .a11y-fab{display:none!important}

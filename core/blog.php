@@ -178,6 +178,7 @@ function sitemap_xml(): void
     $urls[] = ['/blog', $mod, '0.8'];
     foreach (blog_posts() as $p) $urls[] = ['/blog/' . $p['slug'], $p['updated'] ?: $p['date'], '0.7'];
     foreach (['/games', '/extension', '/accessibility', '/changelog', '/lab', '/refund', '/pricing', '/about', '/stats', '/privacy', '/terms'] as $p) $urls[] = [$p, $mod, '0.5'];
+    foreach (array_keys(lab_items()) as $ls) $urls[] = ['/lab/' . $ls, $mod, '0.5'];
     foreach ($urls as [$u, $d, $pr]) echo '<url><loc>' . e(url($u)) . '</loc><lastmod>' . e($d) . '</lastmod><priority>' . $pr . '</priority></url>';
     // The tool kit, in every language, each page listing its translations.
     $kmod = gmdate('Y-m-d', (int)@filemtime(APP . '/kit.php') ?: time());

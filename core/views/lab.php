@@ -1,31 +1,22 @@
-<section class="page"><div class="wrap">
-  <div class="page-head">
+<?php $items = lab_items(); $groups = lab_groups(); $used = array_unique(array_column($items, 3)); ?>
+<section class="page lxpage"><div class="wrap stack">
+  <div class="ghero">
     <span class="chipline"><span class="dot" aria-hidden="true"></span> Agints Lab · just for fun</span>
-    <h1>Play with your camera.</h1>
-    <p class="muted">Camera effects that run on your own phone or computer. <strong>Your camera picture never leaves this device</strong> and nothing is saved unless you press Save.</p>
+    <h1>Experiments to play with</h1>
+    <p class="muted">Camera effects, sound toys and science playgrounds. <strong>Everything runs on your own phone or computer</strong>: your camera picture and your voice never leave this device.</p>
   </div>
-  <div id="pane-cam" class="stack">
-    <div class="labstage">
-      <canvas data-stage aria-label="Camera with the chosen effect"></canvas>
-      <video data-video playsinline muted hidden></video>
-      <div class="labstart"><button class="btn coral lg" type="button" data-start>Start camera</button><p class="small" style="color:#c9c4ba;margin:10px 0 0">Your browser will ask for permission. The picture stays on this device.</p></div>
-    </div>
-    <div class="filters" role="group" aria-label="Effect">
-      <button type="button" aria-pressed="true" data-effect="xray">X-ray</button>
-      <button type="button" aria-pressed="false" data-effect="heat">Heat vision</button>
-      <button type="button" aria-pressed="false" data-effect="night">Night vision</button>
-      <button type="button" aria-pressed="false" data-effect="ascii">ASCII</button>
-      <button type="button" aria-pressed="false" data-effect="normal">Normal</button>
-    </div>
-    <div class="sbtns">
-      <button class="btn coral" type="button" data-snap hidden>Take a photo</button>
-      <button class="btn ghost" type="button" data-flip hidden>Switch camera</button>
-      <button class="btn ghost" type="button" data-bones hidden aria-pressed="true">Bones: on</button>
-    </div>
-    <div class="out" data-msg role="status" aria-live="polite"></div>
-    <ul class="hlist" data-shots aria-label="Your photos"></ul>
-    <p class="hint">X-ray is a camera effect for fun, not a real or medical X-ray. The bones follow your body using MediaPipe body tracking, which runs in your browser.</p>
+  <div class="gcats" role="group" aria-label="Kind of experiment">
+    <button type="button" class="gcat" data-lxcat="all" aria-pressed="true">All</button>
+    <?php foreach ($groups as $k => $n): if (!in_array($k, $used, true)) continue; ?><button type="button" class="gcat" data-lxcat="<?= e($k) ?>" aria-pressed="false"><?= e($n) ?></button><?php endforeach; ?>
   </div>
-
-  <p class="muted" style="margin-top:28px">Looking for games? They have their own page: <a href="/games">15 games with hundreds of levels</a>.</p>
+  <div class="gtiles lxtiles">
+    <?php foreach ($items as $slug => [$name, $blurb, $icon, $group, $needs]): ?>
+    <a class="gt gt-<?= e($group) ?>" href="/lab/<?= e($slug) ?>" data-lxg="<?= e($group) ?>">
+      <span class="gt-art" aria-hidden="true"><span><?= $icon ?></span></span>
+      <span class="gt-body"><span class="gt-cat"><?= e($groups[$group]) ?><?= $needs === 'camera' ? ' · 📷' : ($needs === 'mic' ? ' · 🎙️' : '') ?></span><strong><?= e($name) ?></strong><span class="gt-blurb"><?= e($blurb) ?></span></span>
+    </a>
+    <?php endforeach; ?>
+  </div>
+  <p class="small muted center">The X-ray is a camera effect for fun, not a real or medical X-ray. Body, hand and face tracking use Google's open-source MediaPipe, served from this site and run in your browser.</p>
+  <p class="muted center">Looking for games? They have their own page: <a href="/games">15 games with hundreds of levels</a>.</p>
 </div></section>

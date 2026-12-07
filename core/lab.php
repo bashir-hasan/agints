@@ -1,0 +1,45 @@
+<?php
+/* Agints Lab: small experiments that run on the visitor's device. Hub at /lab, each experiment at /lab/<slug>.
+   [name, blurb, icon, group, needs (camera|mic|none), how to use] */
+function lab_items(): array
+{
+    return [
+        'xray' => ['X-ray camera', 'A film-style X-ray of you, with bones that follow your body. Plus heat and night vision.', '🩻', 'camera', 'camera', 'Stand back so your whole upper body is in view. Switch between X-ray, heat and night vision below. Press the camera button to save a photo.'],
+        'air-draw' => ['Air drawing', 'Paint in the air with your fingertip. Pinch to lift the brush.', '✍️', 'camera', 'camera', 'Hold up one hand. Point with your index finger to draw; pinch your thumb and finger together to stop drawing. Pick colours below.'],
+        'background' => ['Background swap', 'Blur or replace what\'s behind you, like a green screen.', '🌄', 'camera', 'camera', 'Sit or stand in front of the camera. Choose blur, a colour, a gradient or one of your own photos for the background.'],
+        'time-warp' => ['Time warp', 'A scanning line freezes time row by row. Move to stretch yourself.', '🌀', 'camera', 'camera', 'Press Start, then move slowly while the line sweeps down (or across). Anything that moves gets stretched and bent.'],
+        'voice' => ['Voice changer', 'Speak as a robot, a chipmunk, a giant or in a cave. Record and save.', '🎙️', 'sound', 'mic', 'Press Start microphone, pick a voice, and talk. Use headphones to avoid feedback. Press Record to save a clip.'],
+        'physics' => ['Physics sandbox', 'Drop, bounce and throw balls, draw ramps, and play with gravity.', '🧲', 'science', 'none', 'Tap or click to drop a ball. Drag a ball to throw it. Choose Ramp to draw slopes. Space drops five balls; the arrow keys point gravity. On a phone, choose Tilt and tip it.'],
+        'fractal' => ['Fractal explorer', 'Zoom forever into the Mandelbrot set and its colourful cousins.', '🌌', 'science', 'none', 'Click or tap to zoom in, right-click or use the − button to zoom out. Drag to move. Pinch to zoom on touch screens. Arrow keys move, + and − zoom.'],
+        'sand' => ['Sand and water', 'Pour sand, water, fire and stone that react with each other.', '⏳', 'science', 'none', 'Pick a material and draw on the box. Water flows, sand piles up, fire burns wood and turns water to steam.'],
+    ];
+}
+function lab_groups(): array { return ['camera' => 'Camera', 'sound' => 'Sound', 'science' => 'Science', 'art' => 'Art']; }
+function lab_strings(): array
+{
+    return [
+        'startCam' => 'Start camera', 'startMic' => 'Start microphone', 'stop' => 'Stop', 'flip' => 'Switch camera', 'photo' => 'Take a photo', 'save' => 'Save', 'clear' => 'Clear',
+        'camBlocked' => 'Camera access was blocked. Allow the camera in your browser settings, then try again.', 'noCam' => 'No camera was found on this device.',
+        'micBlocked' => 'Microphone access was blocked. Allow it in your browser settings, then try again.', 'noMedia' => 'This browser cannot use the camera or microphone. Try Chrome, Edge, Safari or Firefox.',
+        'loadingModel' => 'Loading the tracking model…', 'modelFail' => 'The tracking model could not load on this device.', 'showHand' => 'Hold up one hand', 'paused' => 'Paused',
+        'xray' => 'X-ray', 'heat' => 'Heat vision', 'night' => 'Night vision', 'bones' => 'Bones', 'film' => 'Film', 'lightbox' => 'Light box', 'notMedical' => 'For fun · Not a medical image',
+        'brush' => 'Brush', 'colour' => 'Colour', 'rainbow' => 'Rainbow', 'glow' => 'Glow', 'size' => 'Size', 'undo' => 'Undo',
+        'blur' => 'Blur', 'solid' => 'Colour', 'gradient' => 'Gradient', 'myPhoto' => 'My photo', 'none' => 'None', 'pickPhoto' => 'Choose a photo',
+        'down' => 'Down', 'across' => 'Across', 'start' => 'Start', 'again' => 'Again', 'speed' => 'Speed', 'slow' => 'Slow', 'fast' => 'Fast',
+        'normal' => 'Normal', 'robot' => 'Robot', 'chipmunk' => 'Chipmunk', 'giant' => 'Giant', 'cave' => 'Cave', 'alien' => 'Alien', 'radio' => 'Radio', 'record' => 'Record', 'recording' => 'Recording…', 'headphones' => 'Use headphones to avoid a loud squeal.', 'yourClips' => 'Your clips',
+        'ball' => 'Ball', 'bouncy' => 'Bouncy', 'heavy' => 'Heavy', 'wall' => 'Ramp', 'physics' => 'Physics sandbox', 'box' => 'Box', 'mixed' => 'Mixed', 'gravity' => 'Gravity', 'zeroG' => 'Zero gravity', 'tilt' => 'Tilt to steer', 'shake' => 'Shake', 'objects' => 'Objects',
+        'mandel' => 'Mandelbrot', 'julia' => 'Julia', 'ship' => 'Burning ship', 'zoomIn' => 'Zoom in', 'zoomOut' => 'Zoom out', 'reset' => 'Reset', 'palette' => 'Colours', 'detail' => 'Detail',
+        'sandM' => 'Sand', 'water' => 'Water', 'stone' => 'Stone', 'wood' => 'Wood', 'fire' => 'Fire', 'eraser' => 'Eraser', 'oil' => 'Oil', 'ice' => 'Ice',
+        'fullscreen' => 'Full screen', 'privacy' => 'Runs on this device', 'privCam' => 'Your camera picture never leaves this device.', 'privMic' => 'Your voice never leaves this device.', 'privNone' => 'Nothing to upload: it all happens in your browser.',
+    ];
+}
+function page_lab(): void
+{
+    render('lab', ['title' => 'Lab: camera, sound and science experiments', 'desc' => 'Playful experiments that run on your device: an X-ray camera, air drawing, background swap, voice changer, physics, fractals and more. Nothing is uploaded.', 'scripts' => [['/assets/js/lab/hub.js', true]]]);
+}
+function page_lab_item(string $slug): void
+{
+    $items = lab_items(); if (!isset($items[$slug])) abort(404);
+    [$name, $blurb] = $items[$slug];
+    render('lab_item', ['title' => $name . ' · Agints Lab', 'desc' => $blurb . ' Runs on your device; nothing is uploaded.', 'slug' => $slug, 'item' => $items[$slug], 'scripts' => [['/assets/js/lab/main.js', true]]]);
+}

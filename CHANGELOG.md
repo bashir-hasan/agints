@@ -1,5 +1,17 @@
 # Changelog
 
+## 3.33.0 (7 December 2026)
+
+- New Lab: a page of experiments, each with its own page, controls for mouse, keyboard and touch, light and dark mode, and full screen (with a fallback for iPhone).
+  - X-ray camera, now with a film-negative look, grain, a side marker and anatomical bones (skull, spine, ribs, pelvis, long bones with joints, hands); heat and night vision kept.
+  - Air drawing with your fingertip (hand tracking), with glow, solid and rainbow brushes.
+  - Background swap: blur, colour, gradient or your own photo behind you.
+  - Time warp (slit scan), down or across.
+  - Voice changer: robot, chipmunk, giant, cave, alien and radio, with live picture of your voice and recording to a clip.
+  - Physics sandbox, Fractal explorer (WebGL) and Sand and water.
+- Hand and face tracking models are served from this site and load only when an experiment needs them. Everything runs on the device.
+- Translated into all 8 languages; Lab pages added to the sitemap.
+
 ## 3.32.1 (7 December 2026)
 
 - Games: "Next level", "Try again" and "Play again" now close the message and start right away (the message stayed on screen before).
