@@ -41,6 +41,8 @@
     <tr><td><a href="https://github.com/kazuhikoarase/qrcode-generator" rel="noopener">qrcode-generator</a></td><td>QR codes</td><td>MIT</td></tr>
     <tr><td><a href="https://threejs.org" rel="noopener">three.js</a></td><td>3D games and Lab experiments</td><td>MIT</td></tr>
 <tr><td><a href="https://github.com/pmndrs/cannon-es" rel="noopener">cannon-es</a></td><td>Real physics in the Lab physics sandbox</td><td>MIT</td></tr>
+<tr><td><a href="https://github.com/gkjohnson/three-gpu-pathtracer" rel="noopener">three-gpu-pathtracer</a> and three-mesh-bvh</td><td>Realistic photo in the Lab physics sandbox</td><td>MIT</td></tr>
+<tr><td><a href="https://polyhaven.com" rel="noopener">Poly Haven</a></td><td>Scanned textures, models and HDR skies in the 3D games and Lab</td><td>CC0</td></tr>
   </table>
   <p>Read aloud uses the speech voices built into your browser. Agints was designed and built by its founder with the help of AI coding assistants (Anthropic's Claude), and every tool was tested before release. The full source is public on <a href="https://github.com/bashir-hasan/agints" rel="noopener">GitHub</a>.</p>
 

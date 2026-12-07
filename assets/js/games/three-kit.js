@@ -23,7 +23,7 @@ export async function scene3d(host, opts = {}) {
   // lights: soft sky light + a sun that casts shadows
   const hemi = new THREE.HemisphereLight(opts.sky || 0xdfe8ff, opts.ground || 0x2a2438, opts.hemi ?? 1.1); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, opts.sun ?? 2.2); sun.position.set(...(opts.sunPos || [6, 14, 8])); sun.castShadow = !low;
-  const ss = opts.shadowSize || 14; Object.assign(sun.shadow.camera, { left: -ss, right: ss, top: ss, bottom: -ss, near: .5, far: 60 }); sun.shadow.mapSize.set(low ? 512 : 1024, low ? 512 : 1024); sun.shadow.bias = -.0005;
+  const ss = opts.shadowSize || 14; Object.assign(sun.shadow.camera, { left: -ss, right: ss, top: ss, bottom: -ss, near: .5, far: 60 }); sun.shadow.mapSize.set(low ? 512 : opts.real ? 2048 : 1024, low ? 512 : opts.real ? 2048 : 1024); sun.shadow.radius = opts.real ? 4 : 1; sun.shadow.bias = -.0005;
   scene.add(sun); scene.add(sun.target);
   // realism: reflections from a generated studio room, plus bloom on bright things (full quality only)
   let composer = null, bloom = null;
@@ -31,8 +31,10 @@ export async function scene3d(host, opts = {}) {
     try {
       const [{ RoomEnvironment }, { EffectComposer }, { RenderPass }, { UnrealBloomPass }, { OutputPass }] = await Promise.all(['RoomEnvironment', 'EffectComposer', 'RenderPass', 'UnrealBloomPass', 'OutputPass'].map((n) => import('/assets/vendor/three/addons/' + n + '.js')));
       const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture; pm.dispose();
-      scene.environmentIntensity = opts.env ?? .4; hemi.intensity *= .45; sun.intensity *= .85; renderer.toneMappingExposure = .95;
-      composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+      scene.environmentIntensity = opts.env ?? .4; hemi.intensity *= opts.real ? .12 : .45; sun.intensity *= .85; renderer.toneMappingExposure = .95;
+      const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
+      composer = new EffectComposer(renderer, rt); composer.addPass(new RenderPass(scene, camera));
+      if (opts.real) { const { GTAOPass } = await import('/assets/vendor/three/addons/GTAOPass.js'); const ao = new GTAOPass(scene, camera, 640, 400); ao.updateGtaoMaterial({ radius: opts.aoRadius || .5, distanceExponent: 1.4, thickness: 1, scale: 1.1 }); ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 }); ao.blendIntensity = opts.ao ?? .9; composer.addPass(ao); }
       if (opts.bloom !== 0) { bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), opts.bloom ?? .32, .45, .93); composer.addPass(bloom); }
       composer.addPass(new OutputPass());
     } catch (e) { composer = null; }
@@ -50,7 +52,7 @@ export async function scene3d(host, opts = {}) {
   // materials cache
   const mats = new Map();
   function mat(color, o = {}) { const k = color + JSON.stringify(o); if (!mats.has(k)) mats.set(k, new THREE.MeshStandardMaterial(Object.assign({ color, roughness: .5, metalness: .05 }, o))); return mats.get(k); }
-  function mesh(geo, color, o = {}) { const m = new THREE.Mesh(geo, color instanceof THREE.Material ? color : mat(color, o.mat || {})); m.castShadow = o.cast !== false && !low; m.receiveShadow = !!o.receive && !low; if (o.add !== false) (o.parent || scene).add(m); return m; }
+  function mesh(geo, color, o = {}) { const m = new THREE.Mesh(geo, color instanceof THREE.Material || Array.isArray(color) ? color : mat(color, o.mat || {})); m.castShadow = o.cast !== false && !low; m.receiveShadow = !!o.receive && !low; if (o.add !== false) (o.parent || scene).add(m); return m; }
   // frame timing: drop to low quality if the first 90 frames are slow
   let frames = 0, tStart = 0, warned = false;
   function render() {
@@ -58,7 +60,25 @@ export async function scene3d(host, opts = {}) {
     if (!low && auto && !warned) { frames++; if (frames === 10) tStart = performance.now(); if (frames === 100) { const ms = (performance.now() - tStart) / 90; if (ms > 30) { warned = true; if (opts.onSlow) opts.onSlow(); } } }
   }
   function dispose() { ro.disconnect(); if (composer) composer.dispose(); if (scene.environment) scene.environment.dispose(); renderer.dispose(); scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); mats.forEach((m) => m.dispose()); canvas.remove(); }
-  return { THREE, scene, camera, renderer, canvas, sun, hemi, render, pick, pickObj, mat, mesh, fit, dispose, low };
+  // photo-real helpers: HDR sky / studio lighting, scanned PBR textures, glTF models (all served from this site)
+  const texLoader = new THREE.TextureLoader(), cache = new Map();
+  async function hdri(url, { background = false, blur = 0, intensity = 1, rotate = 0 } = {}) {
+    const { RGBELoader } = await import('/assets/vendor/three/addons/RGBELoader.js');
+    const tex = await new RGBELoader().loadAsync(url); tex.mapping = THREE.EquirectangularReflectionMapping;
+    scene.environment = tex; scene.environmentIntensity = intensity; if (rotate) { scene.environmentRotation.y = rotate; scene.backgroundRotation.y = rotate; }
+    if (background && !low) { scene.background = tex; scene.backgroundBlurriness = blur; scene.backgroundIntensity = intensity; }
+    return tex;
+  }
+  function pbr(name, { repeat = [1, 1], color, rough = 1, normal = 1, mat = {} } = {}) {
+    const base = '/assets/real/tex/' + name + '/', load = (f, srgb) => { const k = base + f + repeat; if (!cache.has(k)) { const t = texLoader.load(base + f + '.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); t.anisotropy = low ? 2 : 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; cache.set(k, t); } return cache.get(k); };
+    return new THREE.MeshStandardMaterial(Object.assign({ map: load('diff', true), normalMap: low ? null : load('nor'), normalScale: new THREE.Vector2(normal, normal), roughnessMap: load('rough'), roughness: rough, metalness: 0, color: color ?? 0xffffff }, mat));
+  }
+  let gltfL = null;
+  async function model(name) {
+    const k = 'm:' + name; if (!cache.has(k)) cache.set(k, (async () => { if (!gltfL) { const { GLTFLoader } = await import('/assets/vendor/three/addons/GLTFLoader.js'); gltfL = new GLTFLoader(); } const g = await gltfL.loadAsync('/assets/real/models/' + name + '.glb'); g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = !low; o.receiveShadow = !low; } }); return g.scene; })());
+    return (await cache.get(k)).clone(true);
+  }
+  return { THREE, scene, camera, renderer, canvas, sun, hemi, render, pick, pickObj, mat, mesh, fit, dispose, low, hdri, pbr, model, composer: () => composer };
 }
 
 /* Rounded box geometry (bevelled look without extra libraries). */

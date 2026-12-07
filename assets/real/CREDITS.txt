@@ -1,0 +1,5 @@
+All files in this folder come from Poly Haven (https://polyhaven.com) and are CC0 (public domain).
+Textures were resized/converted to WebP; models converted to GLB with 512px WebP textures.
+HDRIs: brown_photostudio_02 (studio.hdr), hilly_terrain_01_puresky (sky.hdr) — 1k.
+Models: wooden_crate_01, cardboard_box_01, football, baseball_01, rubber_duck_toy, grass_medium_01.
+Textures: wood_table_001, concrete_floor_02, red_brick_03, rocky_trail, leafy_grass, asphalt_02.

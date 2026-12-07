@@ -54,27 +54,30 @@ export default async function unblock(ctx) {
   const wrap = document.createElement('div'); wrap.className = 'ub-wrap ub3';
   const board = document.createElement('div'); board.className = 'ub-sr'; wrap.append(board);
   const note = document.createElement('p'); note.className = 'small muted'; note.style.margin = '0'; ctx.stage.append(wrap, note);
-  const k3 = await ctx.three({ aspect: 1.15, bg: 0x1d1a2b, fov: 36, sky: 0xf4f0ff, ground: 0x2a2236, sunPos: [4, 12, 6], shadowSize: 6 });
+  const k3 = await ctx.three({ aspect: 1.15, bg: 0x17151f, fov: 36, sky: 0xf4f0ff, ground: 0x2a2236, sunPos: [4, 12, 6], shadowSize: 6, real: true, env: 1, bloom: 0, ao: 1, aoRadius: .3 });
   const { roundedBox } = k3.kit;
   const { THREE, scene, camera } = k3, c = k3.canvas; wrap.prepend(c);
+  await k3.hdri('/assets/real/hdri/studio.hdr', { intensity: 1 }).catch(() => {}); k3.sun.intensity = 1.7;
   camera.position.set(0, 9.6, 6.6); camera.lookAt(0, 0, .35);
   // board with rails and an exit gap on the right of the red car's row
-  k3.mesh(new THREE.BoxGeometry(N, .3, N), 0x26213a, { receive: true, cast: false, mat: { roughness: .9 } }).position.y = -.15;
+  k3.mesh(new THREE.BoxGeometry(N, .3, N), k3.pbr('asphalt_02', { repeat: [2, 2] }), { receive: true, cast: false }).position.y = -.15;
   const gl = []; for (let i = 1; i < N; i++) gl.push(i - N / 2, .005, -N / 2, i - N / 2, .005, N / 2, -N / 2, .005, i - N / 2, N / 2, .005, i - N / 2);
-  const lgeo = new THREE.BufferGeometry(); lgeo.setAttribute('position', new THREE.Float32BufferAttribute(gl, 3)); scene.add(new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .1 })));
-  const rim = (w, d, x, z) => k3.mesh(new THREE.BoxGeometry(w, .5, d), 0x3a3350, { receive: true, mat: { roughness: .6 } }).position.set(x, .1, z);
+  const lgeo = new THREE.BufferGeometry(); lgeo.setAttribute('position', new THREE.Float32BufferAttribute(gl, 3)); scene.add(new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55 })));
+  const kerb = k3.pbr('concrete_floor_02', { repeat: [3, .3], color: 0xd8d4cc }); const rim = (w, d, x, z) => k3.mesh(new THREE.BoxGeometry(w, .5, d), kerb, { receive: true }).position.set(x, .1, z);
   rim(N + .6, .3, 0, -N / 2 - .15); rim(N + .6, .3, 0, N / 2 + .15); rim(.3, N, -N / 2 - .15, 0);
   rim(.3, ROW, N / 2 + .15, -N / 2 + ROW / 2); rim(.3, N - ROW - 1, N / 2 + .15, N / 2 - (N - ROW - 1) / 2);
   const arrow = k3.mesh(new THREE.ConeGeometry(.22, .5, 3).rotateZ(-Math.PI / 2), 0xff5b2e, { mat: { emissive: 0xff5b2e, emissiveIntensity: .6 } }); arrow.position.set(N / 2 + .55, .2, ROW + .5 - N / 2);
-  const wheelGeo = new THREE.CylinderGeometry(.16, .16, .1, 16).rotateX(Math.PI / 2), glassMat = new THREE.MeshStandardMaterial({ color: 0x33415c, roughness: .08, metalness: .6, emissive: 0x0d1626, emissiveIntensity: .3 });
+  const wheelGeo = new THREE.CylinderGeometry(.16, .16, .1, 24).rotateX(Math.PI / 2), hubGeo = new THREE.CylinderGeometry(.09, .09, .02, 16).rotateX(Math.PI / 2), glassMat = new THREE.MeshPhysicalMaterial({ color: 0x2a3644, roughness: .05, metalness: .85, clearcoat: 1, clearcoatRoughness: .02 }), tyreMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: .85 }), rimMat = new THREE.MeshStandardMaterial({ color: 0xd6d9de, metalness: 1, roughness: .18 }), lampMat = new THREE.MeshStandardMaterial({ color: 0xfff6d8, emissive: 0xfff1c4, emissiveIntensity: 1.2 }), tailMat = new THREE.MeshStandardMaterial({ color: 0xb30000, emissive: 0x900000, emissiveIntensity: .8 });
+  const paint = (col) => new THREE.MeshPhysicalMaterial({ color: col, metalness: .55, roughness: .32, clearcoat: 1, clearcoatRoughness: .03 });
   const selRing = k3.mesh(new THREE.BoxGeometry(1, .04, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .8 }), { cast: false });
   let meshes = [], vis = [], exitT = 0, dragI = -1;
   function carMesh(c, i) {
     const [, , len, h] = c, gq = new THREE.Group(); scene.add(gq); const col = i === 0 ? 0xff3b30 : COLORS[i % COLORS.length];
-    const L = len - .14, body = k3.mesh(roundedBox(THREE, L, .84, .38, .14), col, { parent: gq, mat: { roughness: .35, metalness: .15 } }); body.position.y = .3;
+    const L = len - .14, pm = paint(col), body = k3.mesh(roundedBox(THREE, L, .84, .38, .14), pm, { parent: gq }); body.position.y = .3;
+    for (const sz of [-.3, .3]) { const hl = k3.mesh(new THREE.BoxGeometry(.03, .08, .16), lampMat, { parent: gq, cast: false }); hl.position.set(L / 2 + .005, .36, sz); const tl = k3.mesh(new THREE.BoxGeometry(.03, .07, .18), tailMat, { parent: gq, cast: false }); tl.position.set(-L / 2 - .005, .36, sz); }
     const cab = k3.mesh(roundedBox(THREE, L * (len > 2 ? .3 : .42), .66, .24, .1), glassMat, { parent: gq }); cab.position.set(len > 2 ? -L * .22 : -L * .04, .56, 0);
-    if (len > 2) { const tr = k3.mesh(roundedBox(THREE, L * .45, .76, .24, .08), col, { parent: gq, mat: { roughness: .5 } }); tr.position.set(L * .2, .55, 0); }
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const w = k3.mesh(wheelGeo, 0x16151d, { parent: gq }); w.position.set(sx * (L / 2 - .3), .16, sz * .42); }
+    if (len > 2) { const tr = k3.mesh(roundedBox(THREE, L * .45, .76, .24, .08), pm, { parent: gq }); tr.position.set(L * .2, .55, 0); }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const w = k3.mesh(wheelGeo, tyreMat, { parent: gq }); w.position.set(sx * (L / 2 - .3), .16, sz * .42); const hub = k3.mesh(hubGeo, rimMat, { parent: gq }); hub.position.set(sx * (L / 2 - .3), .16, sz * .475); }
     gq.rotation.y = h ? 0 : -Math.PI / 2; gq.userData.i = i; return gq;
   }
   const center = (c, v) => { const [x, y, len, h] = c, px = h ? v : x, py = h ? y : v; return [px + (h ? len : 1) / 2 - N / 2, py + (h ? 1 : len) / 2 - N / 2]; };

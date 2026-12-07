@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.35.0 (7 December 2026)
+
+- **Realistic look.** The Physics sandbox, Box pusher, Unblock and Dash runner now use real photographed light (HDR studio and sky) and scanned textures for wood, concrete, brick, asphalt, rocky trail and grass. They also use real scanned models: footballs, baseballs, rubber ducks, a wooden crate and cardboard boxes. All of these come from Poly Haven (CC0) and are served from this site.
+- **Lighting effects** on full quality: ambient occlusion (soft contact shadows), sharper shadows, glossy car paint, chrome, and glass that bends light.
+- **Realistic photo** in the Physics sandbox renders the current moment with true light bouncing (path tracing), and you can save it.
+- New in the Physics sandbox: rubber ducks, and rounded dice with real pips.
+- Box pusher's player is now a rubber duck, and the boxes are cardboard. Dash runner runs a duck along a stone path through a meadow.
+- On slow devices, the cube button (simple graphics) still gives the lighter version.
+
 ## 3.34.0 (7 December 2026)
 
 - **8 games are now 3D**: Brick breaker, Dash runner, Star defender, Snake quest, Stacker, Maze chase, Box pusher and Unblock. Each game keeps its levels and controls.
