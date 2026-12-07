@@ -8,7 +8,7 @@
 
 const TR_INLINE = ['a', 'b', 'strong', 'em', 'i', 'span', 'code', 'small', 'br', 'abbr', 'kbd', 'sup', 'sub', 'mark', 'u', 's', 'time', 'bdi', 'q', 'cite', 'wbr'];
 const TR_SKIP = ['script', 'style', 'pre', 'textarea', 'svg', 'code', 'noscript-x'];
-const TR_ATTRS = ['placeholder', 'aria-label', 'title', 'alt', 'data-confirm', 'data-tip', 'data-label'];
+const TR_ATTRS = ['placeholder', 'aria-label', 'title', 'alt', 'data-confirm', 'data-tip', 'data-label', 'data-name', 'data-help'];
 // Paths that are never served with a language prefix.
 const TR_NOPREFIX = '#^/(assets|api|admin|webhooks|sw\.js|sitemap|robots|llms|downloads|blog/feed|favicon|manifest|checkout|setup|embed|r/|tools/index\.json|i18n/)#';
 
@@ -109,9 +109,9 @@ function tr_link(string $url, string $l): string
 function tr_tag(string $tag, string $l, array $dict, ?array &$seen): string
 {
     $name = strtolower(preg_replace('/^<\/?([a-zA-Z0-9-]+).*$/s', '$1', $tag));
-    $tag = preg_replace_callback('/\s(' . implode('|', TR_ATTRS) . ')="([^"]*)"/', fn($m) => ' ' . $m[1] . '="' . tr_attr_text($m[2], $dict, $seen) . '"', $tag);
+    $tag = preg_replace_callback('/\s(' . implode('|', TR_ATTRS) . ')="([^"]*)"/', function ($m) use ($dict, &$seen) { return ' ' . $m[1] . '="' . tr_attr_text($m[2], $dict, $seen) . '"'; }, $tag);
     if ($name === 'meta' && preg_match('/\b(name|property)="(description|og:title|og:description|twitter:title|twitter:description)"/', $tag)) {
-        $tag = preg_replace_callback('/\scontent="([^"]*)"/', fn($m) => ' content="' . tr_attr_text($m[1], $dict, $seen) . '"', $tag);
+        $tag = preg_replace_callback('/\scontent="([^"]*)"/', function ($m) use ($dict, &$seen) { return ' content="' . tr_attr_text($m[1], $dict, $seen) . '"'; }, $tag);
     }
     if ($name === 'input' && preg_match('/type="(submit|button)"/', $tag)) {
         $tag = preg_replace_callback('/\svalue="([^"]*)"/', fn($m) => ' value="' . tr_attr_text($m[1], $dict, $seen) . '"', $tag);

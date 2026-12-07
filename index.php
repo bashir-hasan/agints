@@ -24,7 +24,7 @@ $routes = [
     ['GET', '/tools/index\.json', function () { set_lang((string)($_GET['l'] ?? 'en')); header('Content-Type: application/json; charset=utf-8'); header('Cache-Control: public, max-age=3600'); echo kit_index_json(); }],
     ['GET', '/tools/c/([a-z]+)', 'page_kit_index'],
     ['GET', '/tools/([a-z0-9-]+)', 'page_kit_tool'],
-    ['GET', '/games', fn() => render('games', ['title' => 'Games: daily puzzles and quick classics', 'desc' => 'Free daily puzzles (a word game, Crowns, Zip, Sun & Moon) plus Block drop, Colour sort, 2048, Snake and more. No sign-up, no ads, works on phone and computer.', 'scripts' => [['/assets/js/games.js', true]]])],
+    ['GET', '/games', fn() => render('games', ['title' => 'Games: 15 free games with hundreds of levels', 'desc' => 'Brick breaker, Star defender, Dash runner, Box pusher, Unblock, Pipe flow, Gem swap, Stacker, Snake, Minesweeper, Maze chase, Word search, Sudoku, Pixel logic and Echo. Keyboard, mouse and touch. No sign-up, no ads.', 'scripts' => [['/assets/js/games/main.js', true]]])],
     ['GET', '/accessibility', fn() => render('accessibility', ['title' => 'Accessibility', 'desc' => 'How Agints works with keyboards, screen readers, high contrast, bigger text and reduced motion.'])],
     ['GET', '/r/([0-9a-z]{1,10}-[0-9a-f]{6})', 'page_invite'],
     ['GET', '/changelog', 'page_changelog'],

@@ -30,7 +30,7 @@ Most free online tool sites upload your passport, payslip, contract or photos to
 
 **Languages:** English, Spanish, French, German, Hindi, Bangla, Arabic (right to left), Chinese and Japanese.
 
-**Games:** `/games` has daily puzzles and classic games, all running in the browser.
+**Games:** `/games` has 15 games with hundreds of levels (Brick breaker, Star defender, Dash runner, Box pusher, Unblock, Pipe flow, Gem swap, Stacker, Snake quest, Minesweeper, Maze chase, Word search, Sudoku, Pixel logic and Echo), playable with keyboard, mouse or touch.
 
 ## Plans
 

@@ -38,7 +38,7 @@ $favs = tools();
     </section>
     <a class="ah-puzzle" href="/games">
       <span class="ah-pz-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 10v4M5 12h4M15 11h.01M18 13h.01"/></svg></span>
-      <span class="ah-pz-t"><b>Today's puzzles</b><span>Five · Crowns · Zip · Sun &amp; Moon</span></span>
+      <span class="ah-pz-t"><b>15 games</b><span>Brick breaker · Sudoku · Maze chase · more</span></span>
       <span class="ah-pz-go">Play</span>
     </a>
   </aside>

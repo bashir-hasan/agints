@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.32.0 (7 December 2026)
+
+- New Games page with 15 games and hundreds of levels, replacing the old daily puzzles and classics:
+  - Arcade: Brick breaker (50 levels, power-ups), Star defender (30 waves, a boss every fifth wave), Dash runner (20 levels, double jump and slide).
+  - Puzzle: Box pusher (60 levels, every one solvable), Unblock (40 levels, shortest solution shown), Pipe flow (50 levels), Gem swap (40 levels with goals, line gems and bombs).
+  - Classics: Stacker (falling blocks with hold and ghost piece), Snake quest (20 maze levels), Minesweeper (15 levels plus classic sizes), Maze chase (20 levels).
+  - Word & brain: Word search (12 themes, 36 levels), Sudoku (4 difficulties × 20 puzzles, notes, hints), Pixel logic (30 pictures), Echo (memory with 4 or 6 pads).
+- Every game works with a keyboard, a mouse and a touch screen, with pause, sound on/off, full screen, a level menu, stars and saved progress on the device.
+- Translated into all 8 site languages. The accessibility button hides while a game is open.
+- Page translation now also covers button titles and labels set as attributes when building the language files.
+
 ## 3.31.3 (7 December 2026)
 
 - Phones and tablets: the language picker and the dark/light switch sit in the header, and the accessibility button floats in the bottom corner. The menu no longer repeats them.

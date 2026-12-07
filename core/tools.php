@@ -205,7 +205,7 @@ function service_worker(): void
 {
     header('Content-Type: text/javascript; charset=utf-8');
     header('Cache-Control: no-cache');
-    $shell = ['/', '/privacy', '/about', '/assets/css/app.css?v=' . asset_v(), '/assets/js/app.js?v=' . asset_v(), '/assets/js/boot.js?v=' . asset_v(), '/assets/img/logo.svg', '/assets/img/icon-192.png', '/favicon.svg', '/games', '/assets/js/games.js?v=' . asset_v(), '/assets/data/words5.json'];
+    $shell = ['/', '/privacy', '/about', '/assets/css/app.css?v=' . asset_v(), '/assets/js/app.js?v=' . asset_v(), '/assets/js/boot.js?v=' . asset_v(), '/assets/img/logo.svg', '/assets/img/icon-192.png', '/favicon.svg', '/games', '/assets/js/games/main.js?v=' . asset_v(), '/assets/js/games/brick.js?v=' . asset_v(), '/assets/js/games/shooter.js?v=' . asset_v(), '/assets/js/games/runner.js?v=' . asset_v(), '/assets/js/games/sokoban.js?v=' . asset_v(), '/assets/js/games/unblock.js?v=' . asset_v(), '/assets/js/games/pipes.js?v=' . asset_v(), '/assets/js/games/match3.js?v=' . asset_v(), '/assets/js/games/stacker.js?v=' . asset_v(), '/assets/js/games/snake.js?v=' . asset_v(), '/assets/js/games/mines.js?v=' . asset_v(), '/assets/js/games/chase.js?v=' . asset_v(), '/assets/js/games/wordsearch.js?v=' . asset_v(), '/assets/js/games/sudoku.js?v=' . asset_v(), '/assets/js/games/nonogram.js?v=' . asset_v(), '/assets/js/games/simon.js?v=' . asset_v()];
     foreach (tools() as $slug => $t) {
         $shell[] = tool_url($slug);
         foreach ($t[6] as [$src]) $shell[] = $src . (str_starts_with($src, '/assets/js/') ? '?v=' . asset_v() : '');

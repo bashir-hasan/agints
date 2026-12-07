@@ -6,7 +6,7 @@
     <li><strong>Accessibility button</strong> (the person icon in the top bar, or <kbd>Alt</kbd>+<kbd>A</kbd>): bigger text, high contrast, underlined links, a plain readable font with extra spacing, stop animations, a big focus outline and a reading guide. Your choices are saved on your device.</li>
     <li><strong>Dark and light mode</strong> (<kbd>Alt</kbd>+<kbd>T</kbd>).</li>
     <li><strong>Full keyboard use</strong>: every link, button, menu, file picker and dialog works with <kbd>Tab</kbd>, <kbd>Enter</kbd>, <kbd>Space</kbd> and <kbd>Esc</kbd>, with a visible focus outline. A "Skip to content" link is the first thing on every page. Press <kbd>?</kbd> for shortcuts, such as <kbd>/</kbd> to search tools.</li>
-    <li><strong>Games</strong> can be played with the keyboard: arrow keys in 2048, Snake, Zip and Block drop, typing in Five, and <kbd>Tab</kbd> and <kbd>Enter</kbd> on the boards of Crowns, Sun &amp; Moon, Colour sort, Memory and Tic-tac-toe.</li>
+    <li><strong>Games</strong> can all be played with the keyboard as well as a mouse or touch screen: arrow keys or WASD to move, <kbd>Space</kbd> or <kbd>Enter</kbd> to act, <kbd>P</kbd> or <kbd>Esc</kbd> to pause. Each game lists its keys under the board. Sound can be turned off, and level menus work with <kbd>Tab</kbd> and the arrow keys.</li>
     <li><strong>Screen readers</strong>: proper headings, labelled fields and buttons, and status messages that are announced.</li>
     <li>Respects your device's "reduce motion" setting and zoom up to 400%.</li>
     <li><strong>Read aloud</strong> and <strong>Magnifier &amp; large print</strong> tools help with reading documents and labels.</li>

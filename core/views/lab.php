@@ -27,5 +27,5 @@
     <p class="hint">X-ray is a camera effect for fun, not a real or medical X-ray. The bones follow your body using MediaPipe body tracking, which runs in your browser.</p>
   </div>
 
-  <p class="muted" style="margin-top:28px">Looking for games? They have their own page: <a href="/games">daily puzzles, 2048, Snake and more</a>.</p>
+  <p class="muted" style="margin-top:28px">Looking for games? They have their own page: <a href="/games">15 games with hundreds of levels</a>.</p>
 </div></section>
