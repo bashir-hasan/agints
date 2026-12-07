@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.31.3 (7 December 2026)
+
+- Phones and tablets: the language picker and the dark/light switch sit in the header, and the accessibility button floats in the bottom corner. The menu no longer repeats them.
+
 ## 3.31.2 (7 December 2026)
 
 - Phone menu: one tidy column that scrolls, instead of breaking into two columns with the language buttons pushed off the edge.
