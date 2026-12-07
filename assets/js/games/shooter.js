@@ -114,6 +114,7 @@ export default function shooter(ctx) {
   const tgt = (e) => { const p = pos(e); target = { x: p.x, y: p.y - (e.pointerType === 'touch' ? 60 : 0) }; };
   c.addEventListener('pointerdown', (e) => { c.setPointerCapture(e.pointerId); tgt(e); });
   c.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) tgt(e); });
+  ctx.test = { win: () => { foes = []; }, lose: () => { lives = 1; inv = 0; shield = 0; hurt(); } };
   start(1);
   ctx.loop(update, draw);
 }

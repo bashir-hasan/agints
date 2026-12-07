@@ -132,6 +132,7 @@ export default function match3(ctx) {
     if (d) { kbd = true; if (sel !== null) { const i = sel, j = d === 'L' ? (i % N ? i - 1 : -1) : d === 'R' ? (i % N < N - 1 ? i + 1 : -1) : d === 'U' ? i - N : i + N; sel = null; if (j >= 0 && j < N * N) { cur = [j % N, Math.floor(j / N)]; trySwap(i, j); } return; } cur[0] = Math.max(0, Math.min(N - 1, cur[0] + (d === 'R') - (d === 'L'))); cur[1] = Math.max(0, Math.min(N - 1, cur[1] + (d === 'D') - (d === 'U'))); return; }
     if (e.key === ' ' || e.key === 'Enter') { kbd = true; const i = cur[1] * N + cur[0]; sel = sel === i ? null : i; ctx.sound.play('click'); }
   });
+  ctx.test = { win: () => { score = goal.target || 0; collected = goal.cnt || 0; checkEnd(); }, lose: () => { movesLeft = 0; checkEnd(); } };
   start(Math.min(ctx.save().unlocked || 1, TOTAL));
   ctx.loop(() => {}, draw);
 }

@@ -94,6 +94,7 @@ export default function runner(ctx) {
   ctx.onKey((e) => { if (e.repeat) return; if ([' ', 'ArrowUp', 'w', 'W', 'Enter'].includes(e.key)) jump(); else if (['ArrowDown', 's', 'S'].includes(e.key)) slide(); });
   let sy = 0; c.addEventListener('pointerdown', (e) => { sy = e.clientY; });
   c.addEventListener('pointerup', (e) => { if (e.clientY - sy > 30) slide(); else jump(); });
+  ctx.test = { win: () => { state = 'play'; x = len; obs = []; }, lose: () => { state = 'play'; crash(); } };
   start(Math.min(ctx.save().unlocked || 1, TOTAL));
   ctx.loop(update, draw);
 }

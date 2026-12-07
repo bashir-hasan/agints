@@ -101,5 +101,6 @@ export default function unblock(ctx) {
     const c = cars[sel], h = c[3]; if (h && (d === 'U' || d === 'D')) return; if (!h && (d === 'L' || d === 'R')) return;
     const [lo, hi] = range(sel), v = (h ? c[0] : c[1]) + (d === 'L' || d === 'U' ? -1 : 1); if (v >= lo && v <= hi) setPos(sel, v); else ctx.sound.play('bad');
   });
+  ctx.test = { win: () => { if (cars) { cars[0][0] = N - 2; place(); win(); } } };
   start(Math.min(ctx.save().unlocked || 1, TOTAL));
 }

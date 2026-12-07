@@ -82,6 +82,7 @@ export default function wordsearch(ctx) {
     if (e.key === ' ' || e.key === 'Enter') { kbd = true; if (!anchor) { anchor = cur.slice(); sel = line(anchor, anchor); ctx.sound.play('click'); } else { check(line(anchor, cur)); anchor = null; sel = null; } }
     if (e.key === 'Escape') { anchor = null; sel = null; }
   });
+  ctx.test = { win: () => { words.forEach((w) => { if (!done) check({ x: w.x, y: w.y, dx: w.dx, dy: w.dy, len: w.w.length }); }); } };
   start(Math.min(ctx.save().unlocked || 1, TOTAL));
   ctx.loop(() => {}, draw);
 }

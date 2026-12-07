@@ -94,5 +94,6 @@ export default function sokoban(ctx) {
   });
   ctx.later(ctx.onSwipe(board, (d) => { swiped = Date.now(); step(d); }, 28));
   ctx.dpad((d) => step(d), [['↶', undo, ctx.str('undo')], ['⟲', () => start(level), ctx.str('restartLevel')]]);
+  ctx.test = { win: () => { boxes = new Set(L.goals); draw(); check(); } };
   start(Math.min(ctx.save().unlocked || 1, TOTAL));
 }

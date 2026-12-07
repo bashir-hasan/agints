@@ -95,6 +95,7 @@ export default function stacker(ctx) {
     const dy = Math.trunc((e.clientY - t0.y) / cw) - t0.my; if (dy > 0) { for (let i = 0; i < dy; i++) soft(); t0.my += dy; t0.moved = true; }
   });
   c.addEventListener('pointerup', (e) => { if (!t0) return; const dt = performance.now() - t0.t, dy = e.clientY - t0.y; if (dy > 60 && dt < 220) hard(); else if (!t0.moved && dt < 300) { const r = c.getBoundingClientRect(); if ((e.clientX - r.left) / r.width * W > COLS * CS) doHold(); else rotate(1); } t0 = null; });
+  ctx.test = { lose: () => over() };
   start(1);
   ctx.loop(update, draw);
 }

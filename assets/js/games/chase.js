@@ -130,6 +130,7 @@ export default function chase(ctx) {
   ctx.onKey((e) => { const d = ctx.DIR[e.key]; if (d) pl.want = d; });
   ctx.later(ctx.onSwipe(c, (d) => { pl.want = d; }, 16));
   ctx.dpad((d) => { pl.want = d; });
+  ctx.test = { win: () => { dots.clear(); power.clear(); state = 'play'; }, lose: () => { lives = 1; state = 'play'; caught(); } };
   start(Math.min(ctx.save().unlocked || 1, TOTAL));
   ctx.loop(update, draw);
 }

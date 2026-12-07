@@ -34,9 +34,10 @@ export default function simon(ctx) {
   function menu() {
     const d = ctx.save(), opts = document.createElement('div'); opts.className = 'gov-opts';
     [[4, true], [6, !!d.six]].forEach(([k, ok]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm' + (k === 4 ? ' coral' : ' ghost'); b.textContent = ctx.str('pads', k) + (ok ? '' : ' 🔒'); b.disabled = !ok; b.addEventListener('click', () => begin(k)); opts.append(b); });
-    ctx.overlay({ icon: '🎵', title: ctx.str('mode'), text: d.six ? '' : ctx.str('sixLock'), node: opts, buttons: [] });
+    ctx.overlay({ icon: '🎵', title: ctx.str('mode'), text: d.six ? '' : ctx.str('sixLock'), node: opts, buttons: seq && seq.length && state !== 'over' ? [{ label: ctx.str('back'), fn: () => {} }] : [], esc: true });
   }
   ctx.menu = menu;
+  ctx.test = { lose: () => { if (!seq.length) begin(4); state = 'input'; idx = 0; press((seq[0] + 1) % count); } };
   ctx.onKey((e) => { const i = KEYS.findIndex((k) => k.includes(e.key)); if (i >= 0 && i < count && !e.repeat) press(i); });
   ctx.later(() => { ++tok; });
   build(4); seq = []; round = 0; state = 'idle';

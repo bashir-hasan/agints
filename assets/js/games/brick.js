@@ -115,6 +115,7 @@ export default function brick(ctx) {
   c.addEventListener('pointermove', move);
   c.addEventListener('pointerdown', (e) => { move(e); if (state === 'ready') launch(); });
   ctx.onKey((e) => { if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'Enter') && state === 'ready') launch(); });
+  ctx.test = { win, lose: () => { lives = 1; loseBall(); } };
   startLevel(Math.min(ctx.save().unlocked || 1, TOTAL));
   ctx.loop(update, draw);
 }

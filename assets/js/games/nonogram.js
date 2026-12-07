@@ -77,6 +77,7 @@ export default function nonogram(ctx) {
     else if (e.key === 'x' || e.key === 'X') { kbd = true; const v = cells[cur[1]][cur[0]]; held = v === 2 ? 0 : 2; setCell(cur[0], cur[1], held); }
   });
   let held = null; ctx.onKeyUp((e) => { if ([' ', 'Enter', 'x', 'X'].includes(e.key)) held = null; });
+  ctx.test = { win: () => { cells = sol.map((r) => r.map((v) => (v ? 1 : 0))); checkWin(); } };
   start(Math.min(ctx.save().unlocked || 1, TOTAL));
   ctx.loop(() => {}, draw);
 }

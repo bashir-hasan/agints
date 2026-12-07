@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.32.1 (7 December 2026)
+
+- Games: "Next level", "Try again" and "Play again" now close the message and start right away (the message stayed on screen before).
+- Games: level menus have a Back button and close with Esc; on phones they open as a full-screen panel so every level is easy to tap.
+- Every game was tested end to end at phone and desktop sizes: winning, losing, next level, try again, level menu, restart, pause, back.
+
 ## 3.32.0 (7 December 2026)
 
 - New Games page with 15 games and hundreds of levels, replacing the old daily puzzles and classics:

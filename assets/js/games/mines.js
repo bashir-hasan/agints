@@ -75,6 +75,7 @@ export default function mines(ctx) {
     const box = document.querySelector('[data-gover] .gov-box'); const h = document.createElement('p'); h.textContent = ctx.str('classic'); h.style.margin = '6px 0 0'; box.insertBefore(opts, box.querySelector('.gov-btns')); box.insertBefore(h, opts);
   }
   ctx.menu = menu;
+  ctx.test = { win: () => { if (!started) plant(0); for (let i = 0; i < W * H; i++) if (grid[i] !== -1) open.add(i); win(); }, lose: () => { if (!started) plant(0); lose(grid.indexOf(-1)); } };
   ctx.later(() => clearInterval(timer));
   const u = Math.min(ctx.save().unlocked || 1, 15); setup(...LEVELS[u - 1], 'level', u);
 }

@@ -73,7 +73,7 @@ export default function sudoku(ctx) {
     const s = ctx.save(), box = document.createElement('div'); box.className = 'gov-opts';
     DIFFS.forEach(([k], d) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm' + (d === diff ? '' : ' ghost'); b.textContent = ctx.str(k); b.addEventListener('click', () => pick(d)); box.append(b); });
     const pick = (d) => ctx.levelPicker(PER, (s.u && s.u[d]) || 1, s.s && s.s[d], (n) => start(d, n), { title: ctx.str(DIFFS[d][0]), buttons: [{ label: ctx.str('back'), fn: menu }] });
-    ctx.overlay({ icon: '🔢', title: ctx.str('difficulty'), node: box, buttons: [] });
+    ctx.overlay({ icon: '🔢', title: ctx.str('difficulty'), node: box, buttons: [{ label: ctx.str('back'), fn: () => {} }], esc: true });
   }
   ctx.menu = menu;
   ctx.onKey((e) => {
@@ -85,6 +85,7 @@ export default function sudoku(ctx) {
     else if (e.key === 'h' || e.key === 'H') hint();
     else if ((e.key === 'z' || e.key === 'Z') && (e.ctrlKey || e.metaKey || true)) undo();
   });
+  ctx.test = { win: () => { val = sol.slice(); win(); } };
   ctx.later(() => clearInterval(timer));
   start(0, Math.min(((ctx.save().u || {})[0]) || 1, PER));
 }

@@ -3,7 +3,7 @@ export default function pipes(ctx) {
   const TOTAL = 50, S = 600;
   const { g, c, pos } = ctx.canvas(S, S);
   const BIT = [1, 2, 4, 8], DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
-  let n, level, t, src, moves, minMoves, cur = [0, 0], won, full = new Set(), anim = 0;
+  let solT, n, level, t, src, moves, minMoves, cur = [0, 0], won, full = new Set(), anim = 0;
   const rot = (m, k = 1) => { for (let i = 0; i < k; i++) m = ((m << 1) | (m >> 3)) & 15; return m; };
 
   function make(lv) {
@@ -21,7 +21,7 @@ export default function pipes(ctx) {
     for (let i = 0; i < n * n; i++) if (!seen[i]) { // safety: attach any missed square
       const x = i % n, y = Math.floor(i / n); for (let d = 0; d < 4; d++) { const nx = x + DX[d], ny = y + DY[d]; if (nx >= 0 && ny >= 0 && nx < n && ny < n && seen[ny * n + nx]) { sol[i] |= BIT[d]; sol[ny * n + nx] |= BIT[(d + 2) % 4]; seen[i] = true; break; } }
     }
-    t = sol.map((m) => rot(m, Math.floor(r() * 4)));
+    solT = sol.slice(); t = sol.map((m) => rot(m, Math.floor(r() * 4)));
     minMoves = t.reduce((s, m, i) => { for (let k = 0; k < 4; k++) if (rot(m, k) === sol[i]) return s + k; return s; }, 0);
   }
   function flow() {
@@ -67,6 +67,7 @@ export default function pipes(ctx) {
     if (d) { kbd = true; cur[0] = Math.max(0, Math.min(n - 1, cur[0] + (d === 'R') - (d === 'L'))); cur[1] = Math.max(0, Math.min(n - 1, cur[1] + (d === 'D') - (d === 'U'))); ctx.sound.play('click'); return; }
     if (e.key === ' ' || e.key === 'Enter') { kbd = true; turn(cur[1] * n + cur[0], e.shiftKey ? -1 : 1); }
   });
+  ctx.test = { win: () => { t = solT.slice(); flow(); } };
   start(Math.min(ctx.save().unlocked || 1, TOTAL));
   ctx.loop(() => {}, draw);
 }

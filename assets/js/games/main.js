@@ -53,9 +53,9 @@ function overlay(o) {
   const row = document.createElement('div'); row.className = 'gov-btns';
   (o.buttons || []).forEach((b, i) => {
     const x = document.createElement('button'); x.type = 'button'; x.className = 'btn sm' + (i === 0 ? ' coral' : ' ghost'); x.textContent = b.label;
-    x.addEventListener('click', () => { sound.play('click'); b.fn(); }); row.append(x);
+    x.addEventListener('click', () => { sound.play('click'); overlay(null); b.fn(); }); row.append(x);
   });
-  box.append(row); ov.append(box); ov.hidden = false;
+  box.append(row); ov.append(box); ov.hidden = false; ov.dataset.esc = o.esc ? '1' : '';
   const f = box.querySelector('.gov-btns .btn, button'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 30);
 }
 
@@ -71,7 +71,7 @@ function levelPicker(n, unlocked, stars, onPick, opts = {}) {
     if (!locked) b.addEventListener('click', () => { sound.play('click'); overlay(null); onPick(i); });
     grid.append(b);
   }
-  overlay({ title: opts.title || str('chooseLevel'), node: grid, buttons: opts.buttons || [] });
+  overlay({ title: opts.title || str('chooseLevel'), node: grid, buttons: opts.buttons || [{ label: str('back'), fn: () => {} }], esc: true });
   const cur = grid.children[Math.min(unlocked, n) - 1]; if (cur) setTimeout(() => cur.focus({ preventScroll: true }), 40);
   // arrow keys move between level buttons
   grid.addEventListener('keydown', (e) => {
@@ -117,8 +117,8 @@ const held = new Set();
 window.addEventListener('keydown', (e) => {
   if (!cur || player.hidden) return;
   const tag = (e.target.tagName || '').toLowerCase(); if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+  if (e.key === 'Escape' && !ov.hidden && ov.dataset.esc === '1') { e.preventDefault(); const bs = ov.querySelectorAll('.gov-btns .btn'); if (bs.length) bs[bs.length - 1].click(); else overlay(null); return; }
   if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape') && cur.realtime) { e.preventDefault(); setPause(!paused); return; }
-  if (e.key === 'Escape' && !ov.hidden && !ov.querySelector('.gov-levels')) return;
   if (!ov.hidden) return; // overlay buttons get normal keyboard use
   if ((e.key === ' ' || e.key === 'Enter') && e.target.closest && e.target.closest('.gp-bar, .gpad, .gnum, .gbar')) return;
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
@@ -181,8 +181,9 @@ async function open(id, push = true) {
     dpad(f, extra) { return dpad(f, extra); },
     later(f) { cleanups.push(f); },
     get paused() { return paused || !ov.hidden; },
-    menu: () => {},
+    menu: () => {}, test: {},
   };
+  window.__agintsGame = ctx;
   $('[data-hscorel]').textContent = str('score'); $('[data-hextral]').textContent = '';
   cur = { id, ctx, realtime: t.dataset.realtime === '1', cleanups };
   try {

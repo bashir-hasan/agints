@@ -80,6 +80,7 @@ export default function snake(ctx) {
     const cur = queue.length ? queue[queue.length - 1] : dir;
     if (cur === 'L' || cur === 'R') turn(dy < 0 ? 'U' : 'D'); else turn(dx < 0 ? 'L' : 'R');
   });
+  ctx.test = { win: () => { state = 'play'; win(); }, lose: () => { state = 'play'; die(); } };
   start(Math.min(ctx.save().unlocked || 1, TOTAL));
   ctx.loop(update, draw);
 }
