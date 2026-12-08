@@ -48,6 +48,41 @@ async function openVideo(file, T) {
 const seek = (v, t) => new Promise(r => { const done = () => { v.removeEventListener('seeked', done); requestAnimationFrame(() => r()); }; v.addEventListener('seeked', done); v.currentTime = Math.min(Math.max(0, t), Math.max(0, v.duration - 0.05)); });
 const toBlob = (c, type, q) => new Promise(r => c.toBlob(r, type, q));
 const pickMime = (list) => list.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+// Live voice meter: rainbow frequency bars, a white wave line and a red recording dot with the time.
+function meter(an, since) {
+  const wrap = mk('div', 'kit-meter'), c = mk('canvas'); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Live sound level'); wrap.append(c);
+  const g = c.getContext('2d'), freq = new Uint8Array(an.frequencyBinCount), wave = new Uint8Array(an.fftSize);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frame = () => {
+    if (!c.isConnected) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.max(200, c.clientWidth), H = Math.max(120, c.clientHeight);
+    if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); g.fillStyle = '#121119'; g.fillRect(0, 0, W, H);
+    an.getByteFrequencyData(freq); an.getByteTimeDomainData(wave);
+    const N = W < 500 ? 32 : 64, gap = W < 500 ? 3 : 4, bw = (W - 16 - gap * (N - 1)) / N, base = H - 10, top = 40;
+    // bars: log-spaced bands from about 60 Hz up to about 12 kHz
+    const nyq = an.context.sampleRate / 2, bin = (hz) => Math.min(freq.length - 1, Math.round(hz / nyq * freq.length));
+    for (let i = 0; i < N; i++) {
+      const a = bin(60 * Math.pow(200, i / N)), b = Math.max(a + 1, bin(60 * Math.pow(200, (i + 1) / N)));
+      let v = 0; for (let k = a; k < b; k++) v = Math.max(v, freq[k]);
+      const h = Math.max(4, (v / 255) * (base - top)), x = 8 + i * (bw + gap);
+      g.fillStyle = `hsl(${Math.round(15 + (i / N) * 250)},90%,58%)`;
+      g.beginPath(); g.roundRect ? g.roundRect(x, base - h, bw, h, Math.min(4, bw / 2)) : g.rect(x, base - h, bw, h); g.fill();
+    }
+    // wave line
+    g.strokeStyle = 'rgba(255,255,255,.92)'; g.lineWidth = 2.5; g.lineJoin = 'round'; g.beginPath();
+    const mid = (top + base) / 2, amp = (base - top) / 2 * .95, step = Math.max(1, Math.floor(wave.length / W));
+    for (let x = 0, k = 0; x <= W; x++, k += step) { const v = (wave[Math.min(k, wave.length - 1)] - 128) / 128, y = mid - Math.max(-1, Math.min(1, v)) * amp; x ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke();
+    // red dot and time
+    const t = (Date.now() - since()) / 1000, on = reduce || Math.floor(t * 2) % 2 === 0;
+    g.fillStyle = on ? '#ff3b30' : 'rgba(255,59,48,.35)'; g.beginPath(); g.arc(22, 22, 8, 0, 7); g.fill();
+    g.fillStyle = '#ff5a4f'; g.font = '700 15px Inter, system-ui, sans-serif'; g.textBaseline = 'middle'; g.fillText(t.toFixed(1) + 's', 38, 23);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  return wrap;
+}
 // One recorder at a time; the screen is rebuilt from this state.
 const rec = { stream: null, mr: null, chunks: [], start: 0, blob: null, kind: '', timer: 0, err: '' };
 function stopAll() { if (rec.mr && rec.mr.state !== 'inactive') rec.mr.stop(); if (rec.stream) rec.stream.getTracks().forEach(t => t.stop()); rec.stream = null; clearInterval(rec.timer); }
@@ -56,6 +91,7 @@ function recorderUI(kind, T, getStream, ext) {
   const box = mk('div', 'kit-media kit-rec'), live = rec.mr && rec.mr.state === 'recording', btn = mk('button', 'btn coral', live ? '■ ' + T('Stop') : '● ' + T('Start recording')), time = mk('span', 'kit-rec-time', live ? clock((Date.now() - rec.start) / 1000) : '');
   btn.type = 'button';
   const row = mk('div', 'kit-bar'); row.append(btn, time); box.append(row);
+  if (kind === 'voice' && live && rec.an) box.append(meter(rec.an, () => rec.start));
   if (kind !== 'voice' && live && rec.stream) { const pv = mk('video'); pv.muted = true; pv.autoplay = true; pv.playsInline = true; pv.srcObject = rec.stream; box.append(pv); }
   if (rec.err) box.append(mk('p', 'kit-err', rec.err));
   if (rec.blob && !live) {
@@ -70,8 +106,9 @@ function recorderUI(kind, T, getStream, ext) {
     const mime = kind === 'voice' ? pickMime(['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm']) : pickMime(['video/mp4;codecs=avc1,mp4a', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4']);
     rec.chunks = []; rec.mr = new MediaRecorder(rec.stream, mime ? { mimeType: mime } : undefined);
     rec.mr.ondataavailable = (e) => { if (e.data.size) rec.chunks.push(e.data); };
-    rec.mr.onstop = () => { rec.blob = new Blob(rec.chunks, { type: rec.mr.mimeType || mime || 'video/webm' }); if (rec.stream) rec.stream.getTracks().forEach(t => t.stop()); rec.stream = null; clearInterval(rec.timer); const cur = document.querySelector('.kit-rec'); if (cur) cur.replaceWith(recorderUI(kind, T, getStream, ext)); };
+    rec.mr.onstop = () => { try { rec.src && rec.src.disconnect(); } catch (e) {} rec.src = rec.an = null; rec.blob = new Blob(rec.chunks, { type: rec.mr.mimeType || mime || 'video/webm' }); if (rec.stream) rec.stream.getTracks().forEach(t => t.stop()); rec.stream = null; clearInterval(rec.timer); const cur = document.querySelector('.kit-rec'); if (cur) cur.replaceWith(recorderUI(kind, T, getStream, ext)); };
     rec.stream.getTracks().forEach(t => t.addEventListener('ended', () => { if (rec.mr && rec.mr.state === 'recording') rec.mr.stop(); }));
+    if (kind === 'voice') { try { const ac = ctx(); if (ac.state === 'suspended') await ac.resume(); rec.src = ac.createMediaStreamSource(rec.stream); rec.an = ac.createAnalyser(); rec.an.fftSize = 2048; rec.an.smoothingTimeConstant = .75; rec.src.connect(rec.an); } catch (e) { rec.an = null; } }
     rec.mr.start(1000); rec.start = Date.now();
     rec.timer = setInterval(() => { const t = document.querySelector('.kit-rec-time'); if (t) t.textContent = clock((Date.now() - rec.start) / 1000); }, 250);
     box.replaceWith(recorderUI(kind, T, getStream, ext));

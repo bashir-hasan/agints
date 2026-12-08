@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.35.8 (8 December 2026)
+
+- Voice recorder: while recording, a live sound meter shows rainbow frequency bars, a white sound-wave line, and a blinking red dot with the time. It stops when you press Stop. It never plays your voice back through the speakers, so there is no squeal.
+
 ## 3.35.7 (8 December 2026)
 
 Results of testing all 546 tools on desktop, tablet and phone:
