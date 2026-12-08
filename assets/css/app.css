@@ -1469,3 +1469,9 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 html[data-theme=dark] input:-webkit-autofill,html[data-theme=dark] input:-webkit-autofill:hover,html[data-theme=dark] input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px var(--card2) inset;box-shadow:0 0 0 1000px var(--card2) inset}
 input:autofill{background:#f7f3ec;color:var(--ink)}
 html[data-theme=dark] input:autofill{background:var(--card2)}
+/* Dark mode form fields: darker than the card, with a visible border */
+html[data-theme=dark] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),html[data-theme=dark] select,html[data-theme=dark] textarea{background:#121119;border-color:#4a4660}
+html[data-theme=dark] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):hover,html[data-theme=dark] select:hover,html[data-theme=dark] textarea:hover{border-color:#625d7c}
+html[data-theme=dark] input::placeholder,html[data-theme=dark] textarea::placeholder{color:#8d89a0}
+html[data-theme=dark] input:-webkit-autofill,html[data-theme=dark] input:-webkit-autofill:hover,html[data-theme=dark] input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px #121119 inset;box-shadow:0 0 0 1000px #121119 inset}
+html[data-theme=dark] input:autofill{background:#121119}

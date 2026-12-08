@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.35.5 (8 December 2026)
+
+- In dark mode, text fields, dropdowns and text boxes are now easier to see. They are darker than the card behind them, have a brighter border that gets lighter on hover, and their placeholder text is lighter. This applies across the whole site.
+
 ## 3.35.4 (8 December 2026)
 
 - On desktop, the login, sign-up and password reset forms are now a centred card about 480px wide instead of stretching across the whole screen. The button is full width, with the "Forgot your password?" link centred under it.
