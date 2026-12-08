@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.35.6 (8 December 2026)
+
+- Background remover: the photo now appears straight away. The status reads "Loading the cut-out engine (first time only)", then "Starting", then "Cutting out", instead of a bare "Working…".
+- The engine starts downloading as soon as the page opens.
+- If the graphics chip does not start the engine within 15 seconds, it switches to the processor. A clear message appears if loading takes too long, instead of waiting forever.
+- The same fallback is added to Passport photo.
+
 ## 3.35.5 (8 December 2026)
 
 - In dark mode, text fields, dropdowns and text boxes are now easier to see. They are darker than the card behind them, have a brighter border that gets lighter on hover, and their placeholder text is lighter. This applies across the whole site.

@@ -7,9 +7,11 @@ const sizeSel = $('[data-size]'), white = $('[data-white]'), zoom = $('[data-zoo
 let lib, files, det, seg, img, face, maskC = null;
 const DPI = 300, mm = (v) => Math.round(v / 25.4 * DPI);
 
-async function load() { if (!lib) { lib = await import(MP + 'vision_bundle.mjs'); files = await lib.FilesetResolver.forVisionTasks(MP + 'wasm'); } }
-async function detector() { await load(); if (det) return det; const o = (d) => lib.FaceDetector.createFromOptions(files, { baseOptions: { modelAssetPath: MP + 'blaze_face_short_range.tflite', delegate: d }, runningMode: 'IMAGE', minDetectionConfidence: 0.5 }); try { det = await o('GPU'); } catch (e) { det = await o('CPU'); } return det; }
-async function segmenter() { await load(); if (seg) return seg; const o = (d) => lib.ImageSegmenter.createFromOptions(files, { baseOptions: { modelAssetPath: MP + 'selfie_segmenter.tflite', delegate: d }, runningMode: 'IMAGE', outputConfidenceMasks: true, outputCategoryMask: false }); try { seg = await o('GPU'); } catch (e) { seg = await o('CPU'); } return seg; }
+const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+let libP = null;
+function load() { return libP || (libP = (async () => { lib = await import(MP + 'vision_bundle.mjs'); files = await lib.FilesetResolver.forVisionTasks(MP + 'wasm'); })().catch((e) => { libP = null; throw e; })); }
+async function detector() { await load(); if (det) return det; const o = (d) => lib.FaceDetector.createFromOptions(files, { baseOptions: { modelAssetPath: MP + 'blaze_face_short_range.tflite', delegate: d }, runningMode: 'IMAGE', minDetectionConfidence: 0.5 }); try { det = await within(o('GPU'), 15000); } catch (e) { det = await within(o('CPU'), 60000); } return det; }
+async function segmenter() { await load(); if (seg) return seg; const o = (d) => lib.ImageSegmenter.createFromOptions(files, { baseOptions: { modelAssetPath: MP + 'selfie_segmenter.tflite', delegate: d }, runningMode: 'IMAGE', outputConfidenceMasks: true, outputCategoryMask: false }); try { seg = await within(o('GPU'), 15000); } catch (e) { seg = await within(o('CPU'), 60000); } return seg; }
 const spec = () => { const [w, h, hmin, hmax] = sizeSel.value.split('x').map(parseFloat); return { w, h, head: (hmin + hmax) / 2, hmin, hmax }; };
 
 async function personMask() {
@@ -77,3 +79,6 @@ input.addEventListener('change', () => { take(input.files[0]); input.value = '';
 ['dragleave', 'drop'].forEach(e2 => pick.addEventListener(e2, (e) => { e.preventDefault(); pick.classList.remove('over'); }));
 pick.addEventListener('drop', (e) => take(e.dataTransfer.files[0]));
 window.addEventListener('agints-file', (e) => { e.preventDefault(); take(e.detail); });
+
+// Start downloading the engine early so it is ready when a photo is chosen.
+if ('requestIdleCallback' in window) requestIdleCallback(() => load().catch(() => {}), { timeout: 4000 }); else setTimeout(() => load().catch(() => {}), 1500);

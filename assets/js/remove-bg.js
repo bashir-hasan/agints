@@ -6,13 +6,20 @@ const pick = $('[data-pick]'), input = pick.querySelector('input'), view = $('[d
 const bgSel = $('[data-bg]'), col = $('[data-col]'), edge = $('[data-edge]'), save = $('[data-save]');
 let img = null, mask = null, mode = 'person', lib = null, files = null, seg = { person: null, tap: null }, name = 'photo', lastTap = null;
 
+const status = (t) => { busy.textContent = t; };
+const within = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), ms))]);
+let libP = null;
+// Load the engine once (about 15 MB the first time, then cached). Started early so it is ready when a photo arrives.
+function loadLib() { return libP || (libP = (async () => { lib = await import(MP + 'vision_bundle.mjs'); files = await lib.FilesetResolver.forVisionTasks(MP + 'wasm'); })().catch((e) => { libP = null; throw e; })); }
 async function engine(kind) {
-  if (!lib) { lib = await import(MP + 'vision_bundle.mjs'); files = await lib.FilesetResolver.forVisionTasks(MP + 'wasm'); }
+  if (!lib) { status('Loading the cut-out engine (first time only)…'); await within(loadLib(), 120000); }
   if (seg[kind]) return seg[kind];
+  status('Starting the cut-out engine…');
   const make = (delegate) => kind === 'person'
     ? lib.ImageSegmenter.createFromOptions(files, { baseOptions: { modelAssetPath: MP + 'selfie_segmenter.tflite', delegate }, runningMode: 'IMAGE', outputConfidenceMasks: true, outputCategoryMask: false })
     : (lib.InteractiveSegmenterLegacy || lib.InteractiveSegmenter).createFromOptions(files, { baseOptions: { modelAssetPath: MP + 'magic_touch.tflite', delegate }, outputConfidenceMasks: true, outputCategoryMask: false });
-  try { seg[kind] = await make('GPU'); } catch (e) { seg[kind] = await make('CPU'); }
+  // The graphics chip is fastest, but some drivers hang or fail: fall back to the processor after 15 seconds.
+  try { seg[kind] = await within(make('GPU'), 15000); } catch (e) { seg[kind] = await within(make('CPU'), 60000); }
   return seg[kind];
 }
 // Copy the subject mask out (MediaPipe reuses its buffers). With one mask it is the person; with two, the last one is.
@@ -25,14 +32,15 @@ function takeMask(res) {
 function work() { const s = Math.min(1, 1600 / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c; }
 
 async function run(point) {
-  busy.hidden = false; msg.textContent = '';
+  busy.hidden = false; msg.textContent = ''; status('Working…');
+  if (!mask) { const s = Math.min(1, 1200 / Math.max(img.width, img.height)); view.width = Math.round(img.width * s); view.height = Math.round(img.height * s); view.getContext('2d').drawImage(img, 0, 0, view.width, view.height); }
   try {
     const src = work();
     if (mode === 'person') {
-      const s = await engine('person'); const r = s.segment(src); mask = takeMask(r);
+      const s = await engine('person'); status('Cutting out…'); await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 0))); const r = s.segment(src); mask = takeMask(r);
     } else {
       if (!point) { busy.hidden = true; tip.hidden = false; tip.textContent = 'Tap the thing you want to keep.'; draw(); return; }
-      const s = await engine('tap'); const r = s.segment(src, { keypoint: { x: point.x, y: point.y } });
+      const s = await engine('tap'); status('Cutting out…'); await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 0))); const r = s.segment(src, { keypoint: { x: point.x, y: point.y } });
       const ms = r.confidenceMasks || [];
       const px = (m) => Math.min(m.width * m.height - 1, Math.floor(point.y * m.height) * m.width + Math.floor(point.x * m.width));
       let best = null, bv = -1; ms.forEach(m => { const a = m.getAsFloat32Array(), v = a[px(m)]; if (v > bv) { bv = v; best = { data: Float32Array.from(a), w: m.width, h: m.height }; } }); ms.forEach(m => m.close && m.close());
@@ -40,7 +48,7 @@ async function run(point) {
     }
     draw();
     tip.hidden = false; tip.textContent = mode === 'person' ? 'Not right? Switch to "Any object" and tap what you want to keep.' : 'Tap somewhere else to pick a different object.';
-  } catch (e) { msg.textContent = 'The cut-out engine could not start on this browser. Try an up-to-date Chrome, Edge, Firefox or Safari.'; }
+  } catch (e) { console.error(e); msg.textContent = e && e.message === 'timeout' ? 'The cut-out engine is taking too long to load. Check your connection and choose the photo again.' : 'The cut-out engine could not start on this browser. Try an up-to-date Chrome, Edge, Firefox or Safari.'; }
   busy.hidden = true;
 }
 function maskCanvas(w, h) {
@@ -99,3 +107,7 @@ input.addEventListener('change', () => { load(input.files[0]); input.value = '';
 ['dragleave', 'drop'].forEach(t => pick.addEventListener(t, (e) => { e.preventDefault(); pick.classList.remove('over'); }));
 pick.addEventListener('drop', (e) => load(e.dataTransfer.files[0]));
 window.addEventListener('agints-file', (e) => { e.preventDefault(); load(e.detail); }); // from the browser extension
+
+// Start downloading the engine in the background so it is ready when a photo is chosen.
+const warm = () => loadLib().catch(() => {});
+if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 4000 }); else setTimeout(warm, 1500);
