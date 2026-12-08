@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.35.2 (8 December 2026)
+
+- Removed the category tiles added under the home tool list. They repeated "Browse by job" just above them.
+- The "See all" cards now show the same counts as the category pages.
+
 ## 3.35.1 (8 December 2026)
 
 - The home page tool list covers the whole catalogue: 546 tools in 13 categories (Text, Calculators & utilities, Privacy & security, Developer, Data, Images, PDF, Design, Business, Social media, Audio & video, Files, Accessibility), each with its count. The old list had only 4 categories.

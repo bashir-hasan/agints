@@ -111,20 +111,13 @@ $PER = 11;
     <?php endforeach; ?>
     <a class="tcard tmore" href="<?= e(lurl('/tools/c/' . $ck)) ?>" data-group="<?= e($ck) ?>" data-extra hidden>
       <span class="ta"><?= e($cn) ?></span>
-      <span class="tn">See all <?= $catCount[$ck] ?> tools</span>
+      <span class="tn">See all <?= count($byCat[$ck]) ?> tools</span>
       <span class="tg">Open the category →</span>
     </a>
     <?php endforeach; ?>
   </div>
   <div class="tsearchall" data-toolq-all hidden><a class="btn" href="<?= e(lurl('/tools')) ?>" data-toolq-link>Search all <?= $allN ?> tools →</a></div>
 
-  <h3 class="tcats-h">Browse all <?= $allN ?> tools by category</h3>
-  <div class="tcats">
-    <?php foreach ($cats as $ck => [$cn, $ci, $cp]): if (empty($byCat[$ck])) continue; ?>
-    <a class="tcat <?= $catTint[$ck] ?? 't6' ?>" href="<?= e(lurl('/tools/c/' . $ck)) ?>"><span class="tci" aria-hidden="true"><?= e($ci) ?></span><span><b><?= e($cn) ?></b><small><span><?= $catCount[$ck] ?> tools</span> · <?= e(t($cp)) ?></small></span></a>
-    <?php endforeach; ?>
-    <a class="tcat tall" href="<?= e(lurl('/tools')) ?>"><span class="tci" aria-hidden="true">✦</span><span><b>All tools</b><small><?= $allN ?> tools, one search</small></span></a>
-  </div>
 </div></section>
 
 <section class="section"><div class="wrap">
