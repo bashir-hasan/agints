@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.35.4 (8 December 2026)
+
+- On desktop, the login, sign-up and password reset forms are now a centred card about 480px wide instead of stretching across the whole screen. The button is full width, with the "Forgot your password?" link centred under it.
+- Fields the browser fills in from saved details keep the site's own colours, in light and dark mode. Previously they turned grey-blue with white text.
+
 ## 3.35.3 (8 December 2026)
 
 - The All tab in the home tool list has a "Load more tools" button. Each click adds about 12 tools from a mix of categories and fills out the last row, until about 130 extra tools are showing.

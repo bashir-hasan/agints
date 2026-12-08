@@ -1459,3 +1459,13 @@ body:has(.lxitem) .a11y-fab{display:none!important}
 @media (min-width:781px){.v3tools .hfilters{flex-wrap:wrap;overflow:visible}}
 .tmorebar{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:26px}
 .tmorebar[hidden],.tmorebar [hidden]{display:none}
+/* Auth pages: narrow centred card on desktop, full-width button, readable browser autofill */
+.wrap.auth{max-width:480px}
+.auth form.card{padding:28px}
+.auth form.card .btn[type=submit]{width:100%;justify-content:center;display:flex}
+.auth form.card > a.small{display:block;text-align:center}
+.auth .demotip{display:block;font-size:.88rem}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,textarea:-webkit-autofill,select:-webkit-autofill{-webkit-text-fill-color:var(--ink);caret-color:var(--ink);-webkit-box-shadow:0 0 0 1000px #f7f3ec inset;box-shadow:0 0 0 1000px #f7f3ec inset;transition:background-color 9999s ease-out 0s}
+html[data-theme=dark] input:-webkit-autofill,html[data-theme=dark] input:-webkit-autofill:hover,html[data-theme=dark] input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 1000px var(--card2) inset;box-shadow:0 0 0 1000px var(--card2) inset}
+input:autofill{background:#f7f3ec;color:var(--ink)}
+html[data-theme=dark] input:autofill{background:var(--card2)}
