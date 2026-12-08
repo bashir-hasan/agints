@@ -26,7 +26,7 @@ async function open(f) {
 function drawBoxes() {
   $$('.rbox').forEach(b => b.remove());
   boxes.forEach(b => { const d = document.createElement('div'); d.className = 'rbox'; Object.assign(d.style, { left: b.x * 100 + '%', top: b.y * 100 + '%', width: b.w * 100 + '%', height: b.h * 100 + '%' }); pages[b.page].wrap.append(d); });
-  $('[data-count]').textContent = boxes.length ? `${boxes.length} area${boxes.length > 1 ? 's' : ''} marked on ${new Set(boxes.map(b => b.page)).size} page(s).` : 'Drag over anything to black it out.';
+  $('[data-count]').textContent = boxes.length ? `${boxes.length} area${boxes.length > 1 ? 's' : ''} marked on ${(n => n + ' page' + (n > 1 ? 's' : ''))(new Set(boxes.map(b => b.page)).size)}.` : 'Drag over anything to black it out.';
 }
 function hook(wrap, i) {
   let st = null, live = null;
@@ -98,7 +98,7 @@ $('[data-save]').addEventListener('click', async (ev) => {
     for (const i of hit) { const tc = await (await check.getPage(i + 1)).getTextContent(); leftover += tc.items.length; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = outName; a.className = 'btn sm'; a.textContent = 'Download ' + outName;
     const p = document.createElement('p'); p.className = 'small okt';
-    p.textContent = leftover === 0 ? `✓ Checked: the ${hit.size} redacted page(s) contain no hidden text${q ? ', so "' + q + '" cannot be copied out' : ''}. Other pages are unchanged.` : 'Warning: some text remains on redacted pages.';
+    p.textContent = leftover === 0 ? `✓ Checked: the ${hit.size} redacted page${hit.size > 1 ? 's' : ''} contain no hidden text${q ? ', so "' + q + '" cannot be copied out' : ''}. Other pages are unchanged.` : 'Warning: some text remains on redacted pages.';
     out.append(p, a); a.click();
   } catch (e) { note(out, e.message && e.message.length < 120 ? e.message : 'Could not create the redacted PDF.'); }
   btn.disabled = false;

@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.35.7 (8 December 2026)
+
+Results of testing all 546 tools on desktop, tablet and phone:
+- **Fixed:** OCR "Copy text" crashed after copying, so the "Copied" label never appeared.
+- **Fixed:** in tools that show a list of results you can click to copy, such as fancy text styles, the "copied" highlight failed.
+- Tools now say "Nothing found." when there is input but no result, instead of showing an empty box.
+- vCard to CSV fills in first and last name from the full name when the card has no separate name field.
+- Redact PDF says "1 page" or "2 pages" instead of "page(s)".
+
 ## 3.35.6 (8 December 2026)
 
 - Background remover: the photo now appears straight away. The status reads "Loading the cut-out engine (first time only)", then "Starting", then "Cutting out", instead of a bare "Working…".

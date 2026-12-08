@@ -62,7 +62,7 @@ async function run(files) {
   busy = false;
 }
 
-$('[data-copy-el-ta]').addEventListener('click', async (e) => { try { await navigator.clipboard.writeText(ta.value); } catch (x) { ta.select(); document.execCommand('copy'); } const b = e.currentTarget, o = b.textContent; b.textContent = 'Copied'; setTimeout(() => b.textContent = o, 1400); });
+$('[data-copy-el-ta]').addEventListener('click', async (e) => { const b = e.currentTarget; try { await navigator.clipboard.writeText(ta.value); } catch (x) { ta.select(); document.execCommand('copy'); } const o = b.textContent; b.textContent = 'Copied'; setTimeout(() => b.textContent = o, 1400); });
 $('[data-txt]').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ta.value], { type: 'text/plain;charset=utf-8' })); a.download = 'text.txt'; a.click(); });
 pick.addEventListener('click', () => input.click());
 pick.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });

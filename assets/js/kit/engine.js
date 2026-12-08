@@ -143,7 +143,7 @@ function show(r) {
   mode(typeof r === 'string');
   if (r && r.error) { mode(false); lastText = ''; outView.append(el('p', { class: 'kit-err', text: r.error })); return; }
   if (r && r.error) { lastText = ''; outText.value = r.error; outView.append(el('p', { class: 'kit-err', text: r.error })); return; }
-  if (typeof r === 'string') { lastText = r; outText.value = r; return; }
+  if (typeof r === 'string') { lastText = r; outText.value = r; if (!r && inputs.some(i => i.value.trim())) { mode(false); outView.append(el('p', { class: 'muted', text: T('Nothing found.') })); } return; }
   if (r.stats) {
     lastText = r.stats.map(([k, v]) => k + ': ' + v).join('\n');
     outView.append(el('div', { class: 'kit-stats' }, r.stats.map(([k, v]) => el('div', {}, el('b', { text: String(v) }), el('span', { text: k })))));
@@ -160,7 +160,7 @@ function show(r) {
   if (r.list) {
     lastText = r.list.map(x => x[1]).join('\n');
     outView.append(el('p', { class: 'small muted', text: T(cfg.tip || 'Tip: click a style to copy it.') }));
-    outView.append(el('div', { class: 'kit-list' }, r.list.map(([k, v]) => el('button', { type: 'button', class: 'kit-li', onclick: async (ev) => { try { await navigator.clipboard.writeText(v); } catch (e) {} used(); const b = ev.currentTarget; b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); } }, el('small', { text: k }), el('span', { text: v })))));
+    outView.append(el('div', { class: 'kit-list' }, r.list.map(([k, v]) => el('button', { type: 'button', class: 'kit-li', onclick: async (ev) => { const b = ev.currentTarget; try { await navigator.clipboard.writeText(v); } catch (e) {} used(); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); } }, el('small', { text: k }), el('span', { text: v })))));
   }
   if (r.note) outView.append(el('p', { class: 'small muted kit-note', text: r.note }));
   if (r.pre !== undefined) { lastText = r.text ?? r.pre; outView.append(el('pre', { class: 'kit-pre', text: r.pre })); }
