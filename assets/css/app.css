@@ -1457,3 +1457,5 @@ body:has(.lxitem) .a11y-fab{display:none!important}
 .tsearchall{display:flex;justify-content:center;margin-top:22px}
 .tsearchall[hidden]{display:none}
 @media (min-width:781px){.v3tools .hfilters{flex-wrap:wrap;overflow:visible}}
+.tmorebar{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:26px}
+.tmorebar[hidden],.tmorebar [hidden]{display:none}

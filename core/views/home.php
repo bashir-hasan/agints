@@ -117,6 +117,10 @@ $PER = 11;
     <?php endforeach; ?>
   </div>
   <div class="tsearchall" data-toolq-all hidden><a class="btn" href="<?= e(lurl('/tools')) ?>" data-toolq-link>Search all <?= $allN ?> tools →</a></div>
+  <div class="tmorebar" data-morebar>
+    <button type="button" class="btn" data-loadmore>Load more tools</button>
+    <a class="btn ghost" href="<?= e(lurl('/tools')) ?>" data-seeall data-base="<?= e(lurl('/tools')) ?>"><span data-l-all>See all <?= $allN ?> tools →</span><span data-l-cat hidden>See every tool in this category →</span></a>
+  </div>
 
 </div></section>
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.35.3 (8 December 2026)
+
+- The All tab in the home tool list has a "Load more tools" button. Each click adds about 12 tools from a mix of categories and fills out the last row, until about 130 extra tools are showing.
+- A "See all 546 tools" button opens the full tools page. Inside a category it becomes "See every tool in this category" and opens that category's page.
+- Both buttons hide while you search.
+
 ## 3.35.2 (8 December 2026)
 
 - Removed the category tiles added under the home tool list. They repeated "Browse by job" just above them.

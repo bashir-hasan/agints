@@ -165,6 +165,7 @@
         var q0 = document.querySelector('[data-toolq]'); if (q0) q0.value = '';
         var sa = document.querySelector('[data-toolq-all]'); if (sa) sa.hidden = true;
         document.querySelectorAll('.tcard[data-group]').forEach(function (c) { c.hidden = g ? c.getAttribute('data-group') !== g : c.hasAttribute('data-extra'); if (!c.hidden) c.classList.add('in'); });
+        if (window.__agMore) window.__agMore(g);
       });
     });
     document.querySelectorAll('[data-period]').forEach(function (b) {
@@ -268,7 +269,43 @@ document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.addEventListen
     const out = document.querySelector('[data-toolq-n]'); if (out) out.textContent = s ? n + (n === 1 ? ' tool found' : ' tools found') : '';
     const all = document.querySelector('[data-toolq-all]'), lk = document.querySelector('[data-toolq-link]');
     if (all && lk) { all.hidden = !s; lk.href = lk.href.split('?')[0] + (s ? '?q=' + encodeURIComponent(q.value.trim()) : ''); }
+    if (window.__agMore) window.__agMore(s ? null : '');
   });
+
+  // Home tool list: "Load more" in the All tab, and a link to the full tools page or category page.
+  const bar = document.querySelector('[data-morebar]'), grid = document.querySelector('.v3tools .tgrid');
+  if (bar && grid) {
+    const btn = bar.querySelector('[data-loadmore]'), see = bar.querySelector('[data-seeall]');
+    // mix the categories so each "Load more" shows a variety of tools
+    const extras = [...grid.querySelectorAll('.tcard[data-extra]:not(.tmore)')], byG = {};
+    extras.forEach((c) => { (byG[c.dataset.group] = byG[c.dataset.group] || []).push(c); });
+    const mixed = []; let left = true; for (let i = 0; left; i++) { left = false; for (const k in byG) if (byG[k][i]) { mixed.push(byG[k][i]); left = true; } }
+    mixed.forEach((c) => grid.append(c)); grid.querySelectorAll('.tcard.tmore').forEach((c) => grid.append(c));
+    const STEP = 12; let shown = 0, cur = '';
+    const paint = () => {
+      const allTab = cur === '';
+      btn.hidden = !allTab || shown >= mixed.length;
+      see.querySelector('[data-l-all]').hidden = !allTab; see.querySelector('[data-l-cat]').hidden = allTab;
+      see.href = allTab ? see.dataset.base : see.dataset.base + '/c/' + cur;
+    };
+    btn.addEventListener('click', () => {
+      // fill the last row: round up to the number of columns on this screen
+      const cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length || 1, vis = grid.querySelectorAll('.tcard:not([hidden])').length;
+      const step = STEP + ((cols - ((vis + STEP) % cols)) % cols);
+      const next = mixed.slice(shown, shown + step); shown += next.length;
+      next.forEach((c) => { c.hidden = false; c.classList.add('in'); });
+      if (next[0]) next[0].focus({ preventScroll: true });
+      paint();
+    });
+    window.__agMore = (g) => {
+      if (g === null) { bar.hidden = true; return; }
+      bar.hidden = false; cur = g;
+      if (g === '') { shown = 0; } // the All tab starts again from the main tools
+      if (g === 'access') { see.href = see.dataset.base; see.querySelector('[data-l-all]').hidden = false; see.querySelector('[data-l-cat]').hidden = true; btn.hidden = true; return; }
+      paint();
+    };
+    paint();
+  }
 
   // Shortcuts. Ignored while typing in a field.
   let g = 0;
