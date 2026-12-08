@@ -67,25 +67,63 @@ $favs = tools();
 </div></section>
 <?php endif; ?>
 
+<?php
+// Home tool list: the main tools plus a few from each of the kit categories, filterable by category.
+$homeCat = ['sign-pdf' => 'pdf', 'compress-pdf' => 'pdf', 'organize-pdf' => 'pdf', 'redact-pdf' => 'pdf', 'pdf-to-word' => 'pdf', 'pdf-to-jpg' => 'pdf', 'jpg-to-pdf' => 'pdf', 'fill-pdf-form' => 'pdf', 'protect-pdf' => 'pdf', 'unlock-pdf' => 'pdf', 'page-numbers' => 'pdf', 'scanner' => 'pdf',
+  'compress-image' => 'images', 'resize-image' => 'images', 'photo-privacy' => 'images', 'heic-to-jpg' => 'images', 'remove-background' => 'images', 'passport-photo' => 'images', 'image-converter' => 'images', 'signature-from-photo' => 'images',
+  'beam' => 'files', 'files' => 'files', 'resume' => 'business', 'invoice' => 'business', 'subscriptions' => 'business', 'ocr' => 'text', 'qr-code' => 'utilities', 'hidden-data' => 'security', 'read-aloud' => 'access', 'magnifier' => 'access'];
+$catTint = ['pdf' => 't1', 'images' => 't3', 'business' => 't2', 'access' => 't5', 'text' => 't4', 'utilities' => 't2', 'security' => 't5', 'developer' => 't6', 'data' => 't4', 'design' => 't3', 'social' => 't1', 'media' => 't6', 'files' => 't4'];
+$homeCats = $cats + ['access' => ['Accessibility', '♿', 'Read aloud, magnify and large print.']];
+$catCount = []; foreach ($homeCats as $ck => $_) $catCount[$ck] = count($byCat[$ck] ?? []);
+foreach ($homeCat as $hs => $hc) if (isset(tools()[$hs])) $catCount[$hc]++;
+$PER = 11;
+?>
 <section class="v3tools" id="tools"><div class="wrap">
   <div class="head">
-    <h2>Every tool runs on your device.</h2>
-    <div class="tsearch"><label for="tool-q" class="sr">Search tools</label><input id="tool-q" type="search" placeholder="Search tools…" autocomplete="off" data-toolq aria-describedby="tool-q-n"><span class="sr" id="tool-q-n" aria-live="polite" data-toolq-n></span></div>
-    <div class="filters" role="group" aria-label="Filter tools">
-      <button type="button" aria-pressed="true" data-filter="">All</button>
-      <?php foreach (tool_groups() as $k => $label): ?><button type="button" aria-pressed="false" data-filter="<?= e($k) ?>"><?= e($label) ?></button><?php endforeach; ?>
+    <div>
+      <h2>Every tool runs on your device.</h2>
+      <p class="muted" style="margin:8px 0 0"><?= $allN ?> free tools in <?= count($homeCats) ?> categories. Nothing is uploaded.</p>
     </div>
+    <div class="tsearch"><label for="tool-q" class="sr">Search tools</label><input id="tool-q" type="search" placeholder="Search <?= $allN ?> tools…" autocomplete="off" data-toolq aria-describedby="tool-q-n"><span class="sr" id="tool-q-n" aria-live="polite" data-toolq-n></span></div>
+  </div>
+  <div class="filters hfilters" role="group" aria-label="Filter tools">
+    <button type="button" aria-pressed="true" data-filter="">All <small><?= $allN ?></small></button>
+    <?php foreach ($homeCats as $ck => [$cn, $ci]): if (!$catCount[$ck]) continue; ?><button type="button" aria-pressed="false" data-filter="<?= e($ck) ?>"><span aria-hidden="true"><?= e($ci) ?></span> <?= e($cn) ?> <small><?= $catCount[$ck] ?></small></button><?php endforeach; ?>
   </div>
   <div class="tgrid">
-    <?php $i = 0; foreach (tools() as $slug => [$name, $industry, $icon, $tint, $blurb, $cta]): $g = tool_meta($slug)[0]; ?>
+    <?php $i = 0; foreach (tools() as $slug => [$name, $industry, $icon, $tint, $blurb, $cta]): $g = $homeCat[$slug] ?? 'business'; ?>
     <a class="tcard lift reveal" style="transition-delay:<?= min($i++ * 40, 400) ?>ms" href="<?= e(tool_url($slug)) ?>" data-group="<?= e($g) ?>">
-      <span class="ti <?= $tints[$g] ?? 't6' ?>"><?= tool_icon($slug) ?></span>
+      <span class="ti <?= $catTint[$g] ?? 't6' ?>"><?= tool_icon($slug) ?></span>
       <span class="ta"><?= e($industry) ?></span>
       <span class="tn"><?= e($name) ?></span>
       <span class="tb"><?= e($blurb) ?></span>
       <span class="tg"><?= e($cta) ?> →</span>
     </a>
     <?php endforeach; ?>
+    <?php foreach ($cats as $ck => [$cn, $ci]): if (empty($byCat[$ck])) continue; foreach (array_slice($byCat[$ck], 0, $PER, true) as $ks => $kt): if (isset(kit_aliases()[$ks])) continue; ?>
+    <a class="tcard lift kx" href="<?= e(lurl('/tools/' . $ks)) ?>" data-group="<?= e($ck) ?>" data-extra hidden>
+      <span class="ti <?= $catTint[$ck] ?? 't6' ?>" aria-hidden="true"><b class="tglyph"><?= e($ci) ?></b></span>
+      <span class="ta"><?= e($cn) ?></span>
+      <span class="tn"><?= e(t($kt[0])) ?></span>
+      <span class="tb"><?= e(t($kt[1])) ?></span>
+      <span class="tg">Open →</span>
+    </a>
+    <?php endforeach; ?>
+    <a class="tcard tmore" href="<?= e(lurl('/tools/c/' . $ck)) ?>" data-group="<?= e($ck) ?>" data-extra hidden>
+      <span class="ta"><?= e($cn) ?></span>
+      <span class="tn">See all <?= $catCount[$ck] ?> tools</span>
+      <span class="tg">Open the category →</span>
+    </a>
+    <?php endforeach; ?>
+  </div>
+  <div class="tsearchall" data-toolq-all hidden><a class="btn" href="<?= e(lurl('/tools')) ?>" data-toolq-link>Search all <?= $allN ?> tools →</a></div>
+
+  <h3 class="tcats-h">Browse all <?= $allN ?> tools by category</h3>
+  <div class="tcats">
+    <?php foreach ($cats as $ck => [$cn, $ci, $cp]): if (empty($byCat[$ck])) continue; ?>
+    <a class="tcat <?= $catTint[$ck] ?? 't6' ?>" href="<?= e(lurl('/tools/c/' . $ck)) ?>"><span class="tci" aria-hidden="true"><?= e($ci) ?></span><span><b><?= e($cn) ?></b><small><span><?= $catCount[$ck] ?> tools</span> · <?= e(t($cp)) ?></small></span></a>
+    <?php endforeach; ?>
+    <a class="tcat tall" href="<?= e(lurl('/tools')) ?>"><span class="tci" aria-hidden="true">✦</span><span><b>All tools</b><small><?= $allN ?> tools, one search</small></span></a>
   </div>
 </div></section>
 

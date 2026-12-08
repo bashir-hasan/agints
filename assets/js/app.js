@@ -162,7 +162,9 @@
       b.addEventListener('click', function () {
         var g = b.getAttribute('data-filter');
         document.querySelectorAll('[data-filter]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        document.querySelectorAll('.tcard[data-group]').forEach(function (c) { c.hidden = !!g && c.getAttribute('data-group') !== g; if (!c.hidden) c.classList.add('in'); });
+        var q0 = document.querySelector('[data-toolq]'); if (q0) q0.value = '';
+        var sa = document.querySelector('[data-toolq-all]'); if (sa) sa.hidden = true;
+        document.querySelectorAll('.tcard[data-group]').forEach(function (c) { c.hidden = g ? c.getAttribute('data-group') !== g : c.hasAttribute('data-extra'); if (!c.hidden) c.classList.add('in'); });
       });
     });
     document.querySelectorAll('[data-period]').forEach(function (b) {
@@ -262,8 +264,10 @@ document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.addEventListen
   if (q) q.addEventListener('input', () => {
     const s = q.value.trim().toLowerCase(); let n = 0;
     document.querySelectorAll('[data-filter]').forEach(x => x.setAttribute('aria-pressed', String(x.getAttribute('data-filter') === '')));
-    document.querySelectorAll('.tcard[data-group]').forEach(c => { const hit = !s || c.textContent.toLowerCase().includes(s); c.hidden = !hit; if (hit) { n++; c.classList.add('in'); } });
+    document.querySelectorAll('.tcard[data-group]').forEach(c => { const hit = s ? !c.classList.contains('tmore') && c.textContent.toLowerCase().includes(s) : !c.hasAttribute('data-extra'); c.hidden = !hit; if (hit) { if (s) n++; c.classList.add('in'); } });
     const out = document.querySelector('[data-toolq-n]'); if (out) out.textContent = s ? n + (n === 1 ? ' tool found' : ' tools found') : '';
+    const all = document.querySelector('[data-toolq-all]'), lk = document.querySelector('[data-toolq-link]');
+    if (all && lk) { all.hidden = !s; lk.href = lk.href.split('?')[0] + (s ? '?q=' + encodeURIComponent(q.value.trim()) : ''); }
   });
 
   // Shortcuts. Ignored while typing in a field.

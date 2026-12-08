@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.35.1 (8 December 2026)
+
+- The home page tool list covers the whole catalogue: 546 tools in 13 categories (Text, Calculators & utilities, Privacy & security, Developer, Data, Images, PDF, Design, Business, Social media, Audio & video, Files, Accessibility), each with its count. The old list had only 4 categories.
+- Picking a category shows its main tools, its most useful kit tools, and a "See all" card.
+- Search matches the tools shown on the page and adds a link that searches all 546.
+- New "Browse all tools by category" tiles link to each category page.
+
 ## 3.35.0 (7 December 2026)
 
 - **Realistic look.** The Physics sandbox, Box pusher, Unblock and Dash runner now use real photographed light (HDR studio and sky) and scanned textures for wood, concrete, brick, asphalt, rocky trail and grass. They also use real scanned models: footballs, baseballs, rubber ducks, a wooden crate and cardboard boxes. All of these come from Poly Haven (CC0) and are served from this site.
