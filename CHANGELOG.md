@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.36.0 (12 December 2026)
+
+- Beam codes are now 6 numbers with no hyphen, for example 368839, instead of ABCD-2345. The phone shows a number pad, and Beam connects as soon as the 6th number is typed. Codes still expire after 15 minutes, only one device can join each code, and random guessing is slowed down.
+
 ## 3.35.9 (12 December 2026)
 
 - **Beam on iPhone:** big files (over 32 MB) are now written straight to the phone's storage as they arrive, instead of being held in memory. Before, a 1.8 GB file filled the memory and iOS reloaded the page, so nothing was saved. Tested with a 300 MB file: the received bytes are identical to the original.

@@ -8,7 +8,7 @@ let pc = null, dc = null, room = null, polling = false;
 
 const show = (k) => { ['start', 'wait', 'join', 'live'].forEach(x => { ui[x].hidden = x !== k; }); const n = $('[data-startnote]'); if (n) n.hidden = k !== 'start'; if (k !== 'join') stopScan(); };
 const status = (t, bad) => { ui.status.textContent = t; ui.status.className = 'out' + (bad ? ' bad' : ''); };
-const fmt = (c) => c.slice(0, 4) + '-' + c.slice(4);
+const fmt = (c) => c; // 6 digits, shown without separators
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 async function api(body) {
@@ -79,7 +79,7 @@ let joining = false;
 async function join() {
   if (joining) return; joining = true; stopScan();
   const code = $('[data-codein]').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-  if (!/^[A-Z2-9]{8}$/.test(code)) { joining = false; status('The code has 8 letters and numbers, like ABCD-2345.', true); return; }
+  if (!/^(\d{6}|[A-Z2-9]{8})$/.test(code)) { joining = false; status('The code has 6 numbers, like 482913.', true); return; }
   try {
     status('Joining…'); const r = await api({ a: 'join', code }); room = { code, token: r.token, role: 'b' };
     makePc(r.ice); pc.addEventListener('datachannel', (ev) => wire(ev.channel));
@@ -97,7 +97,7 @@ const canScan = 'BarcodeDetector' in window && !!navigator.mediaDevices?.getUser
 let stream = null, scanTimer = 0;
 function stopScan() { clearInterval(scanTimer); scanTimer = 0; if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } const c = $('[data-cam]'); if (c) c.hidden = true; const b = $('[data-scan]'); if (b && canScan) b.hidden = false; }
 function codeFrom(text) {
-  const t = String(text || '').trim(); let m = t.match(/[#/]([A-Za-z2-9]{8})\s*$/) || t.match(/^([A-Za-z2-9]{4})-?([A-Za-z2-9]{4})$/);
+  const t = String(text || '').trim(); let m = t.match(/[#/](\d{6}|[A-Za-z2-9]{8})\s*$/) || t.match(/^(\d{6})$/) || t.match(/^([A-Za-z2-9]{4})-?([A-Za-z2-9]{4})$/);
   if (!m) return null; return (m[2] ? m[1] + m[2] : m[1]).toUpperCase();
 }
 async function startScan() {
@@ -114,6 +114,8 @@ async function startScan() {
 }
 $('[data-scan]').addEventListener('click', startScan);
 $('[data-scanstop]').addEventListener('click', () => { stopScan(); $('[data-codein]').focus(); });
+// Connect as soon as all 6 numbers are typed.
+$('[data-codein]').addEventListener('input', (e) => { const d = e.target.value.replace(/\D/g, ''); if (/^\d+$/.test(e.target.value.replace(/\s/g, '')) && d.length === 6) join(); });
 if (!canScan) { $('[data-scan]').hidden = true; }
 
 // How the devices are connected: same network (fastest), directly over the internet, or through a relay server.
@@ -278,4 +280,4 @@ function onMessage(ev) {
 window.addEventListener('beforeunload', (e) => { if (sending || inc) { e.preventDefault(); e.returnValue = ''; } });
 try { if (typeof Worker !== 'undefined' && navigator.storage && navigator.storage.getDirectory) diskWorker(); } catch (e) {}
 // Opened from a scanned QR code or a shared link: connect straight away.
-if (/^#[A-Za-z2-9]{8}$/.test(location.hash)) { show('join'); $('[data-codein]').value = fmt(location.hash.slice(1).toUpperCase()); history.replaceState(null, '', location.pathname); join(); }
+if (/^#(\d{6}|[A-Za-z2-9]{8})$/.test(location.hash)) { show('join'); $('[data-codein]').value = fmt(location.hash.slice(1).toUpperCase()); history.replaceState(null, '', location.pathname); join(); }

@@ -12,7 +12,7 @@
     <p class="hint" data-startnote style="margin:0">Either device can start, and once connected both can send files and text in either direction.</p>
     <div data-wait hidden class="stack" style="text-align:center">
       <p class="eyebrow2" style="margin:0">Your code</p>
-      <div data-code style="font:800 clamp(2.2rem,8vw,3.4rem)/1 Bricolage,sans-serif;letter-spacing:.06em" aria-live="polite"></div>
+      <div data-code style="font:800 clamp(2.4rem,9vw,3.8rem)/1 Bricolage,sans-serif;letter-spacing:.18em;font-variant-numeric:tabular-nums" aria-live="polite"></div>
       <div data-qr style="width:200px;max-width:70%;margin:0 auto;background:#fff;border-radius:12px;padding:6px"></div>
       <div class="row" style="text-align:left"><div class="field"><label for="bm-link">Or send this link</label><input id="bm-link" data-link readonly></div>
         <div class="field" style="align-self:end"><div class="sbtns"><button class="btn sm" type="button" data-copy>Copy link</button><button class="btn sm ghost" type="button" data-share>Share</button></div></div></div>
@@ -24,7 +24,7 @@
         <div class="beam-cam" data-cam hidden><video data-video playsinline muted aria-label="Camera"></video><span class="beam-frame" aria-hidden="true"></span><button type="button" class="btn sm ghost" data-scanstop>Stop camera</button></div>
         <p class="hint" data-scanhint hidden style="margin:0">This browser can't read QR codes itself. Open your phone's camera app and point it at the code: it opens this page and connects on its own.</p>
       </div>
-      <div class="field"><label for="bm-code">Or type the code from the other device</label><input id="bm-code" data-codein autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345" maxlength="12" style="font:700 1.6rem Bricolage,sans-serif;letter-spacing:.08em;text-transform:uppercase"></div>
+      <div class="field"><label for="bm-code">Or type the code from the other device</label><input id="bm-code" data-codein autocomplete="off" inputmode="numeric" pattern="[0-9 ]*" spellcheck="false" placeholder="123456" maxlength="8" style="font:700 1.6rem Bricolage,sans-serif;letter-spacing:.25em;text-transform:uppercase"></div>
       <div class="sbtns"><button class="btn coral" type="submit">Connect</button><button class="btn ghost sm" type="button" data-back>Back</button></div>
     </form>
     <div data-live hidden class="stack">

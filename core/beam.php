@@ -31,15 +31,15 @@ function api_beam(): void
     if ($a === 'new') {
         if (too_many('beam-new', 30, 60)) json_out(['error' => 'slow'], 429);
         q('DELETE FROM beam_rooms WHERE created_at < UTC_TIMESTAMP() - INTERVAL ' . BEAM_TTL_MIN . ' MINUTE');
-        for ($i = 0; $i < 5; $i++) {
-            $c = ''; for ($k = 0; $k < 8; $k++) $c .= BEAM_ALPHABET[random_int(0, strlen(BEAM_ALPHABET) - 1)];
+        for ($i = 0; $i < 8; $i++) {
+            $c = sprintf('%06d', random_int(0, 999999)); // 6 digits: easy to read out and type on a number pad
             $t = bin2hex(random_bytes(16));
             try { q('INSERT INTO beam_rooms (code, token_a, created_at) VALUES (?, ?, UTC_TIMESTAMP())', [$c, $t]); json_out(['code' => $c, 'token' => $t, 'ice' => beam_ice(), 'ttl' => BEAM_TTL_MIN]); }
             catch (PDOException $e) { /* rare clash: try another code */ }
         }
         json_out(['error' => 'busy'], 503);
     }
-    if (!preg_match('/^[A-Z2-9]{8}$/', $code)) json_out(['error' => 'code'], 400);
+    if (!preg_match('/^(\d{6}|[A-Z2-9]{8})$/', $code)) json_out(['error' => 'code'], 400);
     $room = one('SELECT * FROM beam_rooms WHERE code = ? AND created_at > UTC_TIMESTAMP() - INTERVAL ' . BEAM_TTL_MIN . ' MINUTE', [$code]);
     if ($a === 'join') {
         if (too_many('beam-join', 40, 10)) json_out(['error' => 'slow'], 429); // slows down anyone trying random codes
