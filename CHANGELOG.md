@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.35.9 (12 December 2026)
+
+- **Beam on iPhone:** big files (over 32 MB) are now written straight to the phone's storage as they arrive, instead of being held in memory. Before, a 1.8 GB file filled the memory and iOS reloaded the page, so nothing was saved. Tested with a 300 MB file: the received bytes are identical to the original.
+- On phones, received photos and videos get a "Save to Photos" button. Other files get "Share".
+- Beam warns if the device may not have enough free space, and shows a clear message if saving fails.
+
 ## 3.35.8 (8 December 2026)
 
 - Voice recorder: while recording, a live sound meter shows rainbow frequency bars, a white sound-wave line, and a blinking red dot with the time. It stops when you press Stop. It never plays your voice back through the speakers, so there is no squeal.

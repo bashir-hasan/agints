@@ -207,15 +207,67 @@ $('[data-textform]').addEventListener('submit', (e) => {
 });
 
 let inc = null;
+// Big files go straight to disk (in a worker) instead of memory, so phones don't run out of memory and reload the page.
+// The worker checks that disk writing works; until it says so, files stay in memory.
+let diskOK = false;
+let disk = null, diskSeq = 0;
+function diskWorker() {
+  if (disk) return disk;
+  disk = new Worker('/assets/js/beam-disk.js'); disk.postMessage({ t: 'init' });
+  disk.onmessage = async (e) => {
+    const m = e.data, job = diskJobs.get(m.name);
+    if (m.t === 'probe') { diskOK = m.ok; return; }
+    if (m.t === 'error') { const j = [...diskJobs.values()].pop(); if (j) fail(j, m.msg === 'QuotaExceededError' ? 'Not enough free space on this device' : 'Could not save to this device'); return; }
+    if (m.t === 'closed' && job) {
+      diskJobs.delete(m.name);
+      try { const f = await (await (await navigator.storage.getDirectory()).getFileHandle(m.name)).getFile(); finish(job, f, m.size); }
+      catch (err) { fail(job, 'Could not open the received file'); }
+    }
+  };
+  return disk;
+}
+const diskJobs = new Map();
+const cleanName = (n) => String(n).replace(/[\\/:*?"<>|]/g, '_').slice(0, 200) || 'file';
+function fail(job, why) { if (job.ui.bar.isConnected) job.ui.bar.remove(); job.ui.s.className = 'small bad'; job.ui.s.textContent = why; if (inc === job) inc = null; }
+function finish(job, data, gotSize) {
+  const name = cleanName(job.meta.name), type = job.meta.type || 'application/octet-stream';
+  if (job.ui.bar.isConnected) job.ui.bar.remove();
+  if (gotSize !== +job.meta.size) { job.ui.s.className = 'small bad'; job.ui.s.textContent = 'Incomplete'; return; }
+  const blob = data instanceof Blob && data.type === type ? data : new Blob([data], { type });
+  job.ui.s.textContent = job.m.done('Received'); job.ui.li.append(saveLink(blob, name, 'Save'));
+  // On phones, sharing lets people put photos and videos straight into their gallery (Save to Photos on iPhone).
+  try {
+    const file = new File([blob], name, { type });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer: coarse)').matches) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.textContent = /^(image|video)\//.test(type) ? 'Save to Photos' : 'Share';
+      b.addEventListener('click', () => navigator.share({ files: [file] }).catch(() => {})); job.ui.li.append(b);
+    }
+  } catch (e) {}
+}
+function startIncoming(m) {
+  const r = row(ui.inbox, String(m.name).slice(0, 200), +m.size || 0);
+  const job = { meta: m, parts: [], got: 0, ui: r, m: meter(r, +m.size || 0), disk: null };
+  if (diskOK && (+m.size || 0) > 32 * 1024 * 1024) {
+    job.disk = 'beam-' + Date.now() + '-' + (++diskSeq);
+    diskJobs.set(job.disk, job); diskWorker().postMessage({ t: 'open', name: job.disk });
+    navigator.storage.estimate().then((est) => { if (est.quota && est.quota - (est.usage || 0) < +m.size) r.s.textContent = 'This device may not have enough free space for this file.'; }).catch(() => {});
+  } else if ((+m.size || 0) > 400 * 1024 * 1024) {
+    r.s.textContent = 'Large file: this browser keeps it in memory, which may fail. Try a recent Chrome, Edge, Firefox or Safari.';
+  }
+  return job;
+}
 function onMessage(ev) {
-  if (typeof ev.data !== 'string') { if (inc) { inc.parts.push(ev.data); inc.got += ev.data.byteLength; inc.m.tick(inc.got); } return; }
+  if (typeof ev.data !== 'string') {
+    if (!inc) return;
+    if (inc.disk) diskWorker().postMessage({ t: 'chunk', buf: ev.data }, [ev.data]); else inc.parts.push(ev.data);
+    inc.got += ev.data.byteLength; inc.m.tick(inc.got); return;
+  }
   let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
-  if (m.t === 'file') { const r = row(ui.inbox, String(m.name).slice(0, 200), +m.size || 0); inc = { meta: m, parts: [], got: 0, ui: r, m: meter(r, +m.size || 0) }; }
+  if (m.t === 'file') inc = startIncoming(m);
   else if (m.t === 'end' && inc) {
-    const blob = new Blob(inc.parts, { type: inc.meta.type || 'application/octet-stream' }), name = String(inc.meta.name).replace(/[\\/:*?"<>|]/g, '_').slice(0, 200) || 'file';
-    const ok = blob.size === +inc.meta.size; inc.ui.bar.remove();
-    if (ok) { inc.ui.s.textContent = inc.m.done('Received'); inc.ui.li.append(saveLink(blob, name, 'Save')); } else { inc.ui.s.className = 'small bad'; inc.ui.s.textContent = 'Incomplete'; }
-    inc = null;
+    const job = inc; inc = null;
+    if (job.disk) diskWorker().postMessage({ t: 'close', name: job.disk });
+    else finish(job, new Blob(job.parts, { type: job.meta.type || 'application/octet-stream' }), job.parts.reduce((a, p) => a + p.byteLength, 0));
   } else if (m.t === 'text') {
     const li = document.createElement('li'), p = document.createElement('p'), b = document.createElement('button');
     p.textContent = String(m.text); p.style.cssText = 'margin:0;flex:1;white-space:pre-wrap;word-break:break-word'; b.type = 'button'; b.className = 'btn sm'; b.textContent = 'Copy';
@@ -224,5 +276,6 @@ function onMessage(ev) {
   }
 }
 window.addEventListener('beforeunload', (e) => { if (sending || inc) { e.preventDefault(); e.returnValue = ''; } });
+try { if (typeof Worker !== 'undefined' && navigator.storage && navigator.storage.getDirectory) diskWorker(); } catch (e) {}
 // Opened from a scanned QR code or a shared link: connect straight away.
 if (/^#[A-Za-z2-9]{8}$/.test(location.hash)) { show('join'); $('[data-codein]').value = fmt(location.hash.slice(1).toUpperCase()); history.replaceState(null, '', location.pathname); join(); }
