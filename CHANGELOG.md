@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.36.1 (12 December 2026)
+
+- **Beam:** when receiving big files, the progress bar, speed and time left now move again. Since 3.35.9 they stayed at zero, so the transfer looked frozen even though it was working.
+- Beam asks the browser to keep its received files, so it has more storage to save large files.
+
 ## 3.36.0 (12 December 2026)
 
 - Beam codes are now 6 numbers with no hyphen, for example 368839, instead of ABCD-2345. The phone shows a number pad, and Beam connects as soon as the 6th number is typed. Codes still expire after 15 minutes, only one device can join each code, and random guessing is slowed down.

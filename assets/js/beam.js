@@ -251,6 +251,7 @@ function startIncoming(m) {
   const job = { meta: m, parts: [], got: 0, ui: r, m: meter(r, +m.size || 0), disk: null };
   if (diskOK && (+m.size || 0) > 32 * 1024 * 1024) {
     job.disk = 'beam-' + Date.now() + '-' + (++diskSeq);
+    try { navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
     diskJobs.set(job.disk, job); diskWorker().postMessage({ t: 'open', name: job.disk });
     navigator.storage.estimate().then((est) => { if (est.quota && est.quota - (est.usage || 0) < +m.size) r.s.textContent = 'This device may not have enough free space for this file.'; }).catch(() => {});
   } else if ((+m.size || 0) > 400 * 1024 * 1024) {
@@ -261,8 +262,9 @@ function startIncoming(m) {
 function onMessage(ev) {
   if (typeof ev.data !== 'string') {
     if (!inc) return;
+    const n = ev.data.byteLength; // read before handing the buffer to the worker (it is empty afterwards)
     if (inc.disk) diskWorker().postMessage({ t: 'chunk', buf: ev.data }, [ev.data]); else inc.parts.push(ev.data);
-    inc.got += ev.data.byteLength; inc.m.tick(inc.got); return;
+    inc.got += n; inc.m.tick(inc.got); return;
   }
   let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
   if (m.t === 'file') inc = startIncoming(m);
