@@ -41,12 +41,12 @@ if ($isTool) {
 <meta property="og:url" content="<?= e($canonical) ?>">
 <meta property="og:title" content="<?= e($title ?? 'Agints: everyday tools that never upload your files') ?>">
 <meta property="og:description" content="<?= e($desc) ?>">
-<meta property="og:image" content="<?= e(url('/assets/img/og.png')) ?>">
+<meta property="og:image" content="<?= e(url('/assets/img/og.png?v=2')) ?>">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?= e($title ?? 'Agints: everyday tools that never upload your files') ?>">
 <meta name="twitter:description" content="<?= e($desc) ?>">
-<meta name="twitter:image" content="<?= e(url('/assets/img/og.png')) ?>">
+<meta name="twitter:image" content="<?= e(url('/assets/img/og.png?v=2')) ?>">
 <?php foreach ($ld as $block): ?><script type="application/ld+json"><?= json_encode($block, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php endforeach; ?>
 <script src="/assets/js/boot.js?v=<?= asset_v() ?>"></script>

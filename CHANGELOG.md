@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.36.3 (12 December 2026)
+
+- New share image for link previews (LinkedIn, Facebook, X, WhatsApp): "546 free tools. Your files never leave your device." It replaces the old image, which still read "Small agents for the annoying parts of everyday life".
+
 ## 3.36.2 (12 December 2026)
 
 - Pages now answer HEAD requests the same way as normal page loads. Before, they returned "not found", so LinkedIn, Slack and other apps couldn't show a preview card for agints.tech links.
