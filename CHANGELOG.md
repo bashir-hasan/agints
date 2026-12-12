@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.36.2 (12 December 2026)
+
+- Pages now answer HEAD requests the same way as normal page loads. Before, they returned "not found", so LinkedIn, Slack and other apps couldn't show a preview card for agints.tech links.
+
 ## 3.36.1 (12 December 2026)
 
 - **Beam:** when receiving big files, the progress bar, speed and time left now move again. Since 3.35.9 they stayed at zero, so the transfer looked frozen even though it was working.

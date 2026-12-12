@@ -3,6 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/core/bootstrap.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if ($method === 'HEAD') $method = 'GET'; // link previews (LinkedIn, Slack) check pages with HEAD first; PHP sends headers only
 $path = '/' . trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/');
 // Language prefix: /es/pricing is the Spanish page of /pricing. The page is built in English and translated on the way out.
 if (preg_match('#^/(' . implode('|', array_keys(array_diff_key(langs(), ['en' => 1]))) . ')(/.*)?$#', $path, $lm)) {
