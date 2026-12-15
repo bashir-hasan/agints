@@ -66,11 +66,12 @@ if ($isTool) {
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="Agints home"><span class="mark" aria-hidden="true"><i></i></span>agints</a>
   <span class="safe-pill"><span class="dot" aria-hidden="true"></span> <?= e(t('Nothing uploaded')) ?></span>
-  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu" data-menu><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu" data-menu><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="hb1" d="M4 7h16"/><path class="hb2" d="M4 12h16"/><path class="hb3" d="M4 17h16"/></svg></button>
   <nav class="nav" id="nav" aria-label="Main">
     <a href="<?= e(lurl('/tools')) ?>"<?= str_starts_with($GLOBALS['__path'] ?? '', '/tools') ? ' class="on" aria-current="page"' : '' ?>><?= e(t('Tools')) ?></a>
     <a href="/games"<?= $reqPath === '/games' ? ' class="on" aria-current="page"' : '' ?>><?= e(t('Games')) ?></a>
     <a href="/lab">Lab</a>
+    <a href="<?= e(lurl('/chat')) ?>" class="navchat<?= str_starts_with($GLOBALS['__path'] ?? '', '/chat') ? ' on' : '' ?>"<?= str_starts_with($GLOBALS['__path'] ?? '', '/chat') ? ' aria-current="page"' : '' ?>><span class="nc-dot" aria-hidden="true"></span><span class="nc-long"><?= e(t('Talk to a stranger')) ?></span><span class="nc-short"><?= e(t('Chat')) ?></span></a>
     <a href="/blog"><?= e(t('Blog')) ?></a>
     <a href="/pricing"<?= $reqPath === '/pricing' ? ' class="on" aria-current="page"' : '' ?>><?= e(t('Pricing')) ?></a>
     <a href="/about"><?= e(t('About')) ?></a>

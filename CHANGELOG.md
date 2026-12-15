@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.51.0 – 2026-12-15
+- New: private chats and groups for people with a free account (/chat/me). Pick a chat nickname (your name and email are never shown), create a group with an icon and share its invite link, or share your personal "message me" link. Nobody can be found by searching.
+- Groups: @mentions, emoji and Aggie stickers, who's online, typing, a people list; the creator can reset the invite link, rename, remove people (they can't rejoin with the link) and delete the group. If the creator leaves, the longest member takes over.
+- Direct messages: "Seen" receipts, block and unblock, delete the chat.
+- Chat list with unread counts and last message, refreshed live. Report any message; reports show in Admin → Stranger chat with the saved messages.
+- Messages pass through the server so offline people still get them, and each one is deleted 24 hours after it was sent. Deleting your account removes your groups, memberships, links and blocks.
+- Phone menu: the hamburger turns into a cross, the panel springs open with the links following one by one, tapping outside closes it, and a quick double tap no longer zooms the page or opens and shuts the menu at once.
+- Main menu: new "Chat" link with a live dot ("Talk to a stranger" in the phone menu).
+- Fix: the public chatrooms page showed "Night owls" as its browser title.
+- Privacy policy and chat rules updated; all new text translated into the 8 languages.
+
 ## 3.50.1 – 2026-12-15
 - Fix: the phone menu was see-through on iPhone (Safari can’t blur behind a glass panel inside the glass header), so page text showed through the links. The open menu now has a solid surface, dims the page behind it, and the page no longer scrolls under it. Also fixed tablet widths (861–1100 px) where the menu could sit in the wrong place.
 

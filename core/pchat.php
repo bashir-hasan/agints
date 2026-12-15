@@ -193,9 +193,9 @@ function api_pc(string $a): void
             $reason = array_key_exists((string)($in['reason'] ?? ''), CHAT_REASONS) ? (string)$in['reason'] : 'other';
             $ctx = all('SELECT user_id, name, body, kind, at FROM chat_msgs WHERE room = ? AND id BETWEEN ? AND ? ORDER BY id', [$room, (int)$m['id'] - 15, (int)$m['id'] + 5]);
             $tx = array_map(fn($x) => ['who' => (int)$x['user_id'] === (int)$m['user_id'] ? 'reported' : ((int)$x['user_id'] === $uid ? 'reporter' : 'system'), 'kind' => $x['kind'], 'text' => in_array((int)$x['user_id'], [(int)$m['user_id'], $uid], true) ? $x['body'] : ($x['name'] ? $x['name'] . ': ' : '') . $x['body'], 'at' => $x['at']], $ctx);
-            $where = $r['kind'] === 'dm' ? 'Private message' : 'Private group "' . $r['title'] . '"';
+            $where = $r['kind'] === 'dm' ? 'Private chat' : 'Private group "' . $r['title'] . '"';
             q("INSERT INTO chat_reports (room, reason, note, d_reported, k_reported, d_reporter, transcript, created, status) VALUES (?, ?, ?, ?, '-', ?, ?, UTC_TIMESTAMP(), 'open')",
-                [$room, $reason, mb_substr($where . ' message by ' . $m['name'] . ' (account #' . $m['user_id'] . '). ' . trim((string)($in['note'] ?? '')), 0, 500), 'u' . $m['user_id'], 'u' . $uid, json_encode($tx, JSON_UNESCAPED_UNICODE)]);
+                [$room, $reason, mb_substr($where . ': message by ' . $m['name'] . ' (account #' . $m['user_id'] . '). ' . trim((string)($in['note'] ?? '')), 0, 500), 'u' . $m['user_id'], 'u' . $uid, json_encode($tx, JSON_UNESCAPED_UNICODE)]);
             if ($reason === 'minor') chat_ban('u' . $m['user_id'], '-', 1440, 'Reported: ' . CHAT_REASONS[$reason]);
             json_out(['ok' => true]);
     }

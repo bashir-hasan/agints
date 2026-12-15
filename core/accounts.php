@@ -192,6 +192,8 @@ function page_signup(): void
             send_mail($email, 'Confirm your Agints account', "Hi" . ($name ? " $name" : '') . ",\n\nConfirm your email address for Agints:\n" . url('/verify/' . $tok) . "\n\nIf you didn't sign up, you can ignore this email.\n\nAgints · Everyday tools that never upload your files");
             log_in(one('SELECT * FROM users WHERE id = ?', [$id]));
             flash('Welcome to Agints! We sent you an email to confirm your address.');
+            $after = (string)($_SESSION['after_login'] ?? ''); unset($_SESSION['after_login']);
+            if (str_starts_with($after, '/chat/')) redirect($after);
             redirect(input('plan') && isset(plans()[input('plan')]) && input('plan') !== 'free' ? '/pricing#' . input('plan') : '/account');
         }
     }
@@ -320,7 +322,7 @@ function account_post(string $action): void
         case 'delete':
             if (!password_verify((string)input('password'), $u['pass_hash'])) { flash('Your password is not right, so the account was not deleted.'); redirect('/account#danger'); }
             if (in_array($u['plan_status'], ['active', 'trialing'], true)) { flash('Please cancel your subscription first (Manage billing), then delete the account.'); redirect('/account#danger'); }
-            q('DELETE FROM team_members WHERE owner_id = ? OR user_id = ?', [$u['id'], $u['id']]); q('DELETE FROM embed_stats WHERE user_id = ?', [$u['id']]);
+            pc_forget_user((int)$u['id']); q('DELETE FROM team_members WHERE owner_id = ? OR user_id = ?', [$u['id'], $u['id']]); q('DELETE FROM embed_stats WHERE user_id = ?', [$u['id']]);
             q('DELETE FROM users WHERE id = ?', [$u['id']]); q('UPDATE payments SET user_id = NULL WHERE user_id = ?', [$u['id']]);
             start_session(); $_SESSION = []; session_destroy(); flash('Your account and everything saved in it has been deleted.'); redirect('/');
     }
@@ -554,7 +556,7 @@ function page_admin_user(string $id): void
         elseif ($a === '2fa-off') { q('UPDATE users SET totp_secret = NULL, totp_on = 0, totp_last = 0, totp_recovery = NULL WHERE id = ?', [$u['id']]); send_mail($u['email'], 'Two-step sign-in is off for your Agints account', "We turned off two-step sign-in for your Agints account, as you asked. You can turn it on again under Account → Security.\n\nIf you didn't ask for this, reply to this email straight away.\n\nAgints"); flash('Two-step sign-in turned off for this user.'); }
         elseif ($a === 'verify') { q('UPDATE users SET verified = 1, verify_token = NULL WHERE id = ?', [$u['id']]); flash('Marked as confirmed.'); }
         elseif ($a === 'reset') { $tok = token(24); q('UPDATE users SET reset_token = ?, reset_expires = UTC_TIMESTAMP() + INTERVAL 1 HOUR WHERE id = ?', [hash('sha256', $tok), $u['id']]); send_mail($u['email'], 'Reset your Agints password', "Choose a new password here (the link works for 1 hour):\n" . url('/reset/' . $tok) . "\n\nAgints"); flash('Password reset email sent.'); }
-        elseif ($a === 'delete' && (int)$u['id'] !== (int)$me['id'] && input('confirm') === $u['email']) { q('DELETE FROM users WHERE id = ?', [$u['id']]); flash('User deleted.'); redirect('/admin/users'); }
+        elseif ($a === 'delete' && (int)$u['id'] !== (int)$me['id'] && input('confirm') === $u['email']) { pc_forget_user((int)$u['id']); q('DELETE FROM users WHERE id = ?', [$u['id']]); flash('User deleted.'); redirect('/admin/users'); }
         redirect('/admin/users/' . $u['id']);
     }
     render('admin/user', ['title' => $u['email'] . ' · Admin', 'robots' => 'noindex', 'u' => $u, 'me' => $me,

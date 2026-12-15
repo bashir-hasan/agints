@@ -2,7 +2,7 @@
 // Schema. Runs only when a database is configured, and only does work when the version changes.
 // Files are never stored. The database holds settings, anonymous daily counts, and (from v3) optional accounts:
 // email, hashed password, plan, embed settings and a daily task count. (The v3 `brand` column is unused.)
-const DB_VERSION = 16;
+const DB_VERSION = 17;
 
 function migrate(): void
 {
@@ -167,6 +167,17 @@ function migrate(): void
         db()->exec("CREATE TABLE IF NOT EXISTS chat_signals (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, room INT UNSIGNED NOT NULL, to_side CHAR(1) NOT NULL, body MEDIUMTEXT NOT NULL, at DATETIME NOT NULL, INDEX (room, to_side)) $t");
         db()->exec("CREATE TABLE IF NOT EXISTS chat_bans (who VARCHAR(70) PRIMARY KEY, until DATETIME NOT NULL, reason VARCHAR(80) NOT NULL DEFAULT '') $t");
         db()->exec("CREATE TABLE IF NOT EXISTS chat_blocks (d1 VARCHAR(32) NOT NULL, d2 VARCHAR(32) NOT NULL, until DATETIME NOT NULL, PRIMARY KEY (d1, d2)) $t");
+    }
+    if ($v < 17) {
+        // Stage 3: private groups and direct messages for signed-in people. Messages are deleted after 24 hours.
+        $t = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+        db()->exec("CREATE TABLE IF NOT EXISTS chat_profiles (user_id INT UNSIGNED PRIMARY KEY, nick VARCHAR(30) NOT NULL, link VARCHAR(24) NOT NULL, created DATETIME NOT NULL,
+            last_msg DATETIME(3) NULL, win_start DATETIME NULL, win_n INT NOT NULL DEFAULT 0, UNIQUE KEY (link)) $t");
+        db()->exec("CREATE TABLE IF NOT EXISTS chat_ublocks (user_id INT UNSIGNED NOT NULL, other INT UNSIGNED NOT NULL, created DATETIME NOT NULL, PRIMARY KEY (user_id, other)) $t");
+        foreach (["ALTER TABLE chat_rooms ADD emoji VARCHAR(16) NULL", "ALTER TABLE chat_rooms ADD dmkey VARCHAR(24) NULL", "ALTER TABLE chat_rooms ADD UNIQUE KEY dmkey (dmkey)", "ALTER TABLE chat_rooms ADD last_at DATETIME(3) NULL",
+            "ALTER TABLE chat_members ADD last_read INT UNSIGNED NOT NULL DEFAULT 0", "ALTER TABLE chat_members ADD seen DATETIME(3) NULL", "ALTER TABLE chat_members ADD typing_at DATETIME(3) NULL"] as $sql) {
+            try { db()->exec($sql); } catch (Throwable $e) { /* already there */ }
+        }
     }
     q("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);
 }

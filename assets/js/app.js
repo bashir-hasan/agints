@@ -148,10 +148,25 @@
   ready(function () {
     var btn = document.querySelector('[data-menu]'), nav = document.getElementById('nav');
     if (btn && nav) {
-      var set = function (open) { nav.classList.toggle('open', open); document.documentElement.classList.toggle('nav-is-open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };
-      btn.addEventListener('click', function () { set(!nav.classList.contains('open')); });
+      // A dimmed layer behind the open menu: tap it to close.
+      var scrim = document.createElement('div'); scrim.className = 'nav-scrim'; scrim.setAttribute('aria-hidden', 'true'); document.body.appendChild(scrim);
+      Array.prototype.forEach.call(nav.children, function (c, i) { c.style.setProperty('--ni', i); });
+      var last = 0;
+      var set = function (open) {
+        if (open === nav.classList.contains('open')) return;
+        last = Date.now();
+        nav.classList.toggle('open', open); scrim.classList.toggle('on', open);
+        document.documentElement.classList.toggle('nav-is-open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false'); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        if (open) nav.scrollTop = 0;
+      };
+      // Ignore a second tap that lands within 350 ms (a double tap would open and shut it at once).
+      btn.addEventListener('click', function () { if (Date.now() - last < 350) return; set(!nav.classList.contains('open')); });
+      scrim.addEventListener('click', function () { set(false); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); btn.focus(); } });
       nav.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+      addEventListener('pageshow', function () { set(false); });
+      addEventListener('resize', function () { if (innerWidth > 1100) set(false); });
     }
     var items = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window) {

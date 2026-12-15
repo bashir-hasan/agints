@@ -28,6 +28,7 @@
       <button type="button" class="btn coral chx-go" data-go disabled><span>Start chatting</span> <span aria-hidden="true">→</span></button>
       <p class="chx-note" data-note role="status"></p>
       <a class="chx-rooms" href="<?= e(lurl('/chat/rooms')) ?>"><span aria-hidden="true">🏠</span><span><b><?= e(t('Or join a public chatroom')) ?></b><span class="small muted"><?= e(t('Talk with everyone by topic: General, Bangladesh, Tech, Music and more.')) ?></span></span><em aria-hidden="true">→</em></a>
+      <a class="chx-rooms pc" href="<?= e(lurl('/chat/me')) ?>"><span aria-hidden="true">🔒</span><span><b><?= e(t('Private chats and groups')) ?></b><span class="small muted"><?= e(t('Make a group with an invite link or message people you know. Free account needed.')) ?></span></span><em aria-hidden="true">→</em></a>
       <div class="chx-badges"><span>✓ <?= e(t('No signup')) ?></span><span>✓ <?= e(t('Browser to browser')) ?></span><span>✓ <?= e(t('Nothing saved')) ?></span></div>
     </div>
 
