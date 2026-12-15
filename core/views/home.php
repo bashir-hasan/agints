@@ -66,9 +66,9 @@ $favs = tools();
       <span class="hx-viz hx-code" aria-hidden="true"><?php foreach ([4, 8, 2, 0, 6, 1] as $i => $d): ?><span class="<?= $i === 3 ? 'on' : '' ?>"><span style="--y:<?= -$d ?>;animation-delay:<?= $i * 0.08 ?>s"><?php for ($k = 0; $k < 10; $k++): ?><i><?= $k ?></i><?php endfor; ?></span></span><?php endforeach; ?></span>
       <span class="hx-t"><b>Beam</b><span>Phone to PC with a 6-digit code</span></span>
     </a>
-    <a class="hx-card sun" href="<?= e(lurl('/tools/loan-calculator')) ?>">
-      <span class="hx-viz hx-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b data-loan>$1,240</b></span>
-      <span class="hx-t"><b>Loan calculator</b><span>See your monthly payment</span></span>
+    <a class="hx-card chat" href="<?= e(lurl('/chat')) ?>">
+      <span class="hx-viz hx-chatv" aria-hidden="true"><span class="hxv-b t">Hi! 👋</span><span class="hxv-b m">Hello 🌍</span><span class="hxv-dots"><i></i><i></i><i></i></span><span class="hxv-new">New</span></span>
+      <span class="hx-t"><b>Talk to a stranger</b><span>Random chat, browser to browser</span></span>
     </a>
   </div>
 </div>

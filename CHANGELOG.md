@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.48.2 – 2026-12-15
+- Home: a small "Talk to a stranger" card in the top section beside Aggie, in the same style as the other cards, with a NEW badge and little chat bubbles. It takes the loan calculator's spot (the calculator is still in All tools).
+
 ## 3.48.1 – 2026-12-15
 - Home: a highlighted "Talk to a stranger" card under the rates ticker, with a sunset gradient, a live "online now" count, feature chips, a pointer-following light and a little phone that plays a looping sample chat (messages, an Aggie sticker, typing dots). Still for reduced motion; stacks on phones.
 
