@@ -37,6 +37,7 @@ $ld = [['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' =
 $tip = ['img' => t('Big photos take a moment longer. They still never leave this device.'), 'pdf' => t('Your PDF is read right here. Turn on airplane mode and it still works.'),
   'form' => t('Change any number and the answer updates straight away.'), 'text' => t('The result updates as you type. Press Copy to grab it.')][$tipK]; ?>
 <?php $next = array_map(fn($r) => [lurl('/tools/' . $r), t($tools[$r][0])], array_slice($related ?? [], 0, 2)); include APP . '/views/tools/_aggie.php'; ?>
+<?php $shareUrl = url(lurl('/tools/' . $kslug)); $shareTitle = t($name) . ' · Agints'; include APP . '/views/_share.php'; ?>
 </div></section>
 <section class="wrap section kit-info">
   <div>

@@ -5,7 +5,7 @@ $TIPS = ['compress-pdf' => 'Job and government portals often cap files at 2 MB. 
 $tip = t($TIPS[$slug] ?? 'Your file never leaves this device. Turn on airplane mode and it still works.');
 $NEXT = ['compress-pdf' => ['sign-pdf', 'organize-pdf'], 'sign-pdf' => ['compress-pdf', 'protect-pdf'], 'remove-background' => ['passport-photo', 'compress-image'], 'passport-photo' => ['remove-background', 'compress-image'], 'pdf-to-word' => ['compress-pdf', 'ocr'], 'jpg-to-pdf' => ['compress-pdf', 'sign-pdf']];
 $next = array_map(fn($n) => [tool_url($n), t(tools()[$n][0])], array_filter($NEXT[$slug] ?? [], fn($n) => isset(tools()[$n]))); ?>
-<div class="wrap"><?php include APP . '/views/tools/_aggie.php'; ?></div>
+<div class="wrap"><?php include APP . '/views/tools/_aggie.php'; $shareUrl = url(lurl(tool_url($slug))); $shareTitle = t($tname) . ' · Agints'; include APP . '/views/_share.php'; ?></div>
 <section class="wrap tool-faq section">
   <div>
     <h2>Questions about <?= e($tname) ?></h2>

@@ -1774,3 +1774,18 @@ html.a11y-contrast .kt-aggie,html.a11y-contrast .kit-trust span,html.a11y-contra
 }
 html.a11y-still .lq-blob{transition:opacity .01s!important}
 @media (prefers-reduced-motion:reduce){.lq-blob{transition:opacity .2s!important}}
+
+/* ===== 3.40 share bar ===== */
+.share{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:16px 0 0;padding:10px 14px;border-radius:20px;background:var(--gl-bg);border:1px solid var(--gl-bd);box-shadow:var(--gl-in),var(--gl-sh)}
+.share-h{font-weight:700;font-size:.92rem}
+.share-row{display:flex;flex-wrap:wrap;gap:6px}
+.share-b{position:relative;width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;text-decoration:none;padding:0;
+  transition:transform .45s cubic-bezier(.3,1.7,.45,1),background-color .2s,color .2s,border-color .2s,box-shadow .2s}
+.share-b:hover,.share-b:focus-visible{background:var(--c);color:#fff;border-color:var(--c);transform:translateY(-3px) rotate(-6deg);box-shadow:0 10px 20px -8px var(--c)}
+html[data-theme=dark] .share-b[style*="#000000"]:hover,html[data-theme=dark] .share-b[style*="#16151d"]:hover{background:#f2eee7;color:#16151d;border-color:#f2eee7}
+.share-b:active{transform:scale(.9)}
+.share-copy .i-ok{display:none}.share-copy.ok .i-ok{display:block}.share-copy.ok .i-link{display:none}.share-copy.ok{background:#1f9e7a;color:#fff;border-color:#1f9e7a}
+.share-msg{font-size:.85rem;font-weight:600;color:var(--ok)}
+.prose+.share{margin-top:28px}
+@media (max-width:640px){.share{padding:10px 12px}.share-b{width:38px;height:38px}}
+html.a11y-contrast .share{background:var(--card)!important;box-shadow:none!important}

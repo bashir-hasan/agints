@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.40.0 (15 December 2026)
+
+- Share bar on every tool and every blog post: WhatsApp, Facebook, X, LinkedIn, Telegram, Reddit, Pinterest, Threads, Bluesky and email, plus Copy link. On phones there's also a button for the phone's own share sheet.
+- The buttons are plain links to each network's share page. No social media scripts are loaded, so nothing tracks you until you choose to share. Brand icons from Simple Icons (CC0).
+
 ## 3.39.0 (15 December 2026)
 
 - Liquid menu: on computers, a glass drop slides to whichever menu link you point at. Its front edge moves first and the back catches up, so it stretches like liquid, with a light that follows your mouse and a faint rainbow rim. It returns to the page you're on when you move away, and follows the keyboard too.
