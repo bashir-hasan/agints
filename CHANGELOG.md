@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.49.0 – 2026-12-15
+- New: public chatrooms (/chat/rooms) for everyone: General, Bangladesh, India, Tech & coding, Music, Movies & series, Gaming, Cricket & football, Study help, Anime & manga, Travel and Night owls, each with a live "here now" count.
+- Join with a nickname (taken names get a number), 18+ confirmation and the bot check. @mentions with autocomplete and a highlight plus sound when someone mentions you, a people list, typing names, emoji and Aggie stickers, Reply, Report (saves the message and a few around it), Mute (only for you). Admins can remove a message or remove and ban straight from the room.
+- Room messages pass through our server and each one is deleted 10 minutes after it was sent. Same filters as the stranger chat (blocked words, contact details hidden, shouting and repeats, under-18 check) plus a slower rate limit; three reports in a day pause someone.
+- Phones: the stranger chat and rooms now open full screen like a messaging app. The chat fills exactly the visible screen, shrinks above the keyboard, keeps the newest message in view, the page behind never scrolls, and the keyboard stays open after Send. A back arrow leaves the chat.
+- Shared Aggie stickers moved to stickers.js. Privacy page: public chatrooms section.
+
 ## 3.48.2 – 2026-12-15
 - Home: a small "Talk to a stranger" card in the top section beside Aggie, in the same style as the other cards, with a NEW badge and little chat bubbles. It takes the loan calculator's spot (the calculator is still in All tools).
 

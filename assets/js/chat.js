@@ -56,7 +56,7 @@
     if (!r.ok) { note.textContent = T(r.j.msg || 'Something went wrong. Please try again.'); return; }
     note.textContent = ''; sid = r.j.sid; startEl.hidden = true; chatEl.hidden = false; root.classList.add('on');
     setState('wait'); poll();
-    if (matchMedia('(max-width: 900px)').matches) chatEl.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' });
+    window.agintsChatFit && window.agintsChatFit.on(chatEl, log);
   }
 
   /* ---------- states ---------- */
@@ -76,7 +76,7 @@
         commonEl.textContent = common.length ? T('You both like: {x}').replace('{x}', common.join(', ')) : '';
         sys(T('You’re now chatting with a random stranger. Say hi! 👋'));
         sys(T('Stay safe: never share your phone number, address, social media or photos, and never send money.'), 'tip');
-        input.disabled = false; input.focus({ preventScroll: true }); nextLabel.textContent = T('Next'); ping();
+        input.disabled = false; if (!matchMedia('(pointer: coarse)').matches) input.focus({ preventScroll: true }); nextLabel.textContent = T('Next'); ping();
       }
     } else if (s === 'ended') {
       closeRTC(); modeEl.textContent = '';
@@ -173,7 +173,7 @@
 
   /* ---------- messages ---------- */
   const el = (t, c, txt) => { const x = document.createElement(t); if (c) x.className = c; if (txt != null) x.textContent = txt; return x; };
-  const scrollDown = () => { log.scrollTop = log.scrollHeight; };
+  const scrollDown = () => { log.scrollTop = log.scrollHeight; requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; }); };
   let tx = []; // this browser's own copy, only used if you send a report
   const keep = (who, kind, text) => { tx.push({ who, kind, text, at: new Date().toISOString() }); if (tx.length > 50) tx.shift(); };
   function sys(text, kind = '') { const li = el('li', 'chx-sys ' + kind, text); log.append(li); scrollDown(); }
@@ -228,6 +228,7 @@
     input.value = ''; autosize(); send.disabled = true; typingUntil = 0; sendMsg({ text: t });
   }
   send.addEventListener('click', sendText);
+  send.addEventListener('pointerdown', (e) => e.preventDefault()); // keep the keyboard open when tapping Send, like a messaging app
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendText(); } });
   input.addEventListener('input', () => {
     send.disabled = !input.value.trim() || state !== 'chat'; typingUntil = Date.now() + 3000; autosize();
@@ -250,7 +251,7 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sid && !reportDlg.open && !document.querySelector('.chx-panel:not([hidden])')) { e.preventDefault(); nextBtn.click(); } });
   function leave() { if (!sid) return; const b = new Blob([JSON.stringify({ sid })], { type: 'application/json' }); try { navigator.sendBeacon('/api/chat/leave', b); } catch (e) {} }
   addEventListener('pagehide', leave);
-  function reset(msg) { closeRTC(); clearTimeout(timer); sid = ''; state = 'idle'; chatEl.hidden = true; startEl.hidden = false; root.classList.remove('on'); note.textContent = msg ? T(msg) : ''; }
+  function reset(msg) { window.agintsChatFit && window.agintsChatFit.off(); closeRTC(); clearTimeout(timer); sid = ''; state = 'idle'; chatEl.hidden = true; startEl.hidden = false; root.classList.remove('on'); note.textContent = msg ? T(msg) : ''; }
 
   /* ---------- menu, report, block ---------- */
   const menuBtn = $('[data-menubtn]'), menu = $('[data-menu]'), reportDlg = $('[data-report]');
@@ -273,6 +274,8 @@
   }
   function openReport() { if (!sid) return; if (reportDlg.showModal) reportDlg.showModal(); else reportDlg.setAttribute('open', ''); }
   $('[data-repcancel]').addEventListener('click', () => reportDlg.close());
+  // Back arrow (phones): end the chat and return to the start screen.
+  $('[data-back]').addEventListener('click', async () => { if (sid && state === 'chat') await post('/api/chat/block', { sid, endOnly: true }); leave(); reset(); });
   $('[data-repform]').addEventListener('submit', async (e) => {
     e.preventDefault(); const reason = (root.querySelector('input[name=reason]:checked') || {}).value || 'other';
     reportDlg.close(); const r = await post('/api/chat/report', { sid, reason, note: $('[data-repnote]').value, transcript: tx });
@@ -284,7 +287,7 @@
   const EMOJI = '😀 😁 😂 🤣 😊 😍 🥰 😘 😎 🤩 🥳 😇 🙂 😉 😜 🤪 🤔 🤗 🤭 😴 😅 😬 🙃 😢 😭 😤 😡 🥺 😳 😱 🤯 😶 🙄 😏 🤤 🥲 👍 👎 👋 🙏 👏 🙌 🤝 ✌️ 🤞 💪 👀 🫶 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 💯 🔥 ✨ ⭐ 🎉 🎶 🎮 ⚽ 🏏 📚 💻 ☕ 🍕 🍔 🍜 🍫 🌍 🌙 ☀️ 🌧️ 🌸 🐱 🐶 🦊 🐼 🦄'.split(' ');
   const emojiPanel = $('[data-emoji]'), emojiBtn = $('[data-emojibtn]'), stkPanel = $('[data-stickers]'), stkBtn = $('[data-stkbtn]');
   EMOJI.forEach((em) => { const b = el('button', null, em); b.type = 'button'; b.addEventListener('click', () => insert(em)); emojiPanel.append(b); });
-  function insert(t) { const s = input.selectionStart ?? input.value.length, e = input.selectionEnd ?? s; input.value = input.value.slice(0, s) + t + input.value.slice(e); input.focus(); input.selectionStart = input.selectionEnd = s + t.length; input.dispatchEvent(new Event('input')); }
+  function insert(t) { const s = input.selectionStart ?? input.value.length, e = input.selectionEnd ?? s; input.value = input.value.slice(0, s) + t + input.value.slice(e); input.focus({ preventScroll: true }); input.selectionStart = input.selectionEnd = s + t.length; input.dispatchEvent(new Event('input')); }
   function closePanels() { emojiPanel.hidden = stkPanel.hidden = true; emojiBtn.setAttribute('aria-expanded', 'false'); stkBtn.setAttribute('aria-expanded', 'false'); }
   emojiBtn.addEventListener('click', () => { const o = emojiPanel.hidden; closePanels(); emojiPanel.hidden = !o; emojiBtn.setAttribute('aria-expanded', o ? 'true' : 'false'); });
   stkBtn.addEventListener('click', () => { const o = stkPanel.hidden; closePanels(); stkPanel.hidden = !o; stkBtn.setAttribute('aria-expanded', o ? 'true' : 'false'); });

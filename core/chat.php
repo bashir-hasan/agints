@@ -238,7 +238,7 @@ function api_chat_poll(): void
 function chat_strike(array $me, string $why): void
 {
     q('UPDATE chat_peers SET strikes = strikes + 1 WHERE sid = ?', [$me['sid']]);
-    if ((int)$me['strikes'] + 1 >= 4) { chat_ban($me['did'], $me['k'], 30, 'Blocked messages: ' . $why); if ($me['room']) chat_end((int)$me['room'], $me['side'], 'banned'); q("UPDATE chat_peers SET state = 'gone' WHERE sid = ?", [$me['sid']]); json_out(['error' => 'banned', 'msg' => 'Too many blocked messages. You can chat again in 30 minutes.'], 403); }
+    if ((int)$me['strikes'] + 1 >= 4) { chat_ban($me['did'], $me['k'], 30, 'Blocked messages: ' . $why); if ($me['room'] && $me['state'] === 'chat') chat_end((int)$me['room'], $me['side'], 'banned'); q("UPDATE chat_peers SET state = 'gone' WHERE sid = ?", [$me['sid']]); json_out(['error' => 'banned', 'msg' => 'Too many blocked messages. You can chat again in 30 minutes.'], 403); }
 }
 function api_chat_send(): void
 {
@@ -327,7 +327,7 @@ function api_chat_block(): void
 function page_chat(): void
 {
     if (!chat_on()) { http_response_code(404); render('error', ['title' => 'Not found', 'code' => 404]); return; }
-    render('chat', ['title' => 'Talk to a stranger: free anonymous text chat', 'desc' => 'Chat with one random stranger. Text only, no signup, any language. Messages go browser to browser and are never saved. 18+ only.', 'bodyClass' => 'chatpage', 'scripts' => [['/assets/js/chat.js', false]]]);
+    render('chat', ['title' => 'Talk to a stranger: free anonymous text chat', 'desc' => 'Chat with one random stranger. Text only, no signup, any language. Messages go browser to browser and are never saved. 18+ only.', 'bodyClass' => 'chatpage', 'scripts' => [['/assets/js/chatfit.js', false], ['/assets/js/chat.js', false]]]);
 }
 function chat_report_count(): int { try { return chat_on() ? (int)val("SELECT COUNT(*) FROM chat_reports WHERE status = 'open'") : 0; } catch (Throwable $e) { return 0; } }
 function page_admin_chat(): void
@@ -356,4 +356,164 @@ function admin_chat_action(): void
         elseif ($do === 'delete') { q('DELETE FROM chat_reports WHERE id = ?', [$r['id']]); flash('Report and its saved messages deleted.'); }
     }
     redirect('/admin/chat' . (($_POST['tab'] ?? '') === 'done' ? '?tab=done' : ''));
+}
+
+/* =====================================================================================================
+   Stage 2: public chatrooms everyone can join. Messages pass through our server (many people at once can't
+   connect browser to browser) and each one is deleted 10 minutes after it was sent. Nothing older is kept.
+   ===================================================================================================== */
+const ROOM_TTL_MIN = 10;
+function chat_rooms_list(): array
+{
+    return [
+        'general' => ['General', '💬', 'Say hi to everyone. Any topic, any language.'],
+        'bangladesh' => ['Bangladesh', '🇧🇩', 'আড্ডা দিন বাংলায় বা ইংরেজিতে।'],
+        'india' => ['India', '🇮🇳', 'Chat with people from India and nearby.'],
+        'tech' => ['Tech & coding', '💻', 'Code, gadgets, AI, apps and help with tools.'],
+        'music' => ['Music', '🎵', 'Share what you are listening to.'],
+        'movies' => ['Movies & series', '🎬', 'Talk films, shows and what to watch next.'],
+        'gaming' => ['Gaming', '🎮', 'Find teammates and talk games.'],
+        'sports' => ['Cricket & football', '🏏', 'Match talk, scores and predictions.'],
+        'study' => ['Study help', '📚', 'Homework, exams and study partners (adults only).'],
+        'anime' => ['Anime & manga', '🍥', 'Favourite series, characters and recommendations.'],
+        'travel' => ['Travel', '✈️', 'Places, tips and travel stories.'],
+        'night' => ['Night owls', '🌙', 'Still awake? Come say hello.'],
+    ];
+}
+function chat_room_id(string $slug): int
+{
+    $rooms = chat_rooms_list(); if (!isset($rooms[$slug])) return 0;
+    $id = (int)val("SELECT id FROM chat_rooms WHERE kind = 'public' AND slug = ?", [$slug]);
+    if (!$id) { q("INSERT IGNORE INTO chat_rooms (kind, slug, title, started) VALUES ('public', ?, ?, UTC_TIMESTAMP())", [$slug, $rooms[$slug][0]]); $id = (int)val("SELECT id FROM chat_rooms WHERE kind = 'public' AND slug = ?", [$slug]); }
+    return $id;
+}
+function chat_room_counts(): array
+{
+    $out = [];
+    foreach (all("SELECT r.slug, COUNT(p.sid) n FROM chat_rooms r JOIN chat_peers p ON p.room = r.id AND p.state = 'room' AND p.seen > UTC_TIMESTAMP() - INTERVAL 30 SECOND WHERE r.kind = 'public' GROUP BY r.slug") as $r) $out[$r['slug']] = (int)$r['n'];
+    return $out;
+}
+function chat_room_cleanup(): void
+{
+    q("DELETE m FROM chat_msgs m JOIN chat_rooms r ON r.id = m.room WHERE r.kind = 'public' AND m.at < UTC_TIMESTAMP() - INTERVAL " . ROOM_TTL_MIN . " MINUTE");
+    q("UPDATE chat_peers SET state = 'gone' WHERE state = 'room' AND seen < UTC_TIMESTAMP() - INTERVAL 60 SECOND");
+}
+function page_chat_rooms(): void
+{
+    if (!chat_on()) { http_response_code(404); render('error', ['title' => 'Not found', 'code' => 404]); return; }
+    render('chat_rooms', ['title' => 'Public chatrooms: talk with everyone', 'bodyClass' => 'chatpage', 'desc' => 'Free public chatrooms by topic: General, Bangladesh, Tech, Music, Movies, Gaming, Cricket and more. No signup, 18+, messages disappear after 10 minutes.', 'rooms' => chat_rooms_list(), 'counts' => chat_room_counts()]);
+}
+function page_chat_room(string $slug): void
+{
+    $rooms = chat_rooms_list();
+    if (!chat_on() || !isset($rooms[$slug])) { http_response_code(404); render('error', ['title' => 'Not found', 'code' => 404]); return; }
+    [$title, $emoji, $desc] = $rooms[$slug];
+    render('chat_room', ['title' => t($title) . ' · ' . t('Public chatroom'), 'desc' => t($desc) . ' ' . t('Free public chatroom, no signup, adults only.'), 'slug' => $slug, 'room' => $rooms[$slug], 'bodyClass' => 'chatpage', 'scripts' => [['/assets/js/chatfit.js', false], ['/assets/js/stickers.js', false], ['/assets/js/rooms.js', false]]]);
+}
+function room_me(array $in): array
+{
+    $p = chat_peer((string)($in['sid'] ?? ''));
+    if (!$p || $p['state'] !== 'room' || !$p['room']) json_out(['error' => 'session', 'msg' => 'You left the room. Join again to keep chatting.'], 410);
+    return $p;
+}
+function room_name_ok(string $n): bool { return (bool)preg_match('/^[\p{L}\p{N}_ .\-]{2,20}$/u', $n) && !cmt_unkind($n) && !cmt_check($n) && !preg_match('/\b(?:admin|moderator|agints|staff|official)\b/i', $n); }
+function api_room_join(): void
+{
+    $in = chat_guard(); $k = ip_key();
+    $slug = (string)($in['room'] ?? ''); $roomId = chat_room_id($slug);
+    if (!$roomId) json_out(['error' => 'room'], 404);
+    $did = (string)($in['did'] ?? '');
+    if (!preg_match('/^[A-Za-z0-9_-]{16,32}$/', $did)) json_out(['error' => 'device'], 422);
+    if (empty($in['adult'])) json_out(['error' => 'adult', 'msg' => 'Please confirm you are 18 or older.'], 422);
+    $age = chat_token_age((string)($in['token'] ?? ''));
+    if (trim((string)($in['website'] ?? '')) !== '' || $age === null || $age < 2 || $age > 86400) json_out(['error' => 'bot', 'msg' => 'Please reload the page and try again.'], 403);
+    if (chat_banned($did, $k)) json_out(['error' => 'banned', 'msg' => 'You can’t use the chat right now because of reports or blocked messages. Try again later.'], 403);
+    $name = trim(preg_replace('/\s+/u', ' ', (string)($in['name'] ?? '')) ?? '');
+    if (chat_minor($name) || !room_name_ok($name)) json_out(['error' => 'name', 'msg' => 'Choose a nickname of 2 to 20 letters or numbers, without links or rude words.'], 422);
+    if (mt_rand(1, 10) === 1) chat_room_cleanup();
+    // One seat per browser per room; a nickname already in use gets a number.
+    q("UPDATE chat_peers SET state = 'gone' WHERE did = ? AND room = ? AND state = 'room'", [$did, $roomId]);
+    $base = $name; $i = 2;
+    while (val("SELECT 1 FROM chat_peers WHERE room = ? AND state = 'room' AND seen > UTC_TIMESTAMP() - INTERVAL 60 SECOND AND LOWER(name) = LOWER(?)", [$roomId, $name])) $name = mb_substr($base, 0, 17) . $i++;
+    $sid = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+    q("INSERT INTO chat_peers (sid, did, k, name, state, room, lang, seen, wait_since, created) VALUES (?, ?, ?, ?, 'room', ?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(), UTC_TIMESTAMP())", [$sid, $did, $k, $name, $roomId, lang()]);
+    json_out(['ok' => true, 'sid' => $sid, 'name' => $name]);
+}
+function api_room_poll(): void
+{
+    $in = chat_guard(); $me = room_me($in);
+    $typing = !empty($in['typing']);
+    q('UPDATE chat_peers SET seen = UTC_TIMESTAMP(3)' . ($typing ? ', typing_at = UTC_TIMESTAMP(3)' : '') . ' WHERE sid = ?', [$me['sid']]);
+    if (mt_rand(1, 30) === 1) chat_room_cleanup();
+    $after = (int)($in['after'] ?? 0);
+    $rows = $after > 0
+        ? all('SELECT id, sid, name, body, kind, at FROM chat_msgs WHERE room = ? AND id > ? ORDER BY id LIMIT 100', [$me['room'], $after])
+        : array_reverse(all('SELECT id, sid, name, body, kind, at FROM chat_msgs WHERE room = ? ORDER BY id DESC LIMIT 40', [$me['room']]));
+    $members = all("SELECT name, sid, typing_at FROM chat_peers WHERE room = ? AND state = 'room' AND seen > UTC_TIMESTAMP() - INTERVAL 30 SECOND ORDER BY name LIMIT 300", [$me['room']]);
+    $u = current_user(); $isAdmin = $u && ($u['role'] ?? '') === 'admin' && empty($u['demo']);
+    json_out([
+        'msgs' => array_map(fn($m) => ['id' => (int)$m['id'], 'me' => $m['sid'] === $me['sid'], 'name' => $m['name'], 'sys' => $m['kind'] === 'sys', 'sticker' => $m['kind'] === 'sticker' ? $m['body'] : null, 'text' => $m['kind'] === 'sticker' ? '' : $m['body'], 'at' => gmdate('c', strtotime($m['at'] . ' UTC'))], $rows),
+        'members' => array_map(fn($m) => $m['name'], $members),
+        'typing' => array_values(array_map(fn($m) => $m['name'], array_filter($members, fn($m) => $m['sid'] !== $me['sid'] && $m['typing_at'] && strtotime($m['typing_at'] . ' UTC') > time() - 4))),
+        'admin' => $isAdmin ? csrf() : null,
+    ]);
+}
+function api_room_send(): void
+{
+    $in = chat_guard(); $me = room_me($in);
+    $r = one("SELECT TIMESTAMPDIFF(MICROSECOND, last_msg, UTC_TIMESTAMP(3)) gap, IF(win_start > UTC_TIMESTAMP() - INTERVAL 1 MINUTE, win_n, 0) n FROM chat_peers WHERE sid = ?", [$me['sid']]);
+    if (($r['gap'] !== null && (int)$r['gap'] < 800000) || (int)$r['n'] >= 20) json_out(['error' => 'rate', 'msg' => 'Slow down a little.'], 429);
+    $sticker = (string)($in['sticker'] ?? '');
+    if ($sticker !== '') { if (!in_array($sticker, CHAT_STICKERS, true)) json_out(['error' => 'sticker'], 422); $body = $sticker; $kind = 'sticker'; }
+    else {
+        $text = trim(preg_replace("/\r\n?/", "\n", (string)($in['text'] ?? '')) ?? '');
+        $text = preg_replace("/\n{3,}/", "\n\n", $text) ?? $text;
+        if ($text === '') json_out(['error' => 'empty'], 422);
+        if (mb_strlen($text) > 500) json_out(['error' => 'long', 'msg' => 'Please keep room messages under 500 characters.'], 422);
+        if (chat_minor($text)) { chat_ban($me['did'], $me['k'], 1440, 'Said they are under 18'); q("UPDATE chat_peers SET state = 'gone' WHERE sid = ?", [$me['sid']]); json_out(['error' => 'minor', 'msg' => 'This chat is only for adults (18+). For your safety, you have left the room.'], 403); }
+        if (cmt_unkind($text)) { chat_strike($me, 'unkind words in a room'); json_out(['error' => 'bad', 'msg' => 'That message wasn’t sent. Please keep it kind and not sexual.'], 422); }
+        if (preg_match('/(.)\1{9,}/u', $text) || (mb_strlen($text) > 12 && preg_match_all('/\p{Lu}/u', $text) / max(1, preg_match_all('/\p{L}/u', $text)) > .7)) json_out(['error' => 'caps', 'msg' => 'Please don’t shout or repeat letters.'], 422);
+        if (val('SELECT 1 FROM chat_msgs WHERE room = ? AND sid = ? AND body = ? AND at > UTC_TIMESTAMP() - INTERVAL 2 MINUTE', [$me['room'], $me['sid'], $text])) json_out(['error' => 'dup', 'msg' => 'You just sent that.'], 422);
+        // @mentions of people in this room are kept; other handles are hidden like everywhere else.
+        $names = array_map(fn($r) => $r['name'], all("SELECT name FROM chat_peers WHERE room = ? AND state = 'room' AND seen > UTC_TIMESTAMP() - INTERVAL 60 SECOND", [$me['room']]));
+        usort($names, fn($a, $b) => mb_strlen($b) - mb_strlen($a)); $keep = [];
+        foreach ($names as $i => $n) $text = preg_replace_callback('/@' . preg_quote($n, '/') . '(?![\p{L}\p{N}_])/iu', function ($m) use (&$keep) { $keep[] = $m[0]; return "\u{E000}" . (count($keep) - 1) . "\u{E001}"; }, $text) ?? $text;
+        [$body] = chat_mask($text);
+        $body = preg_replace_callback('/\x{E000}(\d+)\x{E001}/u', fn($m) => $keep[(int)$m[1]] ?? '', $body) ?? $body;
+        $kind = 'msg';
+    }
+    q("INSERT INTO chat_msgs (room, sid, name, body, kind, at) VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP(3))", [$me['room'], $me['sid'], $me['name'], $body, $kind]);
+    $id = (int)db()->lastInsertId();
+    q("UPDATE chat_peers SET last_msg = UTC_TIMESTAMP(3), typing_at = NULL, seen = UTC_TIMESTAMP(3), win_n = IF(win_start > UTC_TIMESTAMP() - INTERVAL 1 MINUTE, win_n + 1, 1), win_start = IF(win_start > UTC_TIMESTAMP() - INTERVAL 1 MINUTE, win_start, UTC_TIMESTAMP()) WHERE sid = ?", [$me['sid']]);
+    json_out(['ok' => true, 'id' => $id, 'text' => $kind === 'msg' ? $body : '']);
+}
+function api_room_leave(): void { $in = chat_in(); $p = chat_peer((string)($in['sid'] ?? '')); if ($p && $p['state'] === 'room') q("UPDATE chat_peers SET state = 'gone' WHERE sid = ?", [$p['sid']]); header('Cache-Control: no-store'); json_out(['ok' => true]); }
+function api_room_report(): void
+{
+    $in = chat_guard(); $me = room_me($in);
+    $m = one('SELECT m.*, p.did, p.k FROM chat_msgs m LEFT JOIN chat_peers p ON p.sid = m.sid WHERE m.id = ? AND m.room = ?', [(int)($in['id'] ?? 0), $me['room']]);
+    if (!$m || !$m['did']) json_out(['error' => 'gone', 'msg' => 'That message is no longer available.'], 404);
+    if ($m['did'] === $me['did']) json_out(['error' => 'self'], 422);
+    $reason = array_key_exists((string)($in['reason'] ?? ''), CHAT_REASONS) ? (string)$in['reason'] : 'other';
+    $ctx = all('SELECT sid, name, body, kind, at FROM chat_msgs WHERE room = ? AND id BETWEEN ? AND ? ORDER BY id', [$me['room'], (int)$m['id'] - 15, (int)$m['id'] + 5]);
+    $tx = array_map(fn($x) => ['who' => $x['sid'] === $m['sid'] ? 'reported' : ($x['sid'] === $me['sid'] ? 'reporter' : 'system'), 'kind' => $x['kind'], 'text' => ($x['sid'] === $m['sid'] || $x['sid'] === $me['sid'] ? '' : $x['name'] . ': ') . $x['body'], 'at' => $x['at']], $ctx);
+    q("INSERT INTO chat_reports (room, reason, note, d_reported, k_reported, d_reporter, transcript, created, status) VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), 'open')",
+        [$me['room'], $reason, mb_substr('Room message by ' . $m['name'] . '. ' . trim((string)($in['note'] ?? '')), 0, 500), $m['did'], $m['k'], $me['did'], json_encode($tx, JSON_UNESCAPED_UNICODE)]);
+    $n = (int)val("SELECT COUNT(DISTINCT d_reporter) FROM chat_reports WHERE d_reported = ? AND created > UTC_TIMESTAMP() - INTERVAL 1 DAY", [$m['did']]);
+    if ($n >= 3 || $reason === 'minor') { chat_ban($m['did'], $m['k'], 1440, 'Reported in a room: ' . CHAT_REASONS[$reason]); q("UPDATE chat_peers SET state = 'gone' WHERE did = ? AND state = 'room'", [$m['did']]); q('DELETE FROM chat_msgs WHERE sid IN (SELECT sid FROM chat_peers WHERE did = ?) AND room = ?', [$m['did'], $me['room']]); }
+    json_out(['ok' => true]);
+}
+// Moderators remove a message from the room for everyone.
+function api_room_remove(): void
+{
+    header('Cache-Control: no-store');
+    $u = current_user(); $in = chat_in();
+    if (!$u || ($u['role'] ?? '') !== 'admin' || !empty($u['demo']) || !cmt_same_origin() || !hash_equals(csrf(), (string)($in['csrf'] ?? ''))) json_out(['error' => 'no'], 403);
+    $m = one('SELECT m.*, p.did, p.k FROM chat_msgs m LEFT JOIN chat_peers p ON p.sid = m.sid WHERE m.id = ?', [(int)($in['id'] ?? 0)]);
+    if ($m) {
+        q('DELETE FROM chat_msgs WHERE id = ?', [$m['id']]);
+        q("INSERT INTO chat_msgs (room, side, name, body, kind, at) VALUES (?, 's', '', ?, 'sys', UTC_TIMESTAMP(3))", [$m['room'], 'removed:' . $m['id']]);
+        if (!empty($in['ban']) && $m['did']) { chat_ban($m['did'], $m['k'], 1440, 'Removed from a room by a moderator'); q("UPDATE chat_peers SET state = 'gone' WHERE did = ? AND state = 'room'", [$m['did']]); }
+    }
+    json_out(['ok' => true]);
 }
