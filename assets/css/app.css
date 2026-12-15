@@ -2123,3 +2123,7 @@ body.gplaying .totop,body:has(.lx-player.lx-max) .totop{display:none}
 .hx-arr{flex:none;transition:transform .2s}.hx-news:hover .hx-arr{transform:translateX(3px)}
 @media (max-width:520px){.hx-nd{display:none}}
 .hx-nd::before{content:" · "}
+html body .btn[aria-pressed=true]{background:#16151d;color:#f7f4ee;border-color:#16151d}
+html[data-theme=dark] body .btn[aria-pressed=true]{background:#f2eee7;color:#16151d;border-color:#f2eee7}
+html body .btn.coral[aria-pressed=true]{background:#ff5b2e;color:#16151d;border-color:#ff5b2e}
+html body .btn[aria-pressed=true]::before,html body .btn[aria-pressed=true]::after{opacity:0}

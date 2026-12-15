@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.47.1 – 2026-12-15
+- Fix: pressed buttons (like "Stop dancing" and "Stop listening" in Talk to Aggie) had invisible text in light mode, and "Stop dancing" in dark mode. Pressed buttons now use dark-on-light or light-on-dark with readable text in both themes, site-wide.
+
 ## 3.47.0 – 2026-12-15
 - Back to top button on every page: appears after scrolling down, bottom right (above the phone tab bar), with a ring that shows how far down the page you are. Respects reduced motion.
 - Tool pages on small phones (320–430 px): long file names now wrap instead of being cut off (Compress PDF, PDF to Word, PDF to JPG, page numbers, hidden data, JPG to PDF, image tools, HEIC to JPG, photo privacy), tool headers put the title on its own line so the favourite and share buttons stay visible, and the invoice form fits.
