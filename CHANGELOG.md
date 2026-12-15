@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.52.0 – 2026-12-15
+- New: every page now has its own social sharing picture (Facebook, X, WhatsApp, LinkedIn…) instead of one picture for the whole site. It shows the page title, a short line about it, a coloured label (tool category, Guide, Agints Lab, Free anonymous chat…), Aggie with a speech bubble in the page's colour, and agints.tech.
+- Covers all 546 tools, the home page, Talk to a stranger, public rooms, private chats, Talk to Aggie, the Lab, games, blog posts, exchange rates and every other page.
+- Pictures are drawn on the server once and then kept, so later shares load instantly. The address is signed, so nobody can make the site draw other words. Pages in other languages share the English picture (the picture fonts only cover Latin letters). If the server can't draw pictures, the old site-wide picture is used.
+- Fix: the public chatrooms page used the last room's description as its page description.
+
 ## 3.51.2 – 2026-12-15
 - Home (phones and tablets only): a small green "Chat" button with a live dot right beside the search box opens Talk to a stranger. Desktop keeps Chat in the top menu.
 

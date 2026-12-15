@@ -6,10 +6,10 @@
     <p class="muted">Pick a topic and talk with everyone in it. No signup, adults only. Messages disappear after 10 minutes and nothing older is kept.</p>
   </header>
   <div class="crm-grid">
-    <?php $i = 0; foreach ($rooms as $slug => [$rTitle, $emoji, $desc]): $n = $counts[$slug] ?? 0; ?>
+    <?php $i = 0; foreach ($rooms as $slug => [$rTitle, $emoji, $rDesc]): $n = $counts[$slug] ?? 0; ?>
       <a class="crm-card" href="<?= e(lurl('/chat/r/' . $slug)) ?>" style="--i:<?= $i++ ?>">
         <span class="crm-emoji" aria-hidden="true"><?= $emoji ?></span>
-        <span class="crm-t"><b><?= e(t($rTitle)) ?></b><span><?= e(t($desc)) ?></span></span>
+        <span class="crm-t"><b><?= e(t($rTitle)) ?></b><span><?= e(t($rDesc)) ?></span></span>
         <span class="crm-n<?= $n ? ' on' : '' ?>"><span class="rt-dot<?= $n ? ' on' : '' ?>" aria-hidden="true"></span> <?= $n ?> <span><?= e(t('here now')) ?></span></span>
       </a>
     <?php endforeach; ?>

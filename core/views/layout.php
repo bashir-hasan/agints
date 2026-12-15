@@ -41,12 +41,16 @@ if ($isTool) {
 <meta property="og:url" content="<?= e($canonical) ?>">
 <meta property="og:title" content="<?= e($title ?? 'Agints: everyday tools that never upload your files') ?>">
 <meta property="og:description" content="<?= e($desc) ?>">
-<meta property="og:image" content="<?= e(url('/assets/img/og.png?v=2')) ?>">
+<?php $ogImg = og_url(og_for_page($title ?? null, $desc, $__tool, $GLOBALS['__path'] ?? $reqPath)); ?>
+<meta property="og:image" content="<?= e($ogImg) ?>">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="<?= e($title ?? 'Agints') ?>">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?= e($title ?? 'Agints: everyday tools that never upload your files') ?>">
 <meta name="twitter:description" content="<?= e($desc) ?>">
-<meta name="twitter:image" content="<?= e(url('/assets/img/og.png?v=2')) ?>">
+<meta name="twitter:image" content="<?= e($ogImg) ?>">
 <?php foreach ($ld as $block): ?><script type="application/ld+json"><?= json_encode($block, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php endforeach; ?>
 <script src="/assets/js/boot.js?v=<?= asset_v() ?>"></script>

@@ -71,6 +71,7 @@ $routes = [
     ['GET', '/chat', 'page_chat'],
     ['GET', '/chat/rooms', 'page_chat_rooms'],
     ['GET', '/chat/r/([a-z0-9-]+)', 'page_chat_room'],
+    ['GET', '/og/([a-f0-9]{16})/([A-Za-z0-9_-]{10,900})\\.png', 'page_og'],
     ['GET', '/chat/me', 'page_pc_home'],
     ['GET', '/chat/c/(\\d+)', 'page_pc_conv'],
     ['GET', '/chat/join/([A-Za-z0-9_-]{8,24})', 'page_pc_join'],
