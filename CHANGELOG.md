@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.51.1 – 2026-12-15
+- Fix (desktop): with the mouse over a chat box, the wheel could not scroll the page (the chat trapped it, even when it had few messages). Now the wheel scrolls the messages and then the page, in Talk to a stranger, public rooms and private chats.
+- When a chat starts on a computer, the whole chat box scrolls into view under the header.
+
 ## 3.51.0 – 2026-12-15
 - New: private chats and groups for people with a free account (/chat/me). Pick a chat nickname (your name and email are never shown), create a group with an icon and share its invite link, or share your personal "message me" link. Nobody can be found by searching.
 - Groups: @mentions, emoji and Aggie stickers, who's online, typing, a people list; the creator can reset the invite link, rename, remove people (they can't rejoin with the link) and delete the group. If the creator leaves, the longest member takes over.

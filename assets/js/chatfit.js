@@ -15,7 +15,11 @@
   const queue = () => { if (!raf) raf = requestAnimationFrame(fit); };
   window.agintsChatFit = {
     on(el, logEl) {
-      if (!mq.matches) return;
+      if (!mq.matches) {
+        // Big screens: bring the whole chat box into view under the header, so nothing is cut off.
+        requestAnimationFrame(() => { const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight) el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+        return;
+      }
       box = el; log = logEl; document.documentElement.classList.add('chat-full'); fit();
       vv && vv.addEventListener('resize', queue); vv && vv.addEventListener('scroll', queue); addEventListener('resize', queue);
     },

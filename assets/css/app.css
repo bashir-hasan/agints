@@ -2507,3 +2507,6 @@ html.a11y-still .top .nav,html.a11y-still .top .nav>*,html.a11y-still .menu-btn 
 @media (max-width:1100px){.nav .nc-long{display:inline}.nav .nc-short{display:none}}
 @media (prefers-reduced-motion:reduce){.nc-dot{animation:none}}
 html.a11y-still .nc-dot{animation:none}
+/* 3.51.1 desktop: the mouse wheel over a chat box scrolls the messages, and the page once the messages reach the end
+   (it used to be trapped, so the page couldn't scroll while the pointer was over the chat). Phones keep the trap in full-screen mode. */
+@media (min-width:901px){.chx-log{overscroll-behavior:auto}.chx-chat{scroll-margin-top:82px}}
