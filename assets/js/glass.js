@@ -56,3 +56,46 @@
   addEventListener('resize', () => { if (cur) go(cur, blob.classList.contains('rest')); else settle(); }, { passive: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(settle); else settle();
 })();
+
+// The same liquid drop for vertical menus: the admin sidebar and the account menu.
+(() => {
+  function liquidV(nav, itemSel, wideQ) {
+    if (!nav) return;
+    const wide = matchMedia(wideQ);
+    const items = () => [...nav.querySelectorAll(itemSel)];
+    const blob = document.createElement('span'); blob.className = 'lq-vblob'; blob.setAttribute('aria-hidden', 'true');
+    nav.prepend(blob); nav.classList.add('lqv');
+    let cur = null, hovering = false;
+    function go(a, rest) {
+      if (!wide.matches || !a || a.offsetParent === null) { blob.classList.remove('on'); return; }
+      const n = nav.getBoundingClientRect(), r = a.getBoundingClientRect(), st = nav.scrollTop;
+      const T = r.top - n.top + st, B = n.height - (r.bottom - n.top) - st;
+      if (cur && cur !== a) {
+        const down = r.top > cur.getBoundingClientRect().top;
+        blob.style.setProperty('--tt', down ? '.55s' : '.3s'); blob.style.setProperty('--tb', down ? '.3s' : '.55s');
+      } else if (!cur) {
+        blob.style.setProperty('--tt', '0s'); blob.style.setProperty('--tb', '0s');
+        blob.style.setProperty('--t', (T + r.height / 2 - 3) + 'px'); blob.style.setProperty('--b', (B + r.height / 2 - 3) + 'px'); void blob.offsetWidth;
+        blob.style.setProperty('--tt', '.45s'); blob.style.setProperty('--tb', '.45s');
+      }
+      blob.style.setProperty('--l', (r.left - n.left) + 'px'); blob.style.setProperty('--r', (n.right - r.right) + 'px');
+      blob.style.setProperty('--t', T + 'px'); blob.style.setProperty('--b', B + 'px');
+      blob.classList.add('on'); blob.classList.toggle('rest', !!rest); cur = a;
+      nav.querySelectorAll('.lq-at').forEach(x => x !== a && x.classList.remove('lq-at')); a.classList.toggle('lq-at', !!rest);
+    }
+    const home = () => nav.querySelector(itemSel.split(',').map(s => s.trim() + '.on').join(','));
+    const settle = () => { const h = home(); if (h) go(h, true); else { blob.classList.remove('on'); cur = null; } };
+    nav.addEventListener('pointerover', (e) => { const a = e.target.closest(itemSel); if (a && nav.contains(a)) { hovering = true; go(a); } });
+    nav.addEventListener('pointerleave', () => { hovering = false; settle(); });
+    nav.addEventListener('pointermove', (e) => { const b = blob.getBoundingClientRect(); blob.style.setProperty('--mx', (e.clientX - b.left) + 'px'); blob.style.setProperty('--my', (e.clientY - b.top) + 'px'); }, { passive: true });
+    nav.addEventListener('focusin', (e) => { const a = e.target.closest(itemSel); if (a) go(a); });
+    nav.addEventListener('scroll', () => { if (cur) go(cur, !hovering); }, { passive: true });
+    const hasOn = (v) => /(^|\s)on(\s|$)/.test(v || '');
+    new MutationObserver((ms) => { if (!hovering && ms.some(m => m.target !== blob && hasOn(m.oldValue) !== m.target.classList.contains('on'))) settle(); }).observe(nav, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['class'] });
+    addEventListener('resize', () => settle(), { passive: true });
+    new ResizeObserver(() => { if (cur) go(cur, !hovering); }).observe(nav);
+    settle();
+  }
+  liquidV(document.querySelector('.adm-nav'), 'a', '(min-width: 861px)');
+  liquidV(document.querySelector('.shell > .side'), 'a', '(min-width: 861px)');
+})();

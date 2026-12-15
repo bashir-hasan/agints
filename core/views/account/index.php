@@ -10,9 +10,10 @@ $status = ['active' => 'Active', 'trialing' => 'Trial', 'canceling' => 'Cancelle
     <form method="post" action="/logout" class="sideout"><?= csrf_field() ?><button type="submit"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg> Log out</button></form>
   </nav>
   <div class="content">
-    <div class="rise" id="overview">
-      <span class="eyebrow2">Your account</span>
-      <h1 style="font-size:clamp(2rem,4.5vw,3.2rem);margin:6px 0 0">Hi<?= $first ? ', ' . e($first) : '' ?>.</h1>
+    <div class="rise acc-hello" id="overview">
+      <svg class="hx-mascot" viewBox="-180 -180 360 340" aria-hidden="true"><g class="m-wave"><path d="M110 20 L165 -40" stroke="#E0451D" stroke-width="22" stroke-linecap="round"/><circle cx="165" cy="-40" r="19" fill="#FFD3C2"/></g><circle r="135" fill="#FFF3EC"/><circle r="125" fill="#FF6A3D"/><g class="m-orbit"><circle cx="118" cy="-132" r="32" fill="#FFC83D"/></g><g class="m-blink"><ellipse cx="-46" cy="-28" rx="30" ry="35" fill="#fff"/><ellipse cx="46" cy="-28" rx="30" ry="35" fill="#fff"/><circle cx="-40" cy="-22" r="15" fill="#16151d"/><circle cx="52" cy="-22" r="15" fill="#16151d"/></g><ellipse cx="-86" cy="22" rx="20" ry="12" fill="#FFB3BE" opacity=".6"/><ellipse cx="86" cy="22" rx="20" ry="12" fill="#FFB3BE" opacity=".6"/><path d="M-34 18 Q0 66 34 18Z" fill="#5A0D14"/></svg>
+      <div><span class="eyebrow2">Your account</span><h1>Hi<?= $first ? ', ' . e($first) : '' ?>.</h1><p>Your files stay on your devices. This page only keeps your plan, favourites and settings.</p></div>
+      <a class="hx-cta" href="<?= e(lurl('/tools')) ?>">Open a tool <span aria-hidden="true">→</span></a>
     </div>
     <?php if (!$u['verified']): ?><div class="flash">Please confirm your email address (check your inbox). <form method="post" action="/account/resend" style="display:inline"><?= csrf_field() ?><button class="btn link small" type="submit">Send it again</button></form></div><?php endif; ?>
 

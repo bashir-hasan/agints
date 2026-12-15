@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.43.0 – 2026-12-15
+- Admin: the sidebar menu now has the liquid glass drop that slides and stretches to the item you point at, and rests on the current page.
+- Admin: KPI numbers count up when they appear, cards lift on hover, table rows tint on hover, and the 30-day chart shows the day's numbers in a tooltip as you move across it.
+- Account: new coral welcome banner with a waving, blinking Aggie and an "Open a tool" button; the section menu uses the same liquid drop.
+- New assets/js/fx.js (count-up and chart tooltips); respects reduced motion.
+
 ## 3.42.0 (15 December 2026)
 
 - Five new in-depth guides:
