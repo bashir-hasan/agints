@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.41.1 (15 December 2026)
+
+- Home page: Aggie's speech bubble is now easy to read in dark mode. It stays light with dark text in both themes.
+
 ## 3.41.0 (15 December 2026)
 
 - Remove background: after the cut-out, the original photo slides away to reveal the result. A "Compare with the original" slider then lets you drag between before and after, with Before and After labels.
