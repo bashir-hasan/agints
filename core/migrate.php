@@ -2,7 +2,7 @@
 // Schema. Runs only when a database is configured, and only does work when the version changes.
 // Files are never stored. The database holds settings, anonymous daily counts, and (from v3) optional accounts:
 // email, hashed password, plan, embed settings and a daily task count. (The v3 `brand` column is unused.)
-const DB_VERSION = 15;
+const DB_VERSION = 16;
 
 function migrate(): void
 {
@@ -135,6 +135,38 @@ function migrate(): void
         ) $t");
         db()->exec("CREATE TABLE IF NOT EXISTS comment_votes (comment_id INT UNSIGNED NOT NULL, k CHAR(64) NOT NULL, kind CHAR(1) NOT NULL, PRIMARY KEY (comment_id, k, kind)) $t");
         db()->exec("CREATE TABLE IF NOT EXISTS comment_blocks (k CHAR(64) PRIMARY KEY, until DATETIME NOT NULL) $t");
+    }
+    if ($v < 16) {
+        // Chat. sid is a random secret per chat session; did is a random id the browser makes and keeps; k is ip_key().
+        db()->exec("CREATE TABLE IF NOT EXISTS chat_peers (
+            sid VARCHAR(48) PRIMARY KEY, did VARCHAR(32) NOT NULL, k CHAR(64) NOT NULL, user_id INT UNSIGNED NULL, name VARCHAR(30) NULL,
+            state VARCHAR(8) NOT NULL DEFAULT 'wait', room INT UNSIGNED NULL, side CHAR(1) NULL, interests VARCHAR(200) NOT NULL DEFAULT '', lang VARCHAR(5) NOT NULL DEFAULT 'en',
+            seen DATETIME(3) NOT NULL, wait_since DATETIME NOT NULL, typing_at DATETIME(3) NULL, created DATETIME NOT NULL,
+            strikes INT NOT NULL DEFAULT 0, last_msg DATETIME(3) NULL, win_start DATETIME NULL, win_n INT NOT NULL DEFAULT 0, hide_ip TINYINT(1) NOT NULL DEFAULT 0,
+            INDEX (state, seen), INDEX (did), INDEX (room)
+        ) $t");
+        db()->exec("CREATE TABLE IF NOT EXISTS chat_rooms (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, kind VARCHAR(8) NOT NULL DEFAULT 'pair', slug VARCHAR(40) NULL, title VARCHAR(60) NULL,
+            owner_user INT UNSIGNED NULL, invite VARCHAR(24) NULL, sa VARCHAR(48) NULL, sb VARCHAR(48) NULL, da VARCHAR(32) NULL, db VARCHAR(32) NULL,
+            ka CHAR(64) NULL, kb CHAR(64) NULL, common VARCHAR(200) NOT NULL DEFAULT '', started DATETIME NOT NULL, ended DATETIME NULL,
+            ended_by CHAR(1) NULL, end_reason VARCHAR(12) NULL, reported TINYINT(1) NOT NULL DEFAULT 0,
+            UNIQUE KEY (slug), UNIQUE KEY (invite), INDEX (kind, ended), INDEX (sa), INDEX (sb)
+        ) $t");
+        db()->exec("CREATE TABLE IF NOT EXISTS chat_msgs (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, room INT UNSIGNED NOT NULL, side CHAR(1) NULL, sid VARCHAR(48) NULL, user_id INT UNSIGNED NULL,
+            name VARCHAR(30) NOT NULL DEFAULT '', body TEXT NOT NULL, kind VARCHAR(8) NOT NULL DEFAULT 'msg', at DATETIME(3) NOT NULL, deleted TINYINT(1) NOT NULL DEFAULT 0,
+            INDEX (room, id)
+        ) $t");
+        db()->exec("CREATE TABLE IF NOT EXISTS chat_members (room INT UNSIGNED NOT NULL, user_id INT UNSIGNED NOT NULL, role VARCHAR(8) NOT NULL DEFAULT 'member', joined DATETIME NOT NULL, PRIMARY KEY (room, user_id), INDEX (user_id)) $t");
+        db()->exec("CREATE TABLE IF NOT EXISTS chat_reports (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, room INT UNSIGNED NOT NULL, reason VARCHAR(12) NOT NULL, note VARCHAR(500) NOT NULL DEFAULT '',
+            d_reported VARCHAR(32) NOT NULL, k_reported CHAR(64) NOT NULL, d_reporter VARCHAR(32) NOT NULL, transcript MEDIUMTEXT NOT NULL,
+            created DATETIME NOT NULL, status VARCHAR(10) NOT NULL DEFAULT 'open', INDEX (status), INDEX (d_reported, created)
+        ) $t");
+        // WebRTC hand-shake notes between two browsers; each row is deleted as soon as the other browser reads it.
+        db()->exec("CREATE TABLE IF NOT EXISTS chat_signals (id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, room INT UNSIGNED NOT NULL, to_side CHAR(1) NOT NULL, body MEDIUMTEXT NOT NULL, at DATETIME NOT NULL, INDEX (room, to_side)) $t");
+        db()->exec("CREATE TABLE IF NOT EXISTS chat_bans (who VARCHAR(70) PRIMARY KEY, until DATETIME NOT NULL, reason VARCHAR(80) NOT NULL DEFAULT '') $t");
+        db()->exec("CREATE TABLE IF NOT EXISTS chat_blocks (d1 VARCHAR(32) NOT NULL, d2 VARCHAR(32) NOT NULL, until DATETIME NOT NULL, PRIMARY KEY (d1, d2)) $t");
     }
     q("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);
 }

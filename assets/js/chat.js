@@ -1,0 +1,332 @@
+// Talk to a stranger: start screen, matching, messages (text, emoji, Aggie stickers), typing dots, Next, report, block.
+// Our server relays the messages and deletes them when the chat ends. Your browser keeps a random device id and your
+// interests on this site only (used for matching, blocks and limits).
+(() => {
+  const root = document.querySelector('[data-chat]'); if (!root) return;
+  const $ = (s) => root.querySelector(s);
+  const T = (s) => (window.agintsT ? window.agintsT(s) : s);
+  const lang = document.documentElement.lang || 'en';
+  const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-still');
+  const rid = (n) => { const a = new Uint8Array(n); crypto.getRandomValues(a); return btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  let did = store.get('agints.chatdid'); if (!did || !/^[A-Za-z0-9_-]{16,32}$/.test(did)) { did = rid(16); store.set('agints.chatdid', did); }
+
+  const startEl = $('[data-start]'), chatEl = $('[data-chatui]'), note = $('[data-note]'), go = $('[data-go]'), adult = $('[data-adult]');
+  const log = $('[data-log]'), input = $('[data-input]'), send = $('[data-send]'), statusEl = $('[data-status]'), commonEl = $('[data-common]'), dot = $('[data-dot]');
+  const typingEl = $('[data-typing]'), nextBtn = $('[data-next]'), nextLabel = $('[data-nextlabel]');
+  let token = '', sid = '', state = 'idle', ICE = [], hideIp = store.get('agints.chathide') === '1', timer = 0, typingUntil = 0, nextArmed = 0, unread = 0, maskedShown = false, sound = store.get('agints.chatsound') === '1';
+  let STICKERS = [], REASONS = {};
+  const baseTitle = document.title;
+
+  /* ---------- api ---------- */
+  const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) })
+    .then(async (r) => ({ ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) })).catch(() => ({ ok: false, status: 0, j: {} }));
+  fetch('/api/chat/hello', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
+    token = j.token || ''; STICKERS = j.stickers || []; REASONS = j.reasons || {}; ICE = j.ice || [];
+    $('[data-online]').textContent = new Intl.NumberFormat(lang).format(Math.max(j.online || 0, 0));
+    buildStickers(); buildReasons(); checkGo();
+  }).catch(() => { note.textContent = T('The chat is not available right now. Please try again later.'); });
+
+  /* ---------- interests ---------- */
+  const tagsEl = $('[data-tags]'), tagIn = $('[data-taginput]');
+  let tags = []; try { tags = JSON.parse(store.get('agints.chattags') || '[]').filter((t) => typeof t === 'string').slice(0, 5); } catch (e) {}
+  function drawTags() {
+    tagsEl.textContent = '';
+    tags.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chx-tag'; b.textContent = t + ' ✕'; b.setAttribute('aria-label', T('Remove') + ' ' + t); b.addEventListener('click', () => { tags.splice(i, 1); saveTags(); }); tagsEl.append(b); });
+    root.querySelectorAll('[data-addtag]').forEach((b) => { b.hidden = tags.includes(b.dataset.addtag); });
+    tagIn.disabled = tags.length >= 5;
+  }
+  function saveTags() { store.set('agints.chattags', JSON.stringify(tags)); drawTags(); }
+  function addTag(t) { t = t.trim().toLowerCase().replace(/[^\p{L}\p{N} +#-]/gu, '').slice(0, 24); if (t && !tags.includes(t) && tags.length < 5) { tags.push(t); saveTags(); } }
+  tagIn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); addTag(tagIn.value); tagIn.value = ''; } else if (e.key === 'Backspace' && !tagIn.value && tags.length) { tags.pop(); saveTags(); } });
+  tagIn.addEventListener('blur', () => { if (tagIn.value.trim()) { addTag(tagIn.value); tagIn.value = ''; } });
+  root.querySelectorAll('[data-addtag]').forEach((b) => b.addEventListener('click', () => addTag(b.dataset.addtag)));
+  drawTags();
+
+  /* ---------- start ---------- */
+  const hideBox = $('[data-hideip]'); hideBox.checked = hideIp; hideBox.addEventListener('change', () => { hideIp = hideBox.checked; store.set('agints.chathide', hideIp ? '1' : '0'); });
+  const checkGo = () => { go.disabled = !adult.checked || !token; };
+  adult.checked = store.get('agints.chat18') === '1'; adult.addEventListener('change', () => { store.set('agints.chat18', adult.checked ? '1' : '0'); checkGo(); });
+  go.addEventListener('click', start);
+  async function start() {
+    if (go.disabled) return; go.disabled = true; note.textContent = T('Connecting…');
+    loadWords();
+    const r = await post('/api/chat/start', { did, adult: adult.checked, interests: tags, token, hideIp, website: $('[data-hp]').value });
+    go.disabled = false; checkGo();
+    if (!r.ok) { note.textContent = T(r.j.msg || 'Something went wrong. Please try again.'); return; }
+    note.textContent = ''; sid = r.j.sid; startEl.hidden = true; chatEl.hidden = false; root.classList.add('on');
+    setState('wait'); poll();
+    if (matchMedia('(max-width: 900px)').matches) chatEl.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' });
+  }
+
+  /* ---------- states ---------- */
+  function setState(s, info = {}) {
+    const prev = state; state = s; dot.dataset.s = s;
+    if (s === 'wait') {
+      closeRTC(); tx = []; log.textContent = ''; commonEl.textContent = ''; modeEl.textContent = '';
+      statusEl.textContent = T('Looking for someone…');
+      const li = el('li', 'chx-wait'); li.innerHTML = '<span class="chx-radar" aria-hidden="true"><i></i><i></i><i></i><b>🌍</b></span>';
+      li.append(el('p', null, tags.length ? T('Finding someone who likes {x}…').replace('{x}', tags.slice(0, 3).join(', ')) : T('Finding someone to talk to…')));
+      log.append(li); input.disabled = true; send.disabled = true; nextLabel.textContent = T('Skip'); typingEl.hidden = true;
+    } else if (s === 'chat') {
+      if (prev !== 'chat') {
+        log.textContent = '';
+        statusEl.textContent = T('Chatting with a stranger');
+        const common = info.common || [];
+        commonEl.textContent = common.length ? T('You both like: {x}').replace('{x}', common.join(', ')) : '';
+        sys(T('You’re now chatting with a random stranger. Say hi! 👋'));
+        sys(T('Stay safe: never share your phone number, address, social media or photos, and never send money.'), 'tip');
+        input.disabled = false; input.focus({ preventScroll: true }); nextLabel.textContent = T('Next'); ping();
+      }
+    } else if (s === 'ended') {
+      closeRTC(); modeEl.textContent = '';
+      input.disabled = true; send.disabled = true; typingEl.hidden = true; nextLabel.textContent = T('New chat');
+      statusEl.textContent = info.endedBy === 'me' ? T('You left the chat') : T('Stranger left the chat');
+      const msg = { minor: T('This chat ended because it is for adults only.'), reported: info.endedBy === 'me' ? T('Thanks. You reported this chat and it has ended.') : T('The chat has ended.'), blocked: info.endedBy === 'me' ? T('You blocked this stranger.') : T('The chat has ended.'), lost: T('The stranger lost connection.'), banned: T('The chat has ended.') }[info.why] || (info.endedBy === 'me' ? T('You left the chat.') : T('The stranger left the chat.'));
+      sys(msg, 'end');
+      const li = el('li', 'chx-again'); const b = el('button', 'btn coral sm', T('Find someone new')); b.type = 'button'; b.addEventListener('click', doNext);
+      const rp = el('button', 'btn ghost sm', T('Report')); rp.type = 'button'; rp.addEventListener('click', openReport);
+      li.append(b); if (info.why !== 'reported') li.append(rp); log.append(li); scrollDown();
+    }
+  }
+
+  /* ---------- polling (matching, hand-shake notes, relayed messages) ---------- */
+  async function poll() {
+    clearTimeout(timer); if (!sid) return;
+    const r = await post('/api/chat/poll', { sid, after: 0, typing: !direct && Date.now() < typingUntil });
+    if (!sid) return;
+    if (r.status === 410 || r.status === 403) { reset(r.j.msg); return; }
+    if (r.ok) {
+      const j = r.j; if (j.online != null) $('[data-online]').textContent = new Intl.NumberFormat(lang).format(j.online);
+      if (j.state === 'chat' && state !== 'chat') { setState('chat', j); connect(j); }
+      (j.signals || []).forEach(onSignal);
+      (j.msgs || []).forEach((m) => incoming(m.sticker ? { t: 'stk', n: m.sticker } : m.sys ? { t: 'sys', text: m.text } : { t: 'msg', text: m.text }, true));
+      if (j.state === 'chat' && !direct) typingEl.hidden = !j.peerTyping;
+      if (j.state === 'ended' && state === 'chat') setState('ended', j);
+      if (j.state === 'wait' && state !== 'wait') setState('wait');
+    }
+    const ms = document.hidden ? 3000 : state === 'chat' ? (direct ? 2500 : 900) : state === 'ended' ? 4000 : 1200;
+    timer = setTimeout(poll, ms);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { unread = 0; document.title = baseTitle; if (sid) poll(); } });
+
+  /* ---------- direct browser-to-browser connection (WebRTC) ---------- */
+  let pc = null, dc = null, direct = false, side = '', pendingIce = [], connTimer = 0, lastTypingSent = 0, theirTypingTimer = 0;
+  const modeEl = $('[data-mode]');
+  function setMode(m) { direct = m === 'direct'; modeEl.dataset.m = m; modeEl.textContent = m === 'direct' ? T('⚡ Direct · nothing saved') : m === 'relay' ? T('🔒 Via our server · nothing saved') : T('Connecting…'); }
+  const sig = (data) => post('/api/chat/signal', { sid, data });
+  function closeRTC() { clearTimeout(connTimer); try { dc && dc.close(); } catch (e) {} try { pc && pc.close(); } catch (e) {} pc = dc = null; direct = false; pendingIce = []; }
+  function connect(j) {
+    closeRTC(); side = j.side || '';
+    if (j.relay || !('RTCPeerConnection' in window) || !ICE.length) { setMode('relay'); return; }
+    setMode('connecting');
+    // If no direct path appears within 7 seconds (some mobile networks block it), keep using the server relay.
+    connTimer = setTimeout(() => { if (!direct && state === 'chat') setMode('relay'); }, 7000);
+    try { pc = new RTCPeerConnection({ iceServers: ICE }); } catch (e) { setMode('relay'); return; }
+    pc.onicecandidate = (e) => { if (e.candidate) sig({ ice: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }); };
+    pc.onconnectionstatechange = () => { if (pc && ['failed', 'disconnected', 'closed'].includes(pc.connectionState) && state === 'chat') { direct = false; setMode('relay'); poll(); } };
+    if (side === 'a') { wire(pc.createDataChannel('chat', { ordered: true })); pc.createOffer().then((o) => pc.setLocalDescription(o)).then(() => sig({ sdp: pc.localDescription })).catch(() => setMode('relay')); }
+    else pc.ondatachannel = (e) => wire(e.channel);
+  }
+  function wire(ch) {
+    dc = ch;
+    dc.onopen = () => { clearTimeout(connTimer); if (state === 'chat') setMode('direct'); };
+    dc.onclose = () => { if (state === 'chat') { direct = false; setMode('relay'); poll(); } };
+    dc.onmessage = (e) => { let d; try { d = JSON.parse(e.data); } catch (x) { return; } incoming(d, false); };
+  }
+  async function onSignal(s) {
+    if (!pc || !s) return;
+    try {
+      if (s.sdp) {
+        await pc.setRemoteDescription(s.sdp);
+        if (s.sdp.type === 'offer') { const ans = await pc.createAnswer(); await pc.setLocalDescription(ans); sig({ sdp: pc.localDescription }); }
+        pendingIce.splice(0).forEach((c) => pc.addIceCandidate(c).catch(() => {}));
+      } else if (s.ice) { if (pc.remoteDescription) await pc.addIceCandidate(s.ice); else pendingIce.push(s.ice); }
+    } catch (e) {}
+  }
+
+  /* ---------- checks run in this browser (direct messages never reach our server) ---------- */
+  let WORDS = null;
+  const loadWords = () => { if (WORDS) return; WORDS = { re: [], other: [] }; fetch('/api/chat/words').then((r) => r.json()).then((j) => {
+    const latin = [], other = [];
+    (j.words || []).forEach((w) => { if (/^[\p{Script=Latin}\d\s'$&.-]+$/u.test(w)) latin.push(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); else other.push(w); });
+    const re = []; for (let i = 0; i < latin.length; i += 400) re.push(new RegExp('(?<![\\p{L}\\d])(?:' + latin.slice(i, i + 400).join('|') + ')(?![\\p{L}\\d])', 'u'));
+    WORDS = { re, other };
+  }).catch(() => {}); };
+  const norm = (t) => t.toLowerCase().replace(/[013457@$!]/g, (c) => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', '@': 'a', $: 's', '!': 'i' }[c])).replace(/(\p{L})[.\-_*]+(?=\p{L})/gu, '$1').replace(/(\p{L})\1{2,}/gu, '$1$1');
+  function unkind(t) {
+    if (!WORDS) return false; const low = t.toLowerCase(), n = norm(t), one = n.replace(/(\p{L})\1+/gu, '$1');
+    return WORDS.re.some((r) => r.test(low) || r.test(n) || r.test(one)) || WORDS.other.some((w) => low.includes(w));
+  }
+  function minor(t) {
+    const l = t.toLowerCase();
+    return /\b(?:1[0-7]|[89])\s*(?:yo|y\/o|yrs?\s*old|years?\s*old|year-old|yr-old)\b/u.test(l)
+      || /\b(?:i\s*'?\s*m|i\s+am|im|my\s+age\s+is|age\s*[:=]?)\s*(?:only\s+|just\s+)?(?:1[0-7]|[89])(?:\s*(?:f|m|male|female|boy|girl|yo)\b|\s*[,.!?]|\s*$)/u.test(l)
+      || /\b(?:in|at)\s+(?:class|grade)\s+(?:[5-9]|10)\b/u.test(l);
+  }
+  const mask = (t) => { let n = 0; const r = (x) => { n++; return '***'; };
+    t = t.replace(/(?:https?:\/\/|www\.)\S+/giu, r).replace(/\b[\w-]{2,}\.(?:com|net|org|xyz|io|ru|top|info|biz|site|online|shop|click|link|live|me|co|tk|ml|cn|in|bd|pk|win|vip|app|store|club|gg|ly|to)\b(?:\/\S*)?/giu, r)
+      .replace(/[\w.+-]+@[\w-]+\.\w{2,}/gu, r).replace(/\+?\d(?:[\s().-]*\d){6,}/gu, r).replace(/(?<![\w@])@[a-z0-9_.]{3,30}/giu, r)
+      .replace(/\b(?:insta(?:gram)?|ig|snap(?:chat)?|sc|telegram|tg|whats\s?app|wa|imo|viber|fb|facebook|discord|tiktok|kik|line|wechat|skype)\s*(?:id|:|-|=|is|me)\s*\S+/giu, r)
+      .replace(/\b(?:t\.me|wa\.me|fb\.com|m\.me|discord\.gg)\/\S+/giu, r);
+    return [t, n]; };
+
+  /* ---------- messages ---------- */
+  const el = (t, c, txt) => { const x = document.createElement(t); if (c) x.className = c; if (txt != null) x.textContent = txt; return x; };
+  const scrollDown = () => { log.scrollTop = log.scrollHeight; };
+  let tx = []; // this browser's own copy, only used if you send a report
+  const keep = (who, kind, text) => { tx.push({ who, kind, text, at: new Date().toISOString() }); if (tx.length > 50) tx.shift(); };
+  function sys(text, kind = '') { const li = el('li', 'chx-sys ' + kind, text); log.append(li); scrollDown(); }
+  function time(iso) { try { return new Date(iso).toLocaleTimeString(lang, { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
+  function incoming(d, viaServer) {
+    if (state !== 'chat' || !d) return;
+    if (d.t === 'typing') { typingEl.hidden = false; clearTimeout(theirTypingTimer); theirTypingTimer = setTimeout(() => { typingEl.hidden = true; }, 3500); return; }
+    if (d.t === 'sys') { sys(d.text); return; }
+    typingEl.hidden = true;
+    if (d.t === 'stk') { if (!STICKERS.includes(d.n)) return; bubble(false, '', d.n); keep('them', 'sticker', d.n); }
+    else if (d.t === 'msg' && typeof d.text === 'string') {
+      let text = d.text.slice(0, 1000);
+      if (!viaServer) {
+        if (minor(text)) { keep('them', 'msg', text); post('/api/chat/report', { sid, reason: 'minor', transcript: tx }); sys(T('This chat ended because it is for adults only.'), 'end'); return; }
+        if (unkind(text)) { keep('them', 'msg', text); sys(T('A message from the stranger was hidden because it had unkind or sexual words.'), 'tip'); return; }
+        text = mask(text)[0];
+      }
+      bubble(false, text); keep('them', 'msg', text);
+    } else return;
+    ping(); if (document.hidden) { unread++; document.title = '(' + unread + ') ' + T('New message') + ' · ' + baseTitle; }
+  }
+  function bubble(me, text, sticker) {
+    const li = el('li', 'chx-msg ' + (me ? 'me' : 'them') + (sticker ? ' stk' : ''));
+    if (sticker) { li.innerHTML = stickerSvg(sticker); li.setAttribute('aria-label', T('Sticker') + ': ' + T(stickerName(sticker))); }
+    else { const p = el('p'); p.textContent = text; li.append(p); }
+    li.append(el('time', null, time(new Date().toISOString())));
+    log.append(li); scrollDown(); return li;
+  }
+  let lastSend = 0;
+  async function sendMsg(payload) {
+    if (state !== 'chat') return;
+    const gap = Date.now() - lastSend; if (gap < 260) await new Promise((r) => setTimeout(r, 260 - gap)); lastSend = Date.now();
+    if (payload.text != null) {
+      if (minor(payload.text)) { const r = await post('/api/chat/send', { sid, text: payload.text }); reset(r.j.msg || 'This chat is only for adults (18+).'); return; }
+      if (unkind(payload.text)) { sys(T('That message wasn’t sent. Please keep it kind and not sexual.'), 'tip'); return; }
+      const [m, n] = mask(payload.text); payload.text = m;
+      if (n && !maskedShown) { maskedShown = true; sys(T('Contact details like phone numbers, links and social media are hidden with *** to keep you safe.'), 'tip'); }
+    }
+    const li = payload.sticker ? bubble(true, '', payload.sticker) : bubble(true, payload.text);
+    keep('me', payload.sticker ? 'sticker' : 'msg', payload.sticker || payload.text);
+    if (direct && dc && dc.readyState === 'open') { try { dc.send(JSON.stringify(payload.sticker ? { t: 'stk', n: payload.sticker } : { t: 'msg', text: payload.text })); return; } catch (e) {} }
+    li.classList.add('pending');
+    const r = await post('/api/chat/send', Object.assign({ sid }, payload));
+    li.classList.remove('pending');
+    if (!r.ok) {
+      li.classList.add('fail'); li.append(el('span', 'chx-fail', T(r.j.msg || 'Not sent. Please try again.')));
+      if (r.status === 403 || r.status === 410) reset(r.j.msg);
+    } else poll();
+  }
+  function sendText() {
+    const t = input.value.trim(); if (!t || state !== 'chat') return;
+    input.value = ''; autosize(); send.disabled = true; typingUntil = 0; sendMsg({ text: t });
+  }
+  send.addEventListener('click', sendText);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendText(); } });
+  input.addEventListener('input', () => {
+    send.disabled = !input.value.trim() || state !== 'chat'; typingUntil = Date.now() + 3000; autosize();
+    if (direct && dc && dc.readyState === 'open' && Date.now() - lastTypingSent > 2000) { lastTypingSent = Date.now(); try { dc.send('{"t":"typing"}'); } catch (e) {} }
+  });
+  function autosize() { input.style.height = 'auto'; input.style.height = Math.min(140, input.scrollHeight) + 'px'; }
+
+  /* ---------- Next / end / leave ---------- */
+  async function doNext() {
+    nextArmed = 0; closePanels();
+    if (!sid) { startEl.hidden = false; chatEl.hidden = true; return; }
+    setState('wait'); await post('/api/chat/next', { sid }); poll();
+  }
+  nextBtn.addEventListener('click', () => {
+    if (state !== 'chat') { doNext(); return; }
+    if (Date.now() - nextArmed < 3000) { doNext(); return; }
+    nextArmed = Date.now(); nextLabel.textContent = T('Sure?'); nextBtn.classList.add('armed');
+    setTimeout(() => { if (state === 'chat' && Date.now() - nextArmed >= 2900) { nextLabel.textContent = T('Next'); nextBtn.classList.remove('armed'); } }, 3000);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sid && !reportDlg.open && !document.querySelector('.chx-panel:not([hidden])')) { e.preventDefault(); nextBtn.click(); } });
+  function leave() { if (!sid) return; const b = new Blob([JSON.stringify({ sid })], { type: 'application/json' }); try { navigator.sendBeacon('/api/chat/leave', b); } catch (e) {} }
+  addEventListener('pagehide', leave);
+  function reset(msg) { closeRTC(); clearTimeout(timer); sid = ''; state = 'idle'; chatEl.hidden = true; startEl.hidden = false; root.classList.remove('on'); note.textContent = msg ? T(msg) : ''; }
+
+  /* ---------- menu, report, block ---------- */
+  const menuBtn = $('[data-menubtn]'), menu = $('[data-menu]'), reportDlg = $('[data-report]');
+  const toggleMenu = (open) => { menu.hidden = !open; menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) menu.querySelector('button').focus(); };
+  menuBtn.addEventListener('click', () => toggleMenu(menu.hidden));
+  document.addEventListener('click', (e) => { if (!menu.hidden && !e.target.closest('.chx-menu')) toggleMenu(false); });
+  menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); toggleMenu(false); menuBtn.focus(); } });
+  const soundLabel = $('[data-soundlabel]'); const drawSound = () => { soundLabel.textContent = T(sound ? 'Sound on' : 'Sound off'); }; drawSound();
+  menu.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return; toggleMenu(false);
+    const a = b.dataset.act;
+    if (a === 'report') openReport();
+    if (a === 'block' && sid) { await post('/api/chat/block', { sid }); poll(); }
+    if (a === 'end' && sid && state === 'chat') { await post('/api/chat/block', { sid, endOnly: true }); poll(); }
+    if (a === 'sound') { sound = !sound; store.set('agints.chatsound', sound ? '1' : '0'); drawSound(); }
+  });
+  function buildReasons() {
+    const box = $('[data-reasons]'); box.textContent = '';
+    Object.entries(REASONS).forEach(([k, v], i) => { const l = el('label', 'chx-reason'); const r = document.createElement('input'); r.type = 'radio'; r.name = 'reason'; r.value = k; if (!i) r.checked = true; l.append(r, el('span', null, T(v))); box.append(l); });
+  }
+  function openReport() { if (!sid) return; if (reportDlg.showModal) reportDlg.showModal(); else reportDlg.setAttribute('open', ''); }
+  $('[data-repcancel]').addEventListener('click', () => reportDlg.close());
+  $('[data-repform]').addEventListener('submit', async (e) => {
+    e.preventDefault(); const reason = (root.querySelector('input[name=reason]:checked') || {}).value || 'other';
+    reportDlg.close(); const r = await post('/api/chat/report', { sid, reason, note: $('[data-repnote]').value, transcript: tx });
+    $('[data-repnote]').value = '';
+    if (r.ok) { if (state !== 'ended') poll(); else sys(T('Thanks. Your report was sent and you won’t be matched with this person again today.'), 'tip'); }
+  });
+
+  /* ---------- emoji ---------- */
+  const EMOJI = '😀 😁 😂 🤣 😊 😍 🥰 😘 😎 🤩 🥳 😇 🙂 😉 😜 🤪 🤔 🤗 🤭 😴 😅 😬 🙃 😢 😭 😤 😡 🥺 😳 😱 🤯 😶 🙄 😏 🤤 🥲 👍 👎 👋 🙏 👏 🙌 🤝 ✌️ 🤞 💪 👀 🫶 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 💯 🔥 ✨ ⭐ 🎉 🎶 🎮 ⚽ 🏏 📚 💻 ☕ 🍕 🍔 🍜 🍫 🌍 🌙 ☀️ 🌧️ 🌸 🐱 🐶 🦊 🐼 🦄'.split(' ');
+  const emojiPanel = $('[data-emoji]'), emojiBtn = $('[data-emojibtn]'), stkPanel = $('[data-stickers]'), stkBtn = $('[data-stkbtn]');
+  EMOJI.forEach((em) => { const b = el('button', null, em); b.type = 'button'; b.addEventListener('click', () => insert(em)); emojiPanel.append(b); });
+  function insert(t) { const s = input.selectionStart ?? input.value.length, e = input.selectionEnd ?? s; input.value = input.value.slice(0, s) + t + input.value.slice(e); input.focus(); input.selectionStart = input.selectionEnd = s + t.length; input.dispatchEvent(new Event('input')); }
+  function closePanels() { emojiPanel.hidden = stkPanel.hidden = true; emojiBtn.setAttribute('aria-expanded', 'false'); stkBtn.setAttribute('aria-expanded', 'false'); }
+  emojiBtn.addEventListener('click', () => { const o = emojiPanel.hidden; closePanels(); emojiPanel.hidden = !o; emojiBtn.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+  stkBtn.addEventListener('click', () => { const o = stkPanel.hidden; closePanels(); stkPanel.hidden = !o; stkBtn.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+  [emojiPanel, stkPanel].forEach((p) => p.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); closePanels(); input.focus(); } }));
+
+  /* ---------- Aggie stickers (our own drawings) ---------- */
+  const NAMES = { wave: 'Hi!', love: 'Love it', laugh: 'Haha', wow: 'Wow', sad: 'Sad', cool: 'Cool', party: 'Party', sleep: 'Sleepy', thanks: 'Thank you', dance: 'Dance', hug: 'Hug', think: 'Hmm' };
+  const stickerName = (n) => NAMES[n] || n;
+  function stickerSvg(n) {
+    const eyesN = '<ellipse cx="-46" cy="-28" rx="30" ry="35" fill="#fff"/><ellipse cx="46" cy="-28" rx="30" ry="35" fill="#fff"/><circle cx="-40" cy="-22" r="15" fill="#16151d"/><circle cx="52" cy="-22" r="15" fill="#16151d"/>';
+    const happy = '<path d="M-70 -24 Q-46 -54 -22 -24 M22 -24 Q46 -54 70 -24" stroke="#16151d" stroke-width="11" fill="none" stroke-linecap="round"/>';
+    const closed = '<path d="M-70 -30 Q-46 -10 -22 -30 M22 -30 Q46 -10 70 -30" stroke="#16151d" stroke-width="10" fill="none" stroke-linecap="round"/>';
+    const heart = (x) => `<path transform="translate(${x} -30) scale(2.2)" d="M0 8 C-14 -4 -8 -16 0 -8 C8 -16 14 -4 0 8Z" fill="#e0245e"/>`;
+    const smile = '<path d="M-34 18 Q0 66 34 18Z" fill="#5A0D14"/>', big = '<path d="M-44 14 Q0 90 44 14Z" fill="#5A0D14"/><ellipse cx="0" cy="48" rx="20" ry="10" fill="#FF8F9E"/>';
+    const o = '<ellipse cx="0" cy="36" rx="16" ry="20" fill="#5A0D14"/>', sad = '<path d="M-30 46 Q0 18 30 46" stroke="#5A0D14" stroke-width="10" fill="none" stroke-linecap="round"/>';
+    const cheeks = '<ellipse cx="-86" cy="22" rx="20" ry="12" fill="#FFB3BE" opacity=".7"/><ellipse cx="86" cy="22" rx="20" ry="12" fill="#FFB3BE" opacity=".7"/>';
+    const P = {
+      wave: [eyesN, smile, '<g class="s-wave"><path d="M110 20 L165 -50" stroke="#E0451D" stroke-width="22" stroke-linecap="round"/><circle cx="165" cy="-50" r="19" fill="#FFD3C2"/></g>'],
+      love: [heart(-46) + heart(46), smile, '<path class="s-pop" transform="translate(120 -120) scale(2)" d="M0 8 C-14 -4 -8 -16 0 -8 C8 -16 14 -4 0 8Z" fill="#ff5b8a"/>'],
+      laugh: [happy, big, '<path class="s-pop" d="M-100 -20 q-10 20 0 30" stroke="#8fd3ff" stroke-width="8" fill="none"/><path class="s-pop" d="M100 -20 q10 20 0 30" stroke="#8fd3ff" stroke-width="8" fill="none"/>'],
+      wow: ['<ellipse cx="-46" cy="-30" rx="32" ry="40" fill="#fff"/><ellipse cx="46" cy="-30" rx="32" ry="40" fill="#fff"/><circle cx="-46" cy="-30" r="12" fill="#16151d"/><circle cx="46" cy="-30" r="12" fill="#16151d"/>', o, '<g class="s-pop" fill="#FFC83D"><path d="M120 -110 l8 22 22 8 -22 8 -8 22 -8 -22 -22 -8 22 -8z"/></g>'],
+      sad: [eyesN, sad, '<path class="s-drip" d="M-58 4 q-10 18 0 26 q10 -8 0 -26z" fill="#8fd3ff"/>'],
+      cool: ['<path d="M-90 -50 H90 V-30 Q90 0 60 0 H30 Q10 0 6 -30 H-6 Q-10 0 -30 0 H-60 Q-90 0 -90 -30Z" fill="#16151d"/>', smile, ''],
+      party: [happy, big, '<path d="M-20 -122 L20 -122 L0 -200Z" fill="#7c5cff"/><circle cx="0" cy="-202" r="10" fill="#FFC83D"/><g class="s-pop"><rect x="-130" y="-120" width="10" height="18" fill="#7ee2a8" transform="rotate(20 -125 -110)"/><rect x="120" y="-100" width="10" height="18" fill="#8fb8ff"/><circle cx="-110" cy="-60" r="7" fill="#FFC83D"/></g>'],
+      sleep: [closed, '<ellipse cx="0" cy="36" rx="10" ry="12" fill="#5A0D14"/>', '<g class="s-zz" fill="#6b6478" font-family="Inter,sans-serif" font-weight="800"><text x="96" y="-90" font-size="48">z</text><text x="130" y="-130" font-size="36">z</text></g>'],
+      thanks: [happy, smile, '<g class="s-pop"><circle cx="-60" cy="96" r="22" fill="#FFD3C2"/><circle cx="60" cy="96" r="22" fill="#FFD3C2"/></g>'],
+      dance: [happy, big, '<g class="s-pop" fill="#ff5b2e" font-family="Inter,sans-serif" font-size="56"><text x="-170" y="-80">♪</text><text x="120" y="-110">♫</text></g>'],
+      hug: [closed, smile, '<path d="M-118 30 Q-60 120 0 96 Q60 120 118 30" stroke="#E0451D" stroke-width="22" fill="none" stroke-linecap="round"/>' + heart(0).replace('translate(0 -30)', 'translate(120 -110)')],
+      think: ['<ellipse cx="-46" cy="-28" rx="30" ry="35" fill="#fff"/><ellipse cx="46" cy="-28" rx="30" ry="35" fill="#fff"/><circle cx="-34" cy="-44" r="14" fill="#16151d"/><circle cx="58" cy="-44" r="14" fill="#16151d"/>', '<path d="M-24 40 H24" stroke="#5A0D14" stroke-width="10" stroke-linecap="round"/>', '<text class="s-pop" x="110" y="-100" font-size="80" font-family="Bricolage,Inter,sans-serif" font-weight="800" fill="#16151d">?</text>'],
+    };
+    const [eyes, mouth, extra] = P[n] || P.wave;
+    return `<svg class="stk-svg s-${n}" viewBox="-200 -220 400 360" role="img" aria-hidden="true"><g class="s-body"><circle r="135" fill="#FFF3EC"/><circle r="125" fill="#FF6A3D"/>${cheeks}${eyes}${mouth}</g>${extra}</svg>`;
+  }
+  function buildStickers() {
+    stkPanel.textContent = '';
+    STICKERS.forEach((n) => { const b = el('button'); b.type = 'button'; b.innerHTML = stickerSvg(n); b.setAttribute('aria-label', T(stickerName(n))); b.title = T(stickerName(n)); b.addEventListener('click', () => { closePanels(); sendMsg({ sticker: n }); }); stkPanel.append(b); });
+  }
+
+  /* ---------- sound ---------- */
+  let ac = null;
+  function ping() {
+    if (!sound) return;
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.frequency.setValueAtTime(880, t); o.frequency.exponentialRampToValueAtTime(1320, t + .08); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .2); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .22); } catch (e) {}
+  }
+})();

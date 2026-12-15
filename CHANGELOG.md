@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.48.0 – 2026-12-15
+- New: Talk to a stranger (/chat). One random person anywhere in the world, text only, no signup. Matching puts shared interests first, then the same site language, then anyone.
+- Messages go straight from browser to browser over WebRTC (encrypted) and are never saved. Our server only matches people and passes the short connection notes, deleting each once read. If a direct path fails (some mobile networks) or someone turns on Hide my IP, messages pass through our server and each is deleted the moment it is delivered.
+- Emoji picker, 12 animated Aggie stickers, typing dots, Next (press twice or Esc), End chat, Block (24 hours), Report with the reporter's own copy of the last 50 messages, optional message sound, unread count in the tab title.
+- Safety: 18+ confirmation, a signed form timer and hidden bot field, contact details (phone, links, emails, social handles) hidden with ***, the 2,559-word list checked in both browsers and on the server, and anyone who says they are under 18 ends the chat and is paused for a day. Two reports in a day or one "under 18" report pause a device until reviewed.
+- Admin → Stranger chat: people online, chats in 24 hours, open reports with saved messages, ban 1/7/30 days, dismiss, and a switch to turn the chat off.
+- Privacy page and Terms: chat sections. Footer link and the homepage New pill. Database version 16.
+
 ## 3.47.1 – 2026-12-15
 - Fix: pressed buttons (like "Stop dancing" and "Stop listening" in Talk to Aggie) had invisible text in light mode, and "Stop dancing" in dark mode. Pressed buttons now use dark-on-light or light-on-dark with readable text in both themes, site-wide.
 

@@ -1,0 +1,36 @@
+<?php
+$ago = function (string $t): string { $d = time() - strtotime($t . ' UTC'); return $d < 60 ? 'just now' : ($d < 3600 ? floor($d / 60) . ' min ago' : ($d < 86400 ? floor($d / 3600) . ' h ago' : floor($d / 86400) . ' d ago')); };
+?>
+<div class="stack cmod">
+  <div class="rise" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div><span class="eyebrow2">Admin</span><h1 style="font-size:clamp(2rem,4vw,3rem);margin:6px 0 0">Stranger chat</h1></div>
+    <form method="post" action="/admin/chat/action"><?= csrf_field() ?><input type="hidden" name="chat_on" value="<?= $on ? '0' : '1' ?>"><button class="btn sm <?= $on ? 'ghost' : 'coral' ?>"><?= $on ? 'Turn chat off' : 'Turn chat on' ?></button> <a class="btn sm ghost" href="/chat" target="_blank" rel="noopener">Open chat ↗</a></form>
+  </div>
+  <?php require APP . '/views/admin/_nav.php'; ?>
+  <div class="kpis">
+    <div class="kpi"><span class="eyebrow2">Online now <span class="rt-dot on" aria-hidden="true"></span></span><div class="v"><?= (int)($stats['online'] ?? 0) ?></div><span class="small muted"><?= (int)($stats['waiting'] ?? 0) ?> waiting for a match</span></div>
+    <div class="kpi"><span class="eyebrow2">Chats, 24 hours</span><div class="v"><?= (int)($stats['chats'] ?? 0) ?></div><span class="small muted">pairs matched</span></div>
+    <div class="kpi"><span class="eyebrow2">Open reports</span><div class="v"><?= chat_report_count() ?></div><span class="small muted">need a look</span></div>
+    <div class="kpi"><span class="eyebrow2">Active bans</span><div class="v"><?= (int)($stats['bans'] ?? 0) ?></div><span class="small muted">devices paused</span></div>
+  </div>
+  <div class="panel cmod-q">
+    <div class="cmod-tabs"><a href="/admin/chat" class="<?= $tab === 'open' ? 'on' : '' ?>">Open reports</a><a href="/admin/chat?tab=done" class="<?= $tab === 'done' ? 'on' : '' ?>">Handled</a></div>
+    <?php if (!$reports): ?><div class="cmod-empty"><span aria-hidden="true">🎉</span><b><?= $tab === 'open' ? 'No reports' : 'Nothing here' ?></b><span class="muted">Reported chats show up here with their last 50 messages.</span></div><?php endif; ?>
+    <?php foreach ($reports as $r): $tx = json_decode((string)$r['transcript'], true) ?: []; ?>
+      <div class="cmod-item chr-item">
+        <div class="cmod-body">
+          <div class="cmod-meta"><span class="cmod-tag cf-<?= $r['reason'] === 'minor' ? 'bad' : ($r['reason'] === 'sexual' ? 'bad' : 'spam') ?>"><?= e(CHAT_REASONS[$r['reason']] ?? $r['reason']) ?></span><span class="muted">Chat #<?= (int)$r['room'] ?> · <?= e($ago($r['created'])) ?><?= $r['status'] !== 'open' ? ' · ' . e($r['status']) : '' ?></span></div>
+          <?php if ($r['note'] !== ''): ?><p class="cmod-text"><b>Reporter’s note:</b> <?= e($r['note']) ?></p><?php endif; ?>
+          <details class="chr-tx"<?= $tab === 'open' ? ' open' : '' ?>><summary><?= count($tx) ?> saved messages</summary>
+            <ol><?php foreach ($tx as $m): ?><li class="chr-<?= e($m['who']) ?>"><b><?= $m['who'] === 'reported' ? 'Reported person' : ($m['who'] === 'reporter' ? 'Reporter' : 'System') ?></b> <?= $m['kind'] === 'sticker' ? '<span class="muted">[sticker: ' . e($m['text']) . ']</span>' : nl2br(e($m['text'])) ?></li><?php endforeach; ?></ol>
+          </details>
+          <form method="post" action="/admin/chat/action" class="cmod-acts"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><input type="hidden" name="tab" value="<?= e($tab) ?>">
+            <?php if ($r['status'] === 'open'): ?><button class="btn sm coral" name="do" value="ban1">Ban 1 day</button><button class="btn sm ghost" name="do" value="ban7">Ban 7 days</button><button class="btn sm ghost" name="do" value="ban30">Ban 30 days</button><button class="btn sm ghost" name="do" value="dismiss">Dismiss</button><?php endif; ?>
+            <button class="btn sm ghost cmod-block" name="do" value="delete">Delete report</button>
+          </form>
+        </div>
+      </div>
+    <?php endforeach; ?>
+  </div>
+  <p class="small muted">Bans apply to the person’s browser for the chosen time, and to their network for at most 30 minutes (many people share one network on mobile data). Saved messages are deleted when you delete a report.</p>
+</div>
