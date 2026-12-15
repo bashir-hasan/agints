@@ -2540,3 +2540,11 @@ html.a11y-still .hx-chatbtn svg,html.a11y-still .hx-chatbtn i{animation:none}
 .ssheet-arr{display:none;position:absolute;top:50%;z-index:2;width:32px;height:32px;margin-top:-17px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 1.2rem/1 Inter,sans-serif;cursor:pointer;box-shadow:0 4px 12px -4px rgba(0,0,0,.25);place-items:center;padding:0 0 2px}
 .ssheet-arr.l{left:-4px}.ssheet-arr.r{right:-4px}
 @media (hover:hover) and (pointer:fine){.ssheet-arr{display:grid}.ssheet-cw.at-start .ssheet-arr.l,.ssheet-cw.at-end .ssheet-arr.r,.ssheet-cw.fits .ssheet-arr{display:none}}
+/* 3.52.3 home search on phones: a long example ("remove background") pushed the Chat button off to the right.
+   The words now shrink to fit (with …) and the box never grows past its share of the row. */
+.hx-srow .hx-search{min-width:0;overflow:hidden}
+.hx-search .hx-q{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+.hx-search .hx-go,.hx-search svg{flex:none}
+@media (max-width:1100px){.hx-search kbd{display:none}}
+@media (max-width:420px){.hx-srow .hx-search{gap:8px;padding-left:14px}}
+.wrap.hx>*,.hx-main{min-width:0}

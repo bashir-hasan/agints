@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.52.3 – 2026-12-16
+- Fix (phones): on the home page a long search example such as “remove background” made the search box grow and pushed the Chat button off the right edge. The box now keeps to its space and long examples end with “…”. The “/” key hint is hidden on phones and tablets.
+
 ## 3.52.2 – 2026-12-15
 - Search window: the category chips can now be moved with a mouse. Scroll the wheel over them, drag them sideways, or use the ‹ › arrows that appear at the ends; the edges fade to show there are more. Clicking a chip slides it fully into view.
 
