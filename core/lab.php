@@ -4,6 +4,7 @@
 function lab_items(): array
 {
     return [
+        'aggie' => ['Talk to Aggie', 'Say something and Aggie says it back in a funny voice: a man, a woman, a baby, animals or space creatures. Poke, tickle, spin and dance with it.', '🧡', 'play', 'mic', 'Press Talk to Aggie and speak. When you stop, Aggie says it back in the voice you picked. Poke the belly, tap the head, drag Aggie around, or rub back and forth to tickle. Leave it alone and it falls asleep.'],
         'xray' => ['X-ray camera', 'A film-style X-ray of you, with bones that follow your body. Plus heat and night vision.', '🩻', 'camera', 'camera', 'Stand back so your whole upper body is in view. Switch between X-ray, heat and night vision below. Press the camera button to save a photo.'],
         'air-draw' => ['Air drawing', 'Paint in the air with your fingertip. Pinch to lift the brush.', '✍️', 'camera', 'camera', 'Hold up one hand. Point with your index finger to draw; pinch your thumb and finger together to stop drawing. Pick colours below.'],
         'background' => ['Background swap', 'Blur or replace what\'s behind you, like a green screen.', '🌄', 'camera', 'camera', 'Sit or stand in front of the camera. Choose blur, a colour, a gradient or one of your own photos for the background.'],
@@ -15,7 +16,7 @@ function lab_items(): array
         'sand' => ['Sand and water', 'Pour sand, water, fire and stone that react with each other.', '⏳', 'science', 'none', 'Pick a material and draw on the box. Water flows, sand piles up, fire burns wood and turns water to steam.'],
     ];
 }
-function lab_groups(): array { return ['camera' => 'Camera', 'sound' => 'Sound', 'science' => 'Science', 'art' => 'Art']; }
+function lab_groups(): array { return ['play' => 'Play', 'camera' => 'Camera', 'sound' => 'Sound', 'science' => 'Science', 'art' => 'Art']; }
 function lab_strings(): array
 {
     return [
@@ -31,6 +32,8 @@ function lab_strings(): array
         'ball' => 'Ball', 'bouncy' => 'Bouncy', 'heavy' => 'Heavy', 'wall' => 'Ramp', 'physics' => 'Physics sandbox', 'box' => 'Box', 'mixed' => 'Mixed', 'gravity' => 'Gravity', 'zeroG' => 'Zero gravity', 'tilt' => 'Tilt to steer', 'shake' => 'Shake', 'objects' => 'Objects', 'crate' => 'Crate', 'dice' => 'Dice', 'ramp' => 'Ramp', 'rollDice' => 'Roll dice', 'duck' => 'Duck', 'loadingReal' => 'Loading realistic textures and light…', 'preparing' => 'Preparing the realistic photo…', 'noPhoto' => 'This device can’t make the realistic photo.', 'rendering' => 'Rendering light', 'photoReady' => 'Photo ready: save it with Take a photo, or tap to go back.', 'realPhoto' => 'Realistic photo',
         'bulb' => '3D fractal', 'shape' => 'Shape', 'motion' => 'Motion', 'spin' => 'Spin', 'morph' => 'Morph', 'still' => 'Still', 'mandel' => 'Mandelbrot', 'julia' => 'Julia', 'ship' => 'Burning ship', 'zoomIn' => 'Zoom in', 'zoomOut' => 'Zoom out', 'reset' => 'Reset', 'palette' => 'Colours', 'detail' => 'Detail',
         'sandM' => 'Sand', 'water' => 'Water', 'stone' => 'Stone', 'wood' => 'Wood', 'fire' => 'Fire', 'eraser' => 'Eraser', 'oil' => 'Oil', 'ice' => 'Ice',
+        'talk' => 'Talk to Aggie', 'stopTalk' => 'Stop listening', 'sayHi' => 'Say something. Aggie will say it back.', 'soundOn' => 'Sound on', 'soundOff' => 'Sound off', 'tricks' => 'Tricks', 'wave' => 'Wave', 'dance' => 'Dance', 'stopDance' => 'Stop dancing', 'sneeze' => 'Sneeze', 'jump' => 'Jump', 'giggle' => 'Tickle', 'dizzy' => 'Spin', 'sleep' => 'Sleep', 'aggieLabel' => 'Aggie, a round orange character. Poke, tap, drag or tickle it.',
+        'v_people' => 'People', 'v_funny' => 'Funny', 'v_animals' => 'Animals', 'v_space' => 'Space', 'v_male' => 'Man', 'v_female' => 'Woman', 'v_baby' => 'Baby', 'v_chipmunk' => 'Chipmunk', 'v_monster' => 'Monster', 'v_robot' => 'Robot', 'v_helium' => 'Balloon', 'v_cat' => 'Cat', 'v_puppy' => 'Puppy', 'v_bird' => 'Bird', 'v_bear' => 'Bear', 'v_alien' => 'Alien', 'v_martian' => 'Martian', 'v_astronaut' => 'Astronaut',
         'fullscreen' => 'Full screen', 'privacy' => 'Runs on this device', 'privCam' => 'Your camera picture never leaves this device.', 'privMic' => 'Your voice never leaves this device.', 'privNone' => 'Nothing to upload: it all happens in your browser.',
     ];
 }

@@ -50,6 +50,7 @@ $favs = tools();
         <b>Your private tool kit</b>
         <span>Drop a file on Aggie. It finds the right tool.</span>
         <a class="hx-cta" href="<?= e(lurl('/tools')) ?>">Explore all tools <span aria-hidden="true">→</span></a>
+        <a class="hx-talk" href="<?= e(lurl('/lab/aggie')) ?>"><span aria-hidden="true">🎙️</span> <span>Talk to Aggie</span></a>
       </div>
     </div>
     <a class="hx-card" href="/compress-pdf">

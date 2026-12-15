@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.44.0 – 2026-12-15
+- New Lab experiment: Talk to Aggie (/lab/aggie). Speak and Aggie says it back in the voice you pick: man, woman, baby, chipmunk, monster, robot, balloon, cat, puppy, bird, bear, alien, martian or astronaut. Each voice gives Aggie a small costume.
+- Poke the belly to make Aggie giggle, tap the head to make it spin dizzy, drag it to wobble, rub back and forth to tickle (it blushes). Left alone, it yawns and falls asleep.
+- Tricks: wave, dance (with a beat made in the browser), sneeze, jump, tickle, spin and sleep. The eyes follow your pointer and Aggie blinks.
+- All sounds and drawings are made in the browser. Your voice is kept in memory only long enough to play it back; nothing is recorded to disk or uploaded.
+- Home: a "Talk to Aggie" link on the Aggie card. New "Play" group in the Lab.
+
 ## 3.43.0 – 2026-12-15
 - Admin: the sidebar menu now has the liquid glass drop that slides and stretches to the item you point at, and rests on the current page.
 - Admin: KPI numbers count up when they appear, cards lift on hover, table rows tint on hover, and the 30-day chart shows the day's numbers in a tooltip as you move across it.
