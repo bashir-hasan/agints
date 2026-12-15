@@ -89,7 +89,26 @@
     countEl = el('h2', 'ssheet-n'); countEl.setAttribute('aria-live', 'polite');
     list = el('div', 'ssheet-list');
     var foot = el('p', 'ssheet-foot'); var a = el('a', '', tr('See all tools')); a.href = LP + '/tools'; foot.append(a);
-    box.append(grip, top, chipsBox, countEl, list, foot); sheet.append(shade, box); document.body.append(sheet);
+    // The chips row scrolls sideways: mouse wheel, drag with the mouse, or the arrow buttons at each end.
+    var cw = el('div', 'ssheet-cw'), prev = el('button', 'ssheet-arr l', '‹'), next = el('button', 'ssheet-arr r', '›');
+    prev.type = next.type = 'button'; prev.tabIndex = next.tabIndex = -1; prev.setAttribute('aria-hidden', 'true'); next.setAttribute('aria-hidden', 'true');
+    cw.append(prev, chipsBox, next);
+    var edges = function () { var max = chipsBox.scrollWidth - chipsBox.clientWidth; cw.classList.toggle('at-start', chipsBox.scrollLeft <= 2); cw.classList.toggle('at-end', chipsBox.scrollLeft >= max - 2); cw.classList.toggle('fits', max <= 2); };
+    var step = function (d) { chipsBox.scrollBy({ left: d * Math.max(160, chipsBox.clientWidth * .7), behavior: 'smooth' }); };
+    prev.addEventListener('click', function () { step(-1); }); next.addEventListener('click', function () { step(1); });
+    chipsBox.addEventListener('scroll', edges, { passive: true }); window.addEventListener('resize', edges);
+    chipsBox.addEventListener('wheel', function (e) { if (chipsBox.scrollWidth <= chipsBox.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; e.preventDefault(); chipsBox.scrollLeft += e.deltaY; }, { passive: false });
+    var drag = null;
+    chipsBox.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse' || e.button !== 0) return; drag = { x: e.clientX, left: chipsBox.scrollLeft, moved: false, id: e.pointerId }; });
+    chipsBox.addEventListener('pointermove', function (e) { if (!drag) return; var dx = e.clientX - drag.x; if (!drag.moved && Math.abs(dx) > 5) { drag.moved = true; chipsBox.classList.add('dragging'); try { chipsBox.setPointerCapture(drag.id); } catch (x) {} } if (drag.moved) chipsBox.scrollLeft = drag.left - dx; });
+    var justDragged = false;
+    var endDrag = function () { if (drag && drag.moved) { chipsBox.classList.remove('dragging'); justDragged = true; setTimeout(function () { justDragged = false; }, 60); } drag = null; };
+    chipsBox.addEventListener('click', function (e) { if (justDragged) { e.stopPropagation(); e.preventDefault(); } }, true);
+    chipsBox.addEventListener('pointerup', endDrag); chipsBox.addEventListener('pointercancel', function () { chipsBox.classList.remove('dragging'); drag = null; });
+    chipsBox.addEventListener('lostpointercapture', endDrag);
+    chipsBox.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) b.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' }); });
+    window.__agChipEdges = edges;
+    box.append(grip, top, cw, countEl, list, foot); sheet.append(shade, box); document.body.append(sheet);
     input.addEventListener('input', render);
     input.addEventListener('keydown', function (e) {
       var items = [].slice.call(list.querySelectorAll('a')), i = items.indexOf(document.activeElement);
@@ -139,7 +158,7 @@
   }
   function open() {
     if (!sheet) build();
-    last = document.activeElement; sheet.hidden = false; document.documentElement.classList.add('ssheet-open');
+    last = document.activeElement; sheet.hidden = false; if (window.__agChipEdges) requestAnimationFrame(window.__agChipEdges); document.documentElement.classList.add('ssheet-open');
     input.value = ''; render(); setTimeout(function () { input.focus(); }, 30);
   }
   function close() { if (!sheet) return; sheet.hidden = true; document.documentElement.classList.remove('ssheet-open'); if (last && last.focus) last.focus(); }

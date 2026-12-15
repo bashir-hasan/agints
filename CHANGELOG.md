@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.52.2 – 2026-12-15
+- Search window: the category chips can now be moved with a mouse. Scroll the wheel over them, drag them sideways, or use the ‹ › arrows that appear at the ends; the edges fade to show there are more. Clicking a chip slides it fully into view.
+
 ## 3.52.1 – 2026-12-15
 - Fix: in the search window the category chips (All, PDF, Images…) were cut in half; the row now keeps its full height. The search field also lost a second focus outline drawn inside the orange one.
 

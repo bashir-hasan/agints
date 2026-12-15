@@ -2530,3 +2530,13 @@ html.a11y-still .hx-chatbtn svg,html.a11y-still .hx-chatbtn i{animation:none}
 .ssheet-chips{flex:none;padding:2px 2px 4px;min-height:44px;align-items:center}
 .ssheet-chips button{line-height:1.2}
 .ssheet-q input:focus,.ssheet-q input:focus-visible{outline:none;box-shadow:none}
+/* search sheet chips: scroll with the wheel, drag with the mouse, or use the arrows; soft fades show there is more */
+.ssheet-cw{position:relative;flex:none}
+.ssheet-chips{scroll-behavior:auto;cursor:grab;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%)}
+.ssheet-cw.at-start .ssheet-chips{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent 100%)}
+.ssheet-cw.at-end .ssheet-chips{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 28px);mask-image:linear-gradient(90deg,transparent 0,#000 28px)}
+.ssheet-cw.at-start.at-end .ssheet-chips,.ssheet-cw.fits .ssheet-chips{-webkit-mask-image:none;mask-image:none;cursor:auto}
+.ssheet-chips.dragging{cursor:grabbing;user-select:none}.ssheet-chips.dragging button{pointer-events:none}
+.ssheet-arr{display:none;position:absolute;top:50%;z-index:2;width:32px;height:32px;margin-top:-17px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 1.2rem/1 Inter,sans-serif;cursor:pointer;box-shadow:0 4px 12px -4px rgba(0,0,0,.25);place-items:center;padding:0 0 2px}
+.ssheet-arr.l{left:-4px}.ssheet-arr.r{right:-4px}
+@media (hover:hover) and (pointer:fine){.ssheet-arr{display:grid}.ssheet-cw.at-start .ssheet-arr.l,.ssheet-cw.at-end .ssheet-arr.r,.ssheet-cw.fits .ssheet-arr{display:none}}
