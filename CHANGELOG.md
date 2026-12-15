@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.42.0 (15 December 2026)
+
+- Five new in-depth guides:
+  - How to calculate EMI: the formula, worked examples and how to pay less interest
+  - How long should a password be? (with the August 2025 NIST guidance)
+  - How to remove the background from a photo for free, without uploading it
+  - How to convert a PDF to Word you can edit
+  - How to turn photos into one PDF
+- Guides can now include tables. A "Frequently asked questions" section is automatically shared with search engines and AI assistants as FAQ data, and each guide reports its word count.
+- Guides can link to any of the 546 tools, not just the main ones, with a "Try it" box at the top and bottom.
+
 ## 3.41.1 (15 December 2026)
 
 - Home page: Aggie's speech bubble is now easy to read in dark mode. It stays light with dark text in both themes.

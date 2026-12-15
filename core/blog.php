@@ -56,11 +56,15 @@ function md_inline(string $s): string
 // Small Markdown subset: headings, paragraphs, lists, quotes, bold, italic, links, inline code. Returns [html, headings].
 function md_render(string $md): array
 {
-    $html = ''; $toc = []; $para = []; $list = null; $items = [];
+    $html = ''; $toc = []; $para = []; $list = null; $items = []; $tbl = [];
+    // Tables: | a | b | rows; the first row is the header, a |---| row is skipped.
+    $flushT = function () use (&$tbl, &$html) { if (!$tbl) return; $rows = array_values(array_filter($tbl, fn($r) => !preg_match('/^:?-{2,}:?$/', $r[0] ?? ''))); $head = array_shift($rows);
+        $html .= '<div class="tablewrap"><table><thead><tr>' . implode('', array_map(fn($c) => '<th>' . md_inline($c) . '</th>', $head)) . '</tr></thead><tbody>' . implode('', array_map(fn($r) => '<tr>' . implode('', array_map(fn($c) => '<td>' . md_inline($c) . '</td>', $r)) . '</tr>', $rows)) . "</tbody></table></div>\n"; $tbl = []; };
     $flushP = function () use (&$para, &$html) { if ($para) { $html .= '<p>' . md_inline(implode(' ', $para)) . "</p>\n"; $para = []; } };
     $flushL = function () use (&$list, &$items, &$html) { if ($list) { $html .= "<$list>" . implode('', array_map(fn($i) => '<li>' . md_inline($i) . '</li>', $items)) . "</$list>\n"; $list = null; $items = []; } };
     foreach (preg_split('/\R/', $md) as $line) {
         $t = rtrim($line);
+        if ($tbl && !preg_match('/^\|(.+)\|$/', $t)) $flushT();
         if ($t === '') { $flushP(); $flushL(); continue; }
         if (preg_match('/^(#{2,4})\s+(.*)$/', $t, $m)) {
             $flushP(); $flushL();
@@ -72,10 +76,18 @@ function md_render(string $md): array
         if (preg_match('/^\d+\.\s+(.*)$/', $t, $m)) { $flushP(); if ($list !== 'ol') { $flushL(); $list = 'ol'; } $items[] = $m[1]; continue; }
         if (preg_match('/^>\s?(.*)$/', $t, $m)) { $flushP(); $flushL(); $html .= '<blockquote>' . md_inline($m[1]) . "</blockquote>\n"; continue; }
         if ($list && preg_match('/^\s{2,}(.*)$/', $line, $m)) { $items[count($items) - 1] .= ' ' . trim($m[1]); continue; }
+        if (preg_match('/^\|(.+)\|$/', $t, $m)) { $flushP(); $flushL(); $tbl[] = array_map('trim', explode('|', $m[1])); continue; }
         $flushL(); $para[] = $t;
     }
-    $flushP(); $flushL();
+    $flushP(); $flushL(); $flushT();
     return [$html, $toc];
+}
+/* Questions under a "## Frequently asked questions" heading (### question, then the answer) become FAQPage data for search engines and AI assistants. */
+function md_faq(string $md): array
+{
+    if (!preg_match('/^## Frequently asked questions\s*$(.*?)(?=^## |\z)/msi', $md, $m)) return [];
+    preg_match_all('/^### (.+?)\s*$\R(.*?)(?=^### |\z)/ms', $m[1], $qs, PREG_SET_ORDER);
+    return array_map(fn($q) => ['@type' => 'Question', 'name' => trim($q[1]), 'acceptedAnswer' => ['@type' => 'Answer', 'text' => md_plain(trim($q[2]))]], $qs);
 }
 function md_plain(string $md): string { return trim(preg_replace(['/[#>*`]+/', '/\[([^\]]+)\]\([^)]+\)/', '/\s+/'], ['', '$1', ' '], $md)); }
 function reading_minutes(string $md): int { return max(1, (int)round(str_word_count(md_plain($md)) / 220)); }
@@ -97,14 +109,14 @@ function page_blog_post(string $slug): void
         'canonical' => url('/blog/' . $slug), 'ogType' => 'article', 'jsonld' => [
             ['@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $p['title'], 'description' => $p['description'],
              'datePublished' => $p['date'], 'dateModified' => $p['updated'] ?: $p['date'], 'mainEntityOfPage' => url('/blog/' . $slug),
-             'image' => url('/assets/img/og.png'), 'inLanguage' => 'en',
+             'image' => url('/assets/img/og.png'), 'inLanguage' => 'en', 'wordCount' => str_word_count(md_plain($p['body'])),
              'author' => ['@type' => 'Person', 'name' => 'Md Bashir Hasan Saikat', 'url' => url('/about')],
              'publisher' => ['@type' => 'Organization', 'name' => 'Agints', 'logo' => ['@type' => 'ImageObject', 'url' => url('/assets/img/icon-512.png')]]],
             ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
                 ['@type' => 'ListItem', 'position' => 1, 'name' => 'Agints', 'item' => url('/')],
                 ['@type' => 'ListItem', 'position' => 2, 'name' => 'Blog', 'item' => url('/blog')],
                 ['@type' => 'ListItem', 'position' => 3, 'name' => $p['title'], 'item' => url('/blog/' . $slug)]]],
-        ]]);
+        ] + (($faq = md_faq($p['body'])) ? [2 => ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => $faq]] : [])]);
 }
 function blog_feed(): void
 {
