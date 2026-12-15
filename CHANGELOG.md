@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.37.1 (15 December 2026)
+
+- New All tools page design: a large "Every tool, one place." heading, a bigger search box (press / to jump to it), coloured category chips with counts, and new tool cards with a coloured icon that tilts and an "Open →" hint on hover.
+- Switch between grid and list view. Your choice is remembered in this browser.
+- Cards rise in as you scroll. Category pages get a matching heading with the category icon and a link back to all tools.
+- About page: credit for the Instrument Serif font (SIL Open Font License).
+
 ## 3.37.0 (15 December 2026)
 
 - New home page design. The top now says "546 free tools. Nothing uploaded." with a large search box that types example tool names, and a grid of live cards beside it.
