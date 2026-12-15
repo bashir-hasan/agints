@@ -313,6 +313,14 @@ export default function aggie(lab) {
   lab.button(lab.str('dizzy'), () => ACTS.dizzy(), { icon: '💫', row: trickRow });
   lab.button(lab.str('sleep'), () => { if (!asleep) { setDance(false); ACTS.yawn(); act.thenSleep = true; } }, { icon: '😴', row: trickRow });
 
+  // On a phone held upright the player fills the screen: the first tap on Aggie or an option lines it up under the header.
+  const player = c.closest('[data-lxplayer]');
+  const fitPlayer = () => {
+    if (!player || !matchMedia('(max-width: 900px) and (orientation: portrait)').matches) return;
+    const r = player.getBoundingClientRect(); if (Math.abs(r.top - 72) > 24) player.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
+  };
+  player && player.addEventListener('pointerdown', fitPlayer, { passive: true });
+
   /* ================= animation ================= */
   lab.loop((dt) => {
     time += dt;

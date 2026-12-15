@@ -27,3 +27,25 @@
     ch.addEventListener('pointerleave', () => { tip.hidden = true; });
   });
 })();
+
+// Back to top: appears after scrolling down a screen and a half, shows how far down the page you are, and glides up.
+(() => {
+  const b = document.querySelector('[data-totop]'); if (!b) return;
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-still');
+  let on = false, tick = false;
+  const upd = () => {
+    tick = false;
+    const y = scrollY, max = document.documentElement.scrollHeight - innerHeight, show = y > innerHeight * 1.5;
+    if (show !== on) { on = show; b.classList.toggle('on', on); b.tabIndex = on ? 0 : -1; b.setAttribute('aria-hidden', on ? 'false' : 'true'); }
+    b.style.setProperty('--p', max > 0 ? Math.min(100, y / max * 100).toFixed(1) : 0);
+  };
+  addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(upd); } }, { passive: true });
+  addEventListener('resize', upd, { passive: true });
+  b.addEventListener('click', () => {
+    scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' });
+    const t = document.querySelector('main h1, h1, a.brand, .brand'); // move keyboard focus to the top too
+    const skip = document.querySelector('a[href="#main"], .skip');
+    (skip || t)?.focus?.({ preventScroll: true });
+  });
+  upd();
+})();

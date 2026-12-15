@@ -72,3 +72,25 @@
     tick();
   }
 })();
+
+// "New" pill at the top: shows the newest products one after another, each linking to its page.
+// It pauses while pointed at or focused, and stops after three rounds so it doesn't move forever.
+(() => {
+  const pill = document.querySelector('[data-news]'); if (!pill) return;
+  const items = [...pill.querySelectorAll('.hx-ni')]; if (items.length < 2) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-still')) return;
+  let i = 0, shown = 1, hold = false;
+  const max = items.length * 3;
+  const go = () => {
+    if (hold || document.hidden) return;
+    const prev = items[i]; i = (i + 1) % items.length; const next = items[i];
+    prev.classList.remove('on'); prev.classList.add('out'); prev.setAttribute('aria-hidden', 'true');
+    next.classList.remove('out'); next.classList.add('on'); next.removeAttribute('aria-hidden');
+    setTimeout(() => prev.classList.remove('out'), 600);
+    pill.href = next.dataset.href;
+    if (++shown >= max) clearInterval(t);
+  };
+  const t = setInterval(go, 15000); // one product at a time, a new one every 15 seconds
+  ['pointerenter', 'focusin'].forEach((e) => pill.addEventListener(e, () => { hold = true; }));
+  ['pointerleave', 'focusout'].forEach((e) => pill.addEventListener(e, () => { hold = false; }));
+})();

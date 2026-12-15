@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.47.0 – 2026-12-15
+- Back to top button on every page: appears after scrolling down, bottom right (above the phone tab bar), with a ring that shows how far down the page you are. Respects reduced motion.
+- Tool pages on small phones (320–430 px): long file names now wrap instead of being cut off (Compress PDF, PDF to Word, PDF to JPG, page numbers, hidden data, JPG to PDF, image tools, HEIC to JPG, photo privacy), tool headers put the title on its own line so the favourite and share buttons stay visible, and the invoice form fits.
+- Talk to Aggie: Aggie always stays on screen. On desktop the options sit beside Aggie; on phones the player fills the screen with Aggie on top and the options scrolling in their own panel, each voice group as one swipeable row. Landscape and full screen layouts too.
+- Home: the "New" pill at the top shows one new product at a time (Talk to Aggie, Exchange rates, Beam, Remove background) and switches to the next every 15 seconds, linking to it. It pauses while pointed at or focused.
+- Comments: the hidden bot field no longer sits off-screen (safer for right-to-left pages).
+
 ## 3.46.0 – 2026-12-15
 - Comments under every tool and blog post. Sort by Top or Latest; 5 show at first, with "Show more comments". Anyone can reply to any comment (replies to a reply are addressed with @name). Like, report, and admins can pin a comment to the top (from the page or from Admin).
 - Live checks while typing: kind words, no links or spam, no shouting, no repeats. The server runs the same checks plus a hidden bot field, a signed form timer, duplicate detection and a rate limit (3 a minute, 20 a day).

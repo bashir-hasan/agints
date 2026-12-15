@@ -1958,7 +1958,7 @@ html[data-theme=dark] .cm-av{background:hsl(var(--h) 60% 62%)}
 .cm-fbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
 .cm-name input,.cm-text textarea{width:100%}
 html .cm-text textarea{resize:vertical;min-height:84px;line-height:1.5}
-.cm-hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.cm-hp{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 .cm-replying{display:flex;align-items:center;gap:8px;font:600 .85rem Inter,sans-serif;color:var(--muted)}
 .cm-x{border:0;background:var(--chip);border-radius:50%;width:26px;height:26px;cursor:pointer;color:var(--ink)}
 .cm-checks{display:flex;flex-wrap:wrap;gap:6px}
@@ -2035,3 +2035,91 @@ html.adm-mini .adm-badge{position:absolute;top:4px;right:6px;padding:1px 5px;fon
 .cmod-sw>span::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
 .cmod-sw input:checked+span{background:var(--coral)}.cmod-sw input:checked+span::after{transform:translateX(18px)}
 .cmod-sw input:focus-visible+span{outline:3px solid rgba(255,91,46,.4);outline-offset:2px}
+
+/* ===== 3.47 back to top ===== */
+.totop{position:fixed;z-index:34;inset-inline-end:max(18px,env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;border:1px solid var(--gl-bd);padding:0;display:grid;place-items:center;cursor:pointer;color:var(--ink);
+  background:var(--gl-bg);box-shadow:var(--gl-in),var(--gl-sh);backdrop-filter:blur(16px) saturate(180%);-webkit-backdrop-filter:blur(16px) saturate(180%);
+  opacity:0;transform:translateY(18px) scale(.8);pointer-events:none;visibility:hidden;transition:opacity .3s,transform .4s cubic-bezier(.3,1.5,.5,1),visibility 0s .4s,background .2s}
+.totop.on{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .3s,transform .4s cubic-bezier(.3,1.5,.5,1),visibility 0s,background .2s}
+.totop:hover{background:var(--coral);color:#16151d;border-color:var(--coral)}
+.totop:hover .totop-arr{animation:ttBob .8s ease-in-out infinite}
+.totop:focus-visible{outline:3px solid rgba(255,91,46,.5);outline-offset:3px}
+.totop-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.totop-ring circle{fill:none;stroke-width:3}
+.totop-ring circle:first-child{stroke:transparent}
+.totop-ring .tt-p{stroke:var(--coral);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0));transition:stroke-dashoffset .15s linear}
+.totop:hover .tt-p{stroke:#16151d}
+@keyframes ttBob{50%{transform:translateY(-3px)}}
+@media (max-width:860px){body[data-tabbar] .totop{bottom:calc(94px + env(safe-area-inset-bottom));width:48px;height:48px}}
+@media (prefers-reduced-motion:reduce){.totop,.totop.on{transition:opacity .2s}.totop:hover .totop-arr{animation:none}}
+body.gplaying .totop,body:has(.lx-player.lx-max) .totop{display:none}
+@media (max-width:860px){body.admin .totop{bottom:calc(86px + env(safe-area-inset-bottom))}}
+@media print{.totop{display:none}}
+
+/* ===== 3.47 Talk to Aggie: Aggie stays on screen while you pick voices and tricks ===== */
+.lxitem[data-lab=aggie]{overflow:visible}
+.lxitem[data-lab=aggie] .lx-player{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:16px;align-items:start}
+.lxitem[data-lab=aggie] .lx-stage{position:sticky;top:84px;z-index:6}
+.lxitem[data-lab=aggie] .lx-canvas{max-height:calc(100dvh - 120px);width:100%}
+.lxitem[data-lab=aggie] .lx-controls{gap:14px;padding:4px 2px}
+.lxitem[data-lab=aggie] .lx-row:first-child{position:sticky;top:84px;z-index:2;background:var(--card);padding:4px 0 8px}
+.lxitem[data-lab=aggie] .lx-seg button,.lxitem[data-lab=aggie] .lx-row .btn{transition:transform .2s cubic-bezier(.3,1.5,.5,1),background .2s}
+.lxitem[data-lab=aggie] .lx-seg button:active,.lxitem[data-lab=aggie] .lx-row .btn:active{transform:scale(.94)}
+@media (max-width:900px){
+  .lxitem[data-lab=aggie] .lx-player{grid-template-columns:1fr;gap:10px}
+  .lxitem[data-lab=aggie] .lx-stage{top:66px;box-shadow:0 14px 30px -18px rgba(0,0,0,.55);min-height:0}
+  .lxitem[data-lab=aggie] .lx-canvas{max-height:40dvh;width:auto;max-width:100%;margin:0 auto}
+  .lxitem[data-lab=aggie] .lx-row:first-child{position:static;padding:0}
+  /* each group becomes one swipeable line, so every option is a short scroll away */
+  .lxitem[data-lab=aggie] .lx-row{flex-wrap:wrap;gap:6px 8px}
+  .lxitem[data-lab=aggie] .lx-lab{min-width:0;width:100%;flex:none}
+  .lxitem[data-lab=aggie] .lx-seg{flex:1 1 100%;width:100%;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;padding-bottom:2px}
+  .lxitem[data-lab=aggie] .lx-seg::-webkit-scrollbar{display:none}
+  .lxitem[data-lab=aggie] .lx-seg button{flex:none;white-space:nowrap;scroll-snap-align:start}
+  .lxitem[data-lab=aggie] .lx-row .btn{white-space:nowrap}
+}
+@media (max-width:900px) and (orientation:landscape){
+  .lxitem[data-lab=aggie] .lx-player{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .lxitem[data-lab=aggie] .lx-stage{top:60px}
+  .lxitem[data-lab=aggie] .lx-canvas{max-height:calc(100dvh - 80px)}
+}
+.lxitem[data-lab=aggie] .lx-player:fullscreen,.lxitem[data-lab=aggie] .lx-player.lx-max{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr);align-content:start}
+.lxitem[data-lab=aggie] .lx-player:fullscreen .lx-stage,.lxitem[data-lab=aggie] .lx-player.lx-max .lx-stage{top:0}
+@media (max-width:900px) and (orientation:portrait){.lxitem[data-lab=aggie] .lx-player:fullscreen,.lxitem[data-lab=aggie] .lx-player.lx-max{grid-template-columns:1fr}}
+.lxitem[data-lab=aggie] .lx-player>*{min-width:0}
+.lxitem[data-lab=aggie] .lx-controls>*{min-width:0;max-width:100%}
+/* phones held upright: the player fills the screen like an app; Aggie sits on top and the options scroll in their own panel */
+@media (max-width:900px) and (orientation:portrait){
+  .lxitem[data-lab=aggie] .lx-player{display:flex;flex-direction:column;align-items:stretch;height:calc(100dvh - 66px - 104px - env(safe-area-inset-bottom));min-height:360px;scroll-margin-top:72px}
+  .lxitem[data-lab=aggie] .lx-stage{position:relative;top:auto;flex:none}
+  .lxitem[data-lab=aggie] .lx-canvas{max-height:min(40dvh,330px)}
+  .lxitem[data-lab=aggie] .lx-controls{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 2px 8px;-webkit-mask:linear-gradient(#000 calc(100% - 18px),transparent);mask:linear-gradient(#000 calc(100% - 18px),transparent)}
+  .lxitem[data-lab=aggie] .lx-player:fullscreen,.lxitem[data-lab=aggie] .lx-player.lx-max{display:flex;height:100dvh}
+  .lxitem[data-lab=aggie] .lx-player.lx-max .lx-canvas,.lxitem[data-lab=aggie] .lx-player:fullscreen .lx-canvas{max-height:52dvh}
+}
+
+/* ===== 3.47 tool pages on small phones: long file names wrap, headers reflow ===== */
+.vinfo,.out,.hlist li,.hlist li>*,.phead strong,.pcard strong,.drop strong,.flist li,.kit-out{overflow-wrap:anywhere}
+.hlist li>span,.phead>div,.hlist li>div{min-width:0}
+.hlist li a.btn,.hlist li button.btn{max-width:100%;white-space:normal;text-align:center}
+.kit-head h1{min-width:0;overflow-wrap:break-word;hyphens:auto}
+@media (max-width:520px){
+  .kit-head{flex-wrap:wrap;row-gap:10px}
+  .kit-head h1{order:3;flex:1 1 100%}
+  .kit-head .favbtn:first-of-type{margin-inline-start:auto}
+}
+.card,.kit.card,.panel{min-width:0}
+.cvform{min-width:0;max-width:100%}
+.cvform :is(input,select,textarea){min-width:0;max-width:100%}
+/* rotating "New" pill */
+.hx-news{max-width:100%;overflow:hidden}
+.hx-newtag{font:800 .68rem Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:var(--paper);padding:3px 7px;border-radius:99px;flex:none}
+.hx-roll{display:grid;min-width:0;overflow:hidden;height:1.35em;line-height:1.35}
+.hx-ni{grid-area:1/1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:translateY(110%);opacity:0;transition:transform .55s cubic-bezier(.3,1.3,.5,1),opacity .35s}
+.hx-ni.on{transform:none;opacity:1}
+.hx-ni.out{transform:translateY(-110%);opacity:0}
+.hx-ni b{font-weight:700}
+.hx-nd{font-weight:500;color:var(--muted)}
+.hx-arr{flex:none;transition:transform .2s}.hx-news:hover .hx-arr{transform:translateX(3px)}
+@media (max-width:520px){.hx-nd{display:none}}
+.hx-nd::before{content:" · "}

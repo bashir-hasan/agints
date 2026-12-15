@@ -14,7 +14,8 @@ $favs = tools();
 <div class="hx-glow" aria-hidden="true"><i></i><i></i></div>
 <div class="wrap hx">
   <div class="hx-main">
-    <a class="hx-pill" href="/beam"><span class="dot" aria-hidden="true"></span><span>New: Beam sends files from phone to PC</span><span aria-hidden="true">→</span></a>
+    <?php $NEWS = [['Talk to Aggie', 'say something, it repeats it in 14 funny voices', lurl('/lab/aggie')], ['Exchange rates', 'live Bitcoin, stablecoins and 160+ currencies', lurl('/rates')], ['Beam', 'send files from phone to PC, no upload', lurl('/beam')], ['Remove background', 'now with a before/after slider', lurl('/remove-background')]]; ?>
+    <a class="hx-pill hx-news" href="<?= e($NEWS[0][2]) ?>" data-news><span class="dot" aria-hidden="true"></span><span class="hx-newtag">New</span><span class="hx-roll"><?php foreach ($NEWS as $i => [$n, $d, $h]): ?><span class="hx-ni<?= $i ? '' : ' on' ?>" data-href="<?= e($h) ?>"<?= $i ? ' aria-hidden="true"' : '' ?>><b><?= e($n) ?></b><span class="hx-nd"><?= e($d) ?></span></span><?php endforeach; ?></span><span class="hx-arr" aria-hidden="true">→</span></a>
     <h1><?= $allN ?> free tools.<br><em>Nothing uploaded.</em></h1>
     <p class="hx-sub">PDF, photo, text, money and developer tools that run right in your browser. Your files never leave your device. No sign-up, no installs.</p>
     <button type="button" class="hx-search" data-search-open aria-label="Search tools (/)">
