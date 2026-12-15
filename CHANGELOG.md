@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.50.0 – 2026-12-15
+- New: 1-to-1 voice calls in Talk to a stranger. The phone button appears once the chat is on a direct connection; the other person sees an incoming-call bar and must accept. 30-second ring, decline, cancel, missed-call and busy states, timer, mute and hang up.
+- Voice disguise during a call: My voice, Deeper, Higher or Robot, changed in your own browser before it is sent (choice is remembered).
+- Audio goes browser to browser over the encrypted WebRTC connection; it never passes through the server and is never recorded. Not offered with Hide my IP, and the call ends if the direct connection drops or either person presses Next.
+- Privacy and chat rules updated for voice calls; all new text translated into the 8 languages.
+
 ## 3.49.0 – 2026-12-15
 - New: public chatrooms (/chat/rooms) for everyone: General, Bangladesh, India, Tech & coding, Music, Movies & series, Gaming, Cricket & football, Study help, Anime & manga, Travel and Night owls, each with a live "here now" count.
 - Join with a nickname (taken names get a number), 18+ confirmation and the bot check. @mentions with autocomplete and a highlight plus sound when someone mentions you, a people list, typing names, emoji and Aggie stickers, Reply, Report (saves the message and a few around it), Mute (only for you). Admins can remove a message or remove and ban straight from the room.

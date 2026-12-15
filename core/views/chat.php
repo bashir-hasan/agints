@@ -37,6 +37,7 @@
         <button type="button" class="chx-ic chx-back" data-back aria-label="<?= e(t('Leave the chat')) ?>">←</button>
         <span class="chx-st" data-dot aria-hidden="true"></span>
         <div class="chx-who"><b data-status>Looking for someone…</b><span class="small muted"><span class="chx-mode" data-mode></span> <span data-common></span></span></div>
+        <button type="button" class="chx-ic chx-callbtn" data-callbtn hidden aria-label="<?= e(t('Start a voice call')) ?>" title="<?= e(t('Start a voice call')) ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></button>
         <div class="chx-menu">
           <button type="button" class="chx-ic" data-menubtn aria-haspopup="true" aria-expanded="false" aria-label="Chat menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
           <div class="chx-pop" data-menu hidden role="menu">
@@ -47,6 +48,23 @@
           </div>
         </div>
       </header>
+      <div class="chx-call" data-callbar hidden role="region" aria-label="<?= e(t('Voice call')) ?>">
+        <span class="chx-callav" data-callav aria-hidden="true"><svg viewBox="-140 -140 280 280"><circle r="125" fill="#FF6A3D"/><ellipse cx="-46" cy="-28" rx="28" ry="33" fill="#fff"/><ellipse cx="46" cy="-28" rx="28" ry="33" fill="#fff"/><circle cx="-40" cy="-22" r="14" fill="#16151d"/><circle cx="52" cy="-22" r="14" fill="#16151d"/><path d="M-34 18 Q0 66 34 18Z" fill="#5A0D14"/></svg></span>
+        <div class="chx-callinfo"><b data-calltitle></b><span class="small" data-callsub></span></div>
+        <div class="chx-callbtns" data-callask hidden>
+          <button type="button" class="chx-cb no" data-calldecline aria-label="<?= e(t('Decline')) ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span><?= e(t('Decline')) ?></span></button>
+          <button type="button" class="chx-cb yes" data-callaccept aria-label="<?= e(t('Accept')) ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 15.5c-1.2 0-2.4-.2-3.6-.6a1 1 0 0 0-1 .2l-2.2 2.2a15 15 0 0 1-6.6-6.6l2.2-2.2a1 1 0 0 0 .3-1A11 11 0 0 1 8.5 4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3.5a1 1 0 0 0-1-1z"/></svg><span><?= e(t('Accept')) ?></span></button>
+        </div>
+        <div class="chx-callbtns" data-callon hidden>
+          <select class="chx-voice" data-voice aria-label="<?= e(t('Disguise my voice')) ?>">
+            <option value="off"><?= e(t('My voice')) ?></option><option value="deep">🎭 <?= e(t('Deeper')) ?></option><option value="high">🎭 <?= e(t('Higher')) ?></option><option value="robot">🤖 <?= e(t('Robot')) ?></option>
+          </select>
+          <button type="button" class="chx-cb mute" data-callmute aria-pressed="false" aria-label="<?= e(t('Mute')) ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/><path class="cb-slash" d="M4 4l16 16"/></svg></button>
+          <button type="button" class="chx-cb no" data-callend aria-label="<?= e(t('Hang up')) ?>"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="transform:rotate(135deg)"><path d="M20 15.5c-1.2 0-2.4-.2-3.6-.6a1 1 0 0 0-1 .2l-2.2 2.2a15 15 0 0 1-6.6-6.6l2.2-2.2a1 1 0 0 0 .3-1A11 11 0 0 1 8.5 4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3.5a1 1 0 0 0-1-1z"/></svg></button>
+        </div>
+        <button type="button" class="chx-cb no" data-callcancel hidden aria-label="<?= e(t('Cancel call')) ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <audio data-remote autoplay playsinline></audio>
+      </div>
       <ol class="chx-log" data-log aria-live="polite" aria-label="Messages"></ol>
       <div class="chx-typing" data-typing hidden><span></span><span></span><span></span> <em>Stranger is typing…</em></div>
       <div class="chx-panel" data-emoji hidden></div>
@@ -72,6 +90,6 @@
       </dialog>
     </div>
   </div>
-  <p class="small muted chx-legal">Messages travel directly between the two browsers, encrypted, and are never saved. If a direct path isn’t possible, or you hide your IP, they pass through our server and each one is deleted the moment it is delivered. If you report someone, your browser sends us its copy of the last 50 messages for a person to review. <a href="<?= e(lurl('/privacy')) ?>#chat-privacy"><?= e(t('Privacy')) ?></a> · <a href="<?= e(lurl('/terms')) ?>#chat"><?= e(t('Chat rules')) ?></a>. <?= e(t('If someone is in danger, call your local emergency number.')) ?> <a href="https://findahelpline.com" rel="noopener"><?= e(t('Find a free helpline')) ?></a>.</p>
+  <p class="small muted chx-legal"><?= e(t('Messages travel directly between the two browsers, encrypted, and are never saved. If a direct path isn’t possible, or you hide your IP, they pass through our server and each one is deleted the moment it is delivered. If you report someone, your browser sends us its copy of the last 50 messages for a person to review.')) ?> <?= e(t('Voice calls start only when both of you accept, go straight between the two browsers and are never recorded.')) ?> <a href="<?= e(lurl('/privacy')) ?>#chat-privacy"><?= e(t('Privacy')) ?></a> · <a href="<?= e(lurl('/terms')) ?>#chat"><?= e(t('Chat rules')) ?></a>. <?= e(t('If someone is in danger, call your local emergency number.')) ?> <a href="https://findahelpline.com" rel="noopener"><?= e(t('Find a free helpline')) ?></a>.</p>
 </div>
 </section>

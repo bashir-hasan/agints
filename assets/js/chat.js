@@ -113,9 +113,9 @@
   /* ---------- direct browser-to-browser connection (WebRTC) ---------- */
   let pc = null, dc = null, direct = false, side = '', pendingIce = [], connTimer = 0, lastTypingSent = 0, theirTypingTimer = 0;
   const modeEl = $('[data-mode]');
-  function setMode(m) { direct = m === 'direct'; modeEl.dataset.m = m; modeEl.textContent = m === 'direct' ? T('⚡ Direct · nothing saved') : m === 'relay' ? T('🔒 Via our server · nothing saved') : T('Connecting…'); }
+  function setMode(m) { direct = m === 'direct'; modeEl.dataset.m = m; callBtn.hidden = !direct; if (!direct && call) endCall(false, T('The call ended because the direct connection was lost.')); modeEl.textContent = m === 'direct' ? T('⚡ Direct · nothing saved') : m === 'relay' ? T('🔒 Via our server · nothing saved') : T('Connecting…'); }
   const sig = (data) => post('/api/chat/signal', { sid, data });
-  function closeRTC() { clearTimeout(connTimer); try { dc && dc.close(); } catch (e) {} try { pc && pc.close(); } catch (e) {} pc = dc = null; direct = false; pendingIce = []; }
+  function closeRTC() { if (call) endCall(false, null); sender = null; clearTimeout(connTimer); try { dc && dc.close(); } catch (e) {} try { pc && pc.close(); } catch (e) {} pc = dc = null; direct = false; pendingIce = []; }
   function connect(j) {
     closeRTC(); side = j.side || '';
     if (j.relay || !('RTCPeerConnection' in window) || !ICE.length) { setMode('relay'); return; }
@@ -124,6 +124,7 @@
     connTimer = setTimeout(() => { if (!direct && state === 'chat') setMode('relay'); }, 7000);
     try { pc = new RTCPeerConnection({ iceServers: ICE }); } catch (e) { setMode('relay'); return; }
     pc.onicecandidate = (e) => { if (e.candidate) sig({ ice: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }); };
+    pc.ontrack = (e) => { remoteAudio.srcObject = (e.streams && e.streams[0]) || new MediaStream([e.track]); remoteAudio.play().catch(() => {}); meter(remoteAudio.srcObject); };
     pc.onconnectionstatechange = () => { if (pc && ['failed', 'disconnected', 'closed'].includes(pc.connectionState) && state === 'chat') { direct = false; setMode('relay'); poll(); } };
     if (side === 'a') { wire(pc.createDataChannel('chat', { ordered: true })); pc.createOffer().then((o) => pc.setLocalDescription(o)).then(() => sig({ sdp: pc.localDescription })).catch(() => setMode('relay')); }
     else pc.ondatachannel = (e) => wire(e.channel);
@@ -132,7 +133,7 @@
     dc = ch;
     dc.onopen = () => { clearTimeout(connTimer); if (state === 'chat') setMode('direct'); };
     dc.onclose = () => { if (state === 'chat') { direct = false; setMode('relay'); poll(); } };
-    dc.onmessage = (e) => { let d; try { d = JSON.parse(e.data); } catch (x) { return; } incoming(d, false); };
+    dc.onmessage = (e) => { let d; try { d = JSON.parse(e.data); } catch (x) { return; } if (d && (d.t === 'call' || d.t === 'rsdp')) onCall(d); else incoming(d, false); };
   }
   async function onSignal(s) {
     if (!pc || !s) return;
@@ -145,6 +146,109 @@
     } catch (e) {}
   }
 
+
+  /* ---------- voice calls (browser to browser, never recorded) ---------- */
+  const callBtn = $('[data-callbtn]'), callBar = $('[data-callbar]'), callTitle = $('[data-calltitle]'), callSub = $('[data-callsub]');
+  const callAsk = $('[data-callask]'), callOn = $('[data-callon]'), callCancel = $('[data-callcancel]'), remoteAudio = $('[data-remote]');
+  const muteBtn = $('[data-callmute]'), voiceSel = $('[data-voice]'), callAv = $('[data-callav]');
+  let call = null, sender = null;
+  const dcSend = (o) => { try { if (dc && dc.readyState === 'open') { dc.send(JSON.stringify(o)); return true; } } catch (e) {} return false; };
+  const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  function showCall(mode, title, sub) {
+    callBar.hidden = false; callBtn.hidden = true; callBar.dataset.mode = mode; callTitle.textContent = title; callSub.textContent = sub || '';
+    callAsk.hidden = mode !== 'in'; callOn.hidden = mode !== 'on'; callCancel.hidden = mode !== 'out';
+  }
+  // Ring sounds, made here (quiet).
+  let ringCtx = null, ringT = 0;
+  function ring(kind) {
+    stopRing();
+    const beep = () => { try { ringCtx = ringCtx || new (window.AudioContext || window.webkitAudioContext)(); const t = ringCtx.currentTime, g = ringCtx.createGain(); g.connect(ringCtx.destination);
+      const tones = kind === 'in' ? [[880, 0], [660, .18], [880, .5], [660, .68]] : [[440, 0], [480, 0]];
+      tones.forEach(([f, at]) => { const o = ringCtx.createOscillator(); o.frequency.value = f; o.connect(g); o.start(t + at); o.stop(t + at + (kind === 'in' ? .16 : 1)); });
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(kind === 'in' ? .12 : .05, t + .02); g.gain.setValueAtTime(kind === 'in' ? .12 : .05, t + (kind === 'in' ? .84 : .98)); g.gain.exponentialRampToValueAtTime(.0001, t + (kind === 'in' ? .86 : 1)); } catch (e) {}
+      if (kind === 'in' && navigator.vibrate) navigator.vibrate([200, 100, 200]); };
+    beep(); ringT = setInterval(beep, kind === 'in' ? 2000 : 3000);
+  }
+  function stopRing() { clearInterval(ringT); ringT = 0; }
+  // Microphone through a small sound graph, so "Disguise my voice" can change it live without a new call.
+  async function getMic() {
+    const mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(), src = ctx.createMediaStreamSource(mic), dest = ctx.createMediaStreamDestination(), out = ctx.createGain();
+    out.connect(dest);
+    let pitch = null; try { await ctx.audioWorklet.addModule('/assets/js/lab/voice-worklet.js'); pitch = new AudioWorkletNode(ctx, 'agints-pitch'); } catch (e) {}
+    const ringMod = ctx.createGain(), osc = ctx.createOscillator(); osc.frequency.value = 55; ringMod.gain.value = 0; osc.connect(ringMod.gain); osc.start();
+    const v = { mic, ctx, src, dest, out, pitch, ringMod, track: dest.stream.getAudioTracks()[0] };
+    route(v, voiceSel.value); return v;
+  }
+  function route(v, mode) {
+    try { v.src.disconnect(); v.pitch && v.pitch.disconnect(); v.ringMod.disconnect(); } catch (e) {}
+    if ((mode === 'deep' || mode === 'high') && v.pitch) { v.pitch.parameters.get('pitch').value = mode === 'deep' ? .78 : 1.32; v.src.connect(v.pitch); v.pitch.connect(v.out); }
+    else if (mode === 'robot') { v.src.connect(v.ringMod); v.ringMod.connect(v.out); }
+    else v.src.connect(v.out);
+  }
+  voiceSel.addEventListener('change', () => { store.set('agints.callvoice', voiceSel.value); if (call && call.v) route(call.v, voiceSel.value); });
+  voiceSel.value = store.get('agints.callvoice') || 'off';
+  muteBtn.addEventListener('click', () => { if (!call || !call.v) return; const m = muteBtn.getAttribute('aria-pressed') !== 'true'; muteBtn.setAttribute('aria-pressed', m ? 'true' : 'false'); call.v.out.gain.value = m ? 0 : 1; callSub.dataset.muted = m ? '1' : ''; });
+  // A soft glow on Aggie while the other person is talking.
+  let meterCtx = null;
+  function meter(stream) {
+    try { meterCtx = meterCtx || new (window.AudioContext || window.webkitAudioContext)(); const an = meterCtx.createAnalyser(); an.fftSize = 512; meterCtx.createMediaStreamSource(stream).connect(an); const d = new Uint8Array(an.fftSize);
+      const loop = () => { if (!call || call.state !== 'on') { callAv.classList.remove('talk'); return; } an.getByteTimeDomainData(d); let m = 0; for (const x of d) m = Math.max(m, Math.abs(x - 128)); callAv.classList.toggle('talk', m > 10); requestAnimationFrame(loop); };
+      setTimeout(loop, 300); } catch (e) {}
+  }
+  function startTimer() { call.started = Date.now(); call.timer = setInterval(() => { callSub.textContent = fmt((Date.now() - call.started) / 1000) + (callSub.dataset.muted ? ' · ' + T('muted') : ''); }, 1000); }
+  async function attach(v) {
+    if (sender) await sender.replaceTrack(v.track);
+    else { sender = pc.addTrack(v.track, v.dest.stream); return true; } // first call: needs a fresh offer
+    return false;
+  }
+  callBtn.addEventListener('click', () => {
+    if (!direct || call) return;
+    call = { state: 'out' }; dcSend({ t: 'call', a: 'ask' }); showCall('out', T('Calling the stranger…'), T('Waiting for them to accept')); ring('out');
+    call.to = setTimeout(() => { if (call && call.state === 'out') { dcSend({ t: 'call', a: 'end' }); endCall(false, T('No answer.')); } }, 30000);
+  });
+  callCancel.addEventListener('click', () => { dcSend({ t: 'call', a: 'end' }); endCall(false, T('Call cancelled.')); });
+  $('[data-calldecline]').addEventListener('click', () => { dcSend({ t: 'call', a: 'decline' }); endCall(false, T('You declined the call.')); });
+  $('[data-callaccept]').addEventListener('click', async () => {
+    if (!call || call.state !== 'in') return; stopRing(); callSub.textContent = T('Connecting…');
+    try { call.v = await getMic(); } catch (e) { dcSend({ t: 'call', a: 'decline' }); endCall(false, T('Microphone access was blocked, so the call could not start.')); return; }
+    if (sender) { await sender.replaceTrack(call.v.track); onAir(); }
+    call.state = sender ? 'on' : 'answering'; dcSend({ t: 'call', a: 'accept', fresh: !sender });
+  });
+  $('[data-callend]').addEventListener('click', () => { dcSend({ t: 'call', a: 'end' }); endCall(false, T('Call ended') + (call && call.started ? ' · ' + fmt((Date.now() - call.started) / 1000) : '') + '.'); });
+  function onAir() { stopRing(); call.state = 'on'; showCall('on', T('On a call'), '0:00'); muteBtn.setAttribute('aria-pressed', 'false'); remoteAudio.play().catch(() => {}); startTimer(); }
+  async function onCall(d) {
+    if (d.t === 'rsdp') {
+      try {
+        await pc.setRemoteDescription(d.sdp);
+        if (d.sdp.type === 'offer') { if (call && call.v && !sender) sender = pc.addTrack(call.v.track, call.v.dest.stream); const ans = await pc.createAnswer(); await pc.setLocalDescription(ans); dcSend({ t: 'rsdp', sdp: pc.localDescription }); if (call) onAir(); }
+        else if (call && call.state !== 'on') onAir();
+      } catch (e) { if (call) { dcSend({ t: 'call', a: 'end' }); endCall(false, T('The call could not connect.')); } }
+      return;
+    }
+    if (d.a === 'ask') {
+      if (call || state !== 'chat') { dcSend({ t: 'call', a: 'busy' }); return; }
+      call = { state: 'in' }; showCall('in', T('The stranger is calling you'), T('Only accept if you want to talk by voice.')); ring('in');
+      call.to = setTimeout(() => { if (call && call.state === 'in') { dcSend({ t: 'call', a: 'decline' }); endCall(false, T('Missed call.')); } }, 30000);
+      if (document.hidden) { unread++; document.title = '📞 ' + T('Incoming call') + ' · ' + baseTitle; }
+    } else if (d.a === 'accept' && call && call.state === 'out') {
+      clearTimeout(call.to); callSub.textContent = T('Connecting…');
+      try { call.v = await getMic(); } catch (e) { dcSend({ t: 'call', a: 'end' }); endCall(false, T('Microphone access was blocked, so the call could not start.')); return; }
+      const fresh = await attach(call.v);
+      if (fresh || d.fresh) { const o = await pc.createOffer(); await pc.setLocalDescription(o); dcSend({ t: 'rsdp', sdp: pc.localDescription }); }
+      else onAir();
+    } else if (d.a === 'decline') endCall(false, T('The stranger declined the call.'));
+    else if (d.a === 'busy') endCall(false, T('The stranger can’t take a call right now.'));
+    else if (d.a === 'end' && call) endCall(false, call.state === 'in' ? T('Missed call.') : T('The stranger hung up') + (call.started ? ' · ' + fmt((Date.now() - call.started) / 1000) : '') + '.');
+  }
+  function endCall(send, msg) {
+    if (!call) return; stopRing(); clearTimeout(call.to); clearInterval(call.timer);
+    if (send) dcSend({ t: 'call', a: 'end' });
+    if (call.v) { call.v.mic.getTracks().forEach((t) => t.stop()); try { call.v.ctx.close(); } catch (e) {} }
+    if (sender) sender.replaceTrack(null).catch(() => {});
+    call = null; callBar.hidden = true; callBtn.hidden = !direct; callAv.classList.remove('talk'); callSub.dataset.muted = '';
+    if (msg && state === 'chat') sys('📞 ' + msg, 'tip');
+  }
   /* ---------- checks run in this browser (direct messages never reach our server) ---------- */
   let WORDS = null;
   const loadWords = () => { if (WORDS) return; WORDS = { re: [], other: [] }; fetch('/api/chat/words').then((r) => r.json()).then((j) => {
