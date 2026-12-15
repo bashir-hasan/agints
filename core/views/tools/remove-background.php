@@ -12,7 +12,9 @@
     <div class="rbg-stage" data-stage hidden>
       <canvas data-view aria-label="Your photo. Click or tap what to keep; with a keyboard, use the arrow keys and press Enter."></canvas>
       <div class="rbg-busy" data-busy hidden>Working…</div>
+      <span class="rbg-tag l" data-cmp-l hidden>Before</span><span class="rbg-tag r" data-cmp-r hidden>After</span>
     </div>
+    <label class="rbg-cmp" data-cmpbox hidden><span>Compare with the original</span><input type="range" min="0" max="100" value="0" data-compare></label>
     <p class="hint" data-tip hidden></p>
     <div class="row" data-opts hidden>
       <div class="field"><label for="rb-bg">Background</label><select id="rb-bg" data-bg><option value="none">Transparent (PNG)</option><option value="#ffffff">White</option><option value="custom">Colour…</option></select></div>

@@ -4,6 +4,7 @@ const MP = '/assets/vendor/mediapipe/';
 const $ = (s) => document.querySelector(s);
 const pick = $('[data-pick]'), input = pick.querySelector('input'), view = $('[data-view]'), busy = $('[data-busy]'), msg = $('[data-msg]'), tip = $('[data-tip]');
 const bgSel = $('[data-bg]'), col = $('[data-col]'), edge = $('[data-edge]'), save = $('[data-save]');
+const cmp = $('[data-compare]'); let sweepT = 0;
 let img = null, mask = null, mode = 'person', lib = null, files = null, seg = { person: null, tap: null }, name = 'photo', lastTap = null;
 
 const status = (t) => { busy.textContent = t; };
@@ -37,14 +38,14 @@ async function run(point) {
   try {
     const src = work();
     if (mode === 'person') {
-      const s = await engine('person'); status('Cutting out…'); await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 0))); const r = s.segment(src); mask = takeMask(r);
+      const s = await engine('person'); status('Cutting out…'); await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 0))); const r = s.segment(src); mask = takeMask(r); sweep();
     } else {
       if (!point) { busy.hidden = true; tip.hidden = false; tip.textContent = 'Tap the thing you want to keep.'; draw(); return; }
       const s = await engine('tap'); status('Cutting out…'); await new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 0))); const r = s.segment(src, { keypoint: { x: point.x, y: point.y } });
       const ms = r.confidenceMasks || [];
       const px = (m) => Math.min(m.width * m.height - 1, Math.floor(point.y * m.height) * m.width + Math.floor(point.x * m.width));
       let best = null, bv = -1; ms.forEach(m => { const a = m.getAsFloat32Array(), v = a[px(m)]; if (v > bv) { bv = v; best = { data: Float32Array.from(a), w: m.width, h: m.height }; } }); ms.forEach(m => m.close && m.close());
-      mask = best;
+      mask = best; sweep();
     }
     draw();
     tip.hidden = false; tip.textContent = mode === 'person' ? 'Not right? Switch to "Any object" and tap what you want to keep.' : 'Tap somewhere else to pick a different object.';
@@ -70,6 +71,9 @@ function compose(w, h, forSave) {
 function draw() {
   const s = Math.min(1, 1200 / Math.max(img.width, img.height)), w = Math.round(img.width * s), h = Math.round(img.height * s);
   view.width = w; view.height = h; view.getContext('2d').drawImage(compose(w, h, false), 0, 0);
+  const split = mask ? +cmp.value / 100 : 0;
+  if (split > 0) { const x = view.getContext('2d'); x.save(); x.beginPath(); x.rect(0, 0, w * split, h); x.clip(); x.drawImage(img, 0, 0, w, h); x.restore(); x.fillStyle = '#fff'; x.fillRect(Math.round(w * split) - 1.5, 0, 3, h); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 10; x.beginPath(); x.arc(w * split, h / 2, Math.max(12, w / 40), 0, 7); x.fill(); x.shadowBlur = 0; }
+  $('[data-cmpbox]').hidden = !mask; $('[data-cmp-l]').hidden = $('[data-cmp-r]').hidden = !(mask && split > 0);
   if (lastTap && mode === 'tap') { const x = view.getContext('2d'); x.fillStyle = 'rgba(255,91,46,.9)'; x.beginPath(); x.arc(lastTap.x * w, lastTap.y * h, Math.max(6, w / 90), 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 2; x.stroke(); }
   if (mask) {
     const out = compose(img.width, img.height, true), png = bgSel.value === 'none';
@@ -109,5 +113,13 @@ pick.addEventListener('drop', (e) => load(e.dataTransfer.files[0]));
 window.addEventListener('agints-file', (e) => { e.preventDefault(); load(e.detail); }); // from the browser extension
 
 // Start downloading the engine in the background so it is ready when a photo is chosen.
+// After a cut-out, the original slides away to reveal the result, then the compare slider is yours.
+function sweep() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-still')) { cmp.value = 0; return; }
+  const t0 = performance.now(); cancelAnimationFrame(sweepT);
+  const step = (t) => { const k = Math.min(1, (t - t0) / 900), e = 1 - Math.pow(1 - k, 3); cmp.value = Math.round(100 * (1 - e)); if (img && mask) draw(); if (k < 1) sweepT = requestAnimationFrame(step); };
+  cmp.value = 100; sweepT = requestAnimationFrame(step);
+}
+cmp.addEventListener('input', () => { cancelAnimationFrame(sweepT); if (img && mask) draw(); });
 const warm = () => loadLib().catch(() => {});
 if ('requestIdleCallback' in window) requestIdleCallback(warm, { timeout: 4000 }); else setTimeout(warm, 1500);

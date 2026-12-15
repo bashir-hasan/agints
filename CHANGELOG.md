@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.41.0 (15 December 2026)
+
+- Remove background: after the cut-out, the original photo slides away to reveal the result. A "Compare with the original" slider then lets you drag between before and after, with Before and After labels.
+- Password, passphrase, PIN and UUID generators: new values tumble into place like a slot machine. What you copy is always the real value.
+- Countdown timer, Pomodoro timer and stopwatch: a big ring around the clock that empties as time runs. It's coral while running and blue during Pomodoro breaks, and it breathes gently while it counts.
+- All of this stops when "Stop animations" is on or your device asks for reduced motion.
+
 ## 3.40.0 (15 December 2026)
 
 - Share bar on every tool and every blog post: WhatsApp, Facebook, X, LinkedIn, Telegram, Reddit, Pinterest, Threads, Bluesky and email, plus Copy link. On phones there's also a button for the phone's own share sheet.

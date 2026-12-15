@@ -124,6 +124,30 @@ if (cfg.noinput && !cfg.dl) dlBtn.hidden = true;
 let fns = null;
 async function load() { fns = (await import('./kinds/' + (kind === 'diff' ? 'text' : kind) + '.js?v=' + (document.querySelector('script[src*="engine.js"]')?.src.split('v=')[1] || '1'))).default; }
 let timer = 0;
+// Generators: new values tumble into place like a slot machine (only the look; the real value is already set).
+const SCR = /^(password|passphrase|pin|uuid|random-string|random-number|token|api-key)/.test(slug) && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+let scrT = 0;
+function scrambleEls(spans) {
+  if (!SCR || document.documentElement.classList.contains('a11y-still')) return;
+  const pool = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*', t0 = performance.now(), fin = spans.map(s => s.textContent);
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / 480);
+    spans.forEach((s, i) => { const f = fin[i], kk = Math.max(0, Math.min(1, k * 1.3 - i * 0.06)), fx = Math.floor(f.length * kk); s.textContent = kk >= 1 ? f : f.slice(0, fx) + f.slice(fx).replace(/[^\s-]/g, () => pool[(Math.random() * pool.length) | 0]); });
+    if (k < 1) requestAnimationFrame(step); else spans.forEach((s, i) => { s.textContent = fin[i]; });
+  };
+  requestAnimationFrame(step);
+}
+function scramble(final) {
+  if (!SCR || !final || document.documentElement.classList.contains('a11y-still')) return;
+  const pool = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*', t0 = performance.now();
+  cancelAnimationFrame(scrT); outText.classList.add('scr');
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / 420), fixed = Math.floor(final.length * k);
+    outText.value = final.slice(0, fixed) + final.slice(fixed).replace(/[^\s\n-]/g, () => pool[(Math.random() * pool.length) | 0]);
+    if (k < 1) scrT = requestAnimationFrame(step); else { outText.value = final; outText.classList.remove('scr'); }
+  };
+  scrT = requestAnimationFrame(step);
+}
 async function run(now) {
   if (!fns) await load();
   clearTimeout(timer);
@@ -143,7 +167,7 @@ function show(r) {
   mode(typeof r === 'string');
   if (r && r.error) { mode(false); lastText = ''; outView.append(el('p', { class: 'kit-err', text: r.error })); return; }
   if (r && r.error) { lastText = ''; outText.value = r.error; outView.append(el('p', { class: 'kit-err', text: r.error })); return; }
-  if (typeof r === 'string') { lastText = r; outText.value = r; if (!r && inputs.some(i => i.value.trim())) { mode(false); outView.append(el('p', { class: 'muted', text: T('Nothing found.') })); } return; }
+  if (typeof r === 'string') { lastText = r; outText.value = r; scramble(r); if (!r && inputs.some(i => i.value.trim())) { mode(false); outView.append(el('p', { class: 'muted', text: T('Nothing found.') })); } return; }
   if (r.stats) {
     lastText = r.stats.map(([k, v]) => k + ': ' + v).join('\n');
     outView.append(el('div', { class: 'kit-stats' }, r.stats.map(([k, v]) => el('div', {}, el('b', { text: String(v) }), el('span', { text: k })))));
@@ -161,6 +185,7 @@ function show(r) {
     lastText = r.list.map(x => x[1]).join('\n');
     outView.append(el('p', { class: 'small muted', text: T(cfg.tip || 'Tip: click a style to copy it.') }));
     outView.append(el('div', { class: 'kit-list' }, r.list.map(([k, v]) => el('button', { type: 'button', class: 'kit-li', onclick: async (ev) => { const b = ev.currentTarget; try { await navigator.clipboard.writeText(v); } catch (e) {} used(); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); } }, el('small', { text: k }), el('span', { text: v })))));
+    scrambleEls([...outView.querySelectorAll('.kit-li span')]);
   }
   if (r.note) outView.append(el('p', { class: 'small muted kit-note', text: r.note }));
   if (r.pre !== undefined) { lastText = r.text ?? r.pre; outView.append(el('pre', { class: 'kit-pre', text: r.pre })); }

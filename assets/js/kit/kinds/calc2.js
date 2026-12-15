@@ -3,6 +3,15 @@ const LANG = document.documentElement.lang || 'en';
 const fmt = (n, d = 2) => (!isFinite(n)) ? '—' : Number(n).toLocaleString(LANG, { maximumFractionDigits: d });
 const N = (v) => { const n = Number(v); return isFinite(n) ? n : NaN; };
 const bad = (T, m) => ({ error: m || T('Enter a valid number.') });
+// A progress ring around the big clock digits.
+function ring(big) {
+  const NS = 'http://www.w3.org/2000/svg', wrap = mk('div', 'kit-ring'), svg = document.createElementNS(NS, 'svg'), C = 2 * Math.PI * 52;
+  svg.setAttribute('viewBox', '0 0 120 120'); svg.setAttribute('aria-hidden', 'true');
+  const c = (cls) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', 60); e.setAttribute('cy', 60); e.setAttribute('r', 52); e.setAttribute('class', cls); svg.append(e); return e; };
+  c('kr-bg'); const fg = c('kr-fg'); fg.setAttribute('stroke-dasharray', C + ' ' + C);
+  wrap.append(svg, big);
+  return { el: wrap, set: (f) => fg.setAttribute('stroke-dashoffset', (C * (1 - Math.max(0, Math.min(1, f)))).toFixed(1)) };
+}
 const mk = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
 const pd = (s) => { if (!s) return null; const [y, m, d] = s.split('-').map(Number); return y ? new Date(Date.UTC(y, m - 1, d)) : null; };
 const dstr = (d, opt) => d.toLocaleDateString(LANG, Object.assign({ timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }, opt || {}));
@@ -176,13 +185,14 @@ const M = {
   stopwatch(_, o, T) {
     if (tm.kind !== 'sw') { clearInterval(tm.iv); Object.assign(tm, { kind: 'sw', run: false, start: 0, acc: 0, laps: [] }); }
     const box = mk('div', 'kit-timer'), big = mk('div', 'kit-timer-big'), bar = mk('div', 'kit-bar'), list = mk('ol', 'kit-laps');
-    const now = () => tm.acc + (tm.run ? Date.now() - tm.start : 0), paint = () => { big.textContent = clockStr(now(), true); };
+    const rg = ring(big); box.classList.add('on-' + (tm.run ? 'run' : 'idle'));
+    const now = () => tm.acc + (tm.run ? Date.now() - tm.start : 0), paint = () => { const n = now(); big.textContent = clockStr(n, true); rg.set((n % 60000) / 60000); };
     const go = mk('button', 'btn coral', tm.run ? T('Pause') : now() ? T('Resume') : T('Start')), lap = mk('button', 'btn ghost', tm.run ? T('Lap') : T('Reset'));
     go.type = lap.type = 'button';
     go.onclick = () => { if (tm.run) { tm.acc += Date.now() - tm.start; tm.run = false; } else { tm.start = Date.now(); tm.run = true; } box.replaceWith(M.stopwatch(_, o, T).html); };
     lap.onclick = () => { if (tm.run) { tm.laps.push(now()); } else { tm.acc = 0; tm.laps = []; } box.replaceWith(M.stopwatch(_, o, T).html); };
     tm.laps.forEach((t, k) => list.append(mk('li', '', clockStr(t, true) + '  (+' + clockStr(t - (tm.laps[k - 1] || 0), true) + ')')));
-    bar.append(go, lap); box.append(big, bar, list); paint();
+    bar.append(go, lap); box.append(rg.el, bar, list); paint();
     clearInterval(tm.iv); if (tm.run) tm.iv = setInterval(() => { if (big.isConnected) paint(); }, 33);
     return { html: box, text: '' };
   },
@@ -192,12 +202,13 @@ const M = {
     const key = (pomo ? 'pomo' : 'cd') + total();
     if (tm.kind !== key && !tm.run) { clearInterval(tm.iv); Object.assign(tm, { kind: key, left: total(), run: false, end: 0 }); if (!pomo) { tm.phase = 'work'; tm.round = 1; } }
     const box = mk('div', 'kit-timer'), big = mk('div', 'kit-timer-big'), sub = mk('p', 'muted', pomo ? (tm.phase === 'work' ? T('Focus') : T('Break')) + ' · ' + T('Round') + ' ' + tm.round : ''), bar = mk('div', 'kit-bar');
-    const left = () => tm.run ? tm.end - Date.now() : tm.left, paint = () => { const l = left(); big.textContent = clockStr(l); document.title = clockStr(l) + ' · Agints'; };
+    const rg = ring(big); box.classList.add(pomo && tm.phase !== 'work' ? 'on-break' : tm.run ? 'on-run' : 'on-idle');
+    const left = () => tm.run ? tm.end - Date.now() : tm.left, paint = () => { const l = left(), T0 = total(); big.textContent = clockStr(l); rg.set(T0 ? (tm.left === 0 && !tm.run ? 1 : l / T0) : 0); document.title = clockStr(l) + ' · Agints'; };
     const go = mk('button', 'btn coral', tm.run ? T('Pause') : T('Start')), rs = mk('button', 'btn ghost', T('Reset')); go.type = rs.type = 'button';
     const redraw = () => box.replaceWith(M.countdown(_, o, T).html);
     go.onclick = () => { if (tm.run) { tm.left = tm.end - Date.now(); tm.run = false; } else { if (tm.left <= 0) tm.left = total(); tm.end = Date.now() + tm.left; tm.run = true; AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } redraw(); };
     rs.onclick = () => { tm.run = false; clearInterval(tm.iv); tm.phase = 'work'; tm.round = 1; tm.kind = ''; tm.left = 0; redraw(); };
-    bar.append(go, rs); box.append(big, sub, bar); paint();
+    bar.append(go, rs); box.append(rg.el, sub, bar); paint();
     clearInterval(tm.iv);
     if (tm.run) tm.iv = setInterval(() => { if (left() <= 0) { clearInterval(tm.iv); tm.run = false; tm.left = 0; beep(); if (pomo) { if (tm.phase === 'work') tm.phase = 'break'; else { tm.phase = 'work'; tm.round++; } tm.left = total(); tm.kind = 'pomo' + total(); } if (box.isConnected) redraw(); return; } if (big.isConnected) paint(); }, 200);
     return { html: box, text: '', note: pomo ? T('25 minutes of focus, then a short break; every fourth break is longer. A sound plays at each change.') : T('A sound plays when the time is up. Keep this tab open.') };

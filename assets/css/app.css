@@ -1789,3 +1789,21 @@ html[data-theme=dark] .share-b[style*="#000000"]:hover,html[data-theme=dark] .sh
 .prose+.share{margin-top:28px}
 @media (max-width:640px){.share{padding:10px 12px}.share-b{width:38px;height:38px}}
 html.a11y-contrast .share{background:var(--card)!important;box-shadow:none!important}
+/* remove background: before/after compare */
+.rbg-stage{position:relative}
+.rbg-tag{position:absolute;top:12px;padding:5px 11px;border-radius:999px;font-size:.78rem;font-weight:700;pointer-events:none;animation:ktIn .3s ease both}
+.rbg-tag.l{inset-inline-start:12px;background:rgba(22,21,29,.75);color:#fff}.rbg-tag.r{inset-inline-end:12px;background:#fff;color:#16151d;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.rbg-cmp{display:flex;align-items:center;gap:12px;margin:10px 0 0;font-size:.9rem;font-weight:600}.rbg-cmp input{flex:1}
+/* timers: a ring that empties as time runs, coral while running, blue on breaks */
+.kit-timer{display:flex;flex-direction:column;align-items:center;gap:14px;padding:10px 0}
+.kit-ring{position:relative;width:min(300px,78vw);aspect-ratio:1;display:grid;place-items:center}
+.kit-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.kr-bg{fill:none;stroke:var(--chip);stroke-width:9}
+.kr-fg{fill:none;stroke:var(--coral);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .25s linear,stroke .4s}
+.on-idle .kr-fg{stroke:var(--ink2)}.on-break .kr-fg{stroke:#2f6fe4}
+.kit-ring .kit-timer-big{position:relative;font:800 clamp(2.2rem,9vw,3.6rem)/1 Bricolage,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.on-run .kit-ring{animation:ktBreath 2s ease-in-out infinite}
+@keyframes ktBreath{50%{transform:scale(1.015)}}
+.kit-timer .kit-bar{justify-content:center}
+.kit-laps{font-variant-numeric:tabular-nums}
+.kit-ta.scr{color:var(--coral-d)}html[data-theme=dark] .kit-ta.scr{color:#ff8a63}
