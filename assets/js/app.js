@@ -148,7 +148,7 @@
   ready(function () {
     var btn = document.querySelector('[data-menu]'), nav = document.getElementById('nav');
     if (btn && nav) {
-      var set = function (open) { nav.classList.toggle('open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };
+      var set = function (open) { nav.classList.toggle('open', open); document.documentElement.classList.toggle('nav-is-open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };
       btn.addEventListener('click', function () { set(!nav.classList.contains('open')); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); btn.focus(); } });
       nav.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });

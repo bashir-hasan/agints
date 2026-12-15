@@ -1757,7 +1757,7 @@ html[data-theme=dark] .privacy-card{background:linear-gradient(160deg,#1d1b27,#1
 html.a11y-contrast .kt-aggie,html.a11y-contrast .kit-trust span,html.a11y-contrast .favbtn{background:var(--card)!important;box-shadow:none!important}
 
 /* ===== 3.39 liquid nav: a glass drop that slides and stretches to the link you point at ===== */
-@media (min-width:861px){
+@media (min-width:1101px){
   .nav.lq{position:relative}
   .nav.lq>a:not(.btn):not(.navdemo){position:relative;z-index:1;background:transparent!important;transition:color .25s}
   .nav.lq>a:not(.btn):not(.navdemo):hover,.nav.lq>a.lq-at{color:var(--ink)}
@@ -2409,3 +2409,12 @@ html .chx-voice{height:44px;border-radius:99px;border:0;background:rgba(255,255,
 @media (max-width:520px){.chx-cb span{display:none}.chx-cb{padding:0}.chx-call{gap:8px;padding:8px 10px}.chx-voice{max-width:96px}}
 @media (prefers-reduced-motion:reduce){.chx-call,.chx-callav,.chx-cb.yes,.chx-callbtn{animation:none!important}}
 html:not([data-theme=dark]) .chx-call select.chx-voice,html .chx-call select.chx-voice{height:44px;min-height:0;border-radius:99px;border:0;background:rgba(255,255,255,.16);color:#fff;box-shadow:none;width:auto;padding:0 10px}
+
+/* 3.50.1 mobile menu: Safari can't blur behind a glass panel that sits inside the glass header, so the open menu was see-through. Give it a solid surface. */
+@media (max-width:1100px){
+  .top .nav{background:linear-gradient(160deg,#fffdf9,#f8f3ea);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .top .nav.open{box-shadow:var(--gl-in),var(--shadow-lg),0 0 0 100vmax rgba(22,21,29,.28)}
+  html[data-theme=dark] .top .nav{background:linear-gradient(160deg,#242230,#14131b)}
+  html[data-theme=dark] .top .nav.open{box-shadow:var(--gl-in),0 0 0 100vmax rgba(0,0,0,.5)}
+  html.nav-is-open{overflow:hidden}
+}

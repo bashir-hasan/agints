@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.50.1 – 2026-12-15
+- Fix: the phone menu was see-through on iPhone (Safari can’t blur behind a glass panel inside the glass header), so page text showed through the links. The open menu now has a solid surface, dims the page behind it, and the page no longer scrolls under it. Also fixed tablet widths (861–1100 px) where the menu could sit in the wrong place.
+
 ## 3.50.0 – 2026-12-15
 - New: 1-to-1 voice calls in Talk to a stranger. The phone button appears once the chat is on a direct connection; the other person sees an incoming-call bar and must accept. 30-second ring, decline, cancel, missed-call and busy states, timer, mute and hang up.
 - Voice disguise during a call: My voice, Deeper, Higher or Robot, changed in your own browser before it is sent (choice is remembered).
