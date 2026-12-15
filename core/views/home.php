@@ -109,6 +109,38 @@ $favs = tools();
 
 <?php require APP . '/views/_ticker.php'; ?>
 
+<?php if (chat_on()): $chatOnline = (int)val("SELECT COUNT(*) FROM chat_peers WHERE state IN ('wait','chat') AND seen > UTC_TIMESTAMP() - INTERVAL 20 SECOND"); ?>
+<section class="wrap hxc-wrap">
+  <a class="hxc reveal" href="<?= e(lurl('/chat')) ?>" data-hxc>
+    <div class="hxc-copy">
+      <span class="hxc-pill"><span class="rt-dot on" aria-hidden="true"></span> <span>New</span><?php if ($chatOnline > 0): ?> · <b><?= $chatOnline ?></b> <span>online now</span><?php endif; ?></span>
+      <h2>Talk to a <em>stranger.</em></h2>
+      <p>One random person, anywhere in the world. Messages go straight from your browser to theirs and are never saved.</p>
+      <ul class="hxc-feats">
+        <li><span aria-hidden="true">⚡</span> <span>Browser to browser</span></li>
+        <li><span aria-hidden="true">🙈</span> <span>No signup</span></li>
+        <li><span aria-hidden="true">🛡️</span> <span>Safety filters</span></li>
+        <li><span aria-hidden="true">🔞</span> <span>Adults only</span></li>
+      </ul>
+      <span class="hxc-cta"><span>Start chatting</span> <span class="hxc-arr" aria-hidden="true">→</span></span>
+    </div>
+    <div class="hxc-demo" aria-hidden="true">
+      <div class="hxc-phone">
+        <div class="hxc-bar"><i></i><b>Stranger</b><small>⚡ Direct</small></div>
+        <div class="hxc-msgs">
+          <span class="hxc-m them" style="--d:0">Hi! 👋 Where are you from?</span>
+          <span class="hxc-m me" style="--d:1">Dhaka 🇧🇩 and you?</span>
+          <span class="hxc-m them" style="--d:2">Tokyo! Love cricket too 🏏</span>
+          <span class="hxc-m me stk" style="--d:3"><svg viewBox="-140 -150 280 280"><circle r="125" fill="#FF6A3D"/><path d="M-70 -24 Q-46 -54 -22 -24 M22 -24 Q46 -54 70 -24" stroke="#16151d" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M-44 14 Q0 90 44 14Z" fill="#5A0D14"/><ellipse cx="-86" cy="22" rx="20" ry="12" fill="#FFB3BE"/><ellipse cx="86" cy="22" rx="20" ry="12" fill="#FFB3BE"/></svg></span>
+          <span class="hxc-typing" style="--d:4"><i></i><i></i><i></i></span>
+        </div>
+      </div>
+      <span class="hxc-orb o1">🌍</span><span class="hxc-orb o2">💬</span><span class="hxc-orb o3">✨</span>
+    </div>
+  </a>
+</section>
+<?php endif; ?>
+
 <?php if (demo_on()): ?>
 <section class="wrap" style="padding-top:36px"><div class="demohero reveal">
   <div><strong>Reviewing Agints?</strong> Open ready-made Pro, Business and admin demo accounts in one click. No sign-up, nothing uploaded.</div>

@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.48.1 – 2026-12-15
+- Home: a highlighted "Talk to a stranger" card under the rates ticker, with a sunset gradient, a live "online now" count, feature chips, a pointer-following light and a little phone that plays a looping sample chat (messages, an Aggie sticker, typing dots). Still for reduced motion; stacks on phones.
+
 ## 3.48.0 – 2026-12-15
 - New: Talk to a stranger (/chat). One random person anywhere in the world, text only, no signup. Matching puts shared interests first, then the same site language, then anyone.
 - Messages go straight from browser to browser over WebRTC (encrypted) and are never saved. Our server only matches people and passes the short connection notes, deleting each once read. If a direct path fails (some mobile networks) or someone turns on Hide my IP, messages pass through our server and each is deleted the moment it is delivered.

@@ -94,3 +94,9 @@
   ['pointerenter', 'focusin'].forEach((e) => pill.addEventListener(e, () => { hold = true; }));
   ['pointerleave', 'focusout'].forEach((e) => pill.addEventListener(e, () => { hold = false; }));
 })();
+
+// Stranger chat card: a soft light follows the pointer.
+(() => {
+  const c = document.querySelector('[data-hxc]'); if (!c || matchMedia('(pointer: coarse)').matches) return;
+  c.addEventListener('pointermove', (e) => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true });
+})();
