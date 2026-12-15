@@ -1632,3 +1632,48 @@ html[data-theme=dark] .kgo{color:#ff8a63}
 @media (max-width:700px){.kx-bar{flex-direction:row}.kx .ksearch kbd{display:none}.kx .ksearch input{height:54px;padding:0 14px 0 48px;font-size:1rem}.kx-mag{inset-inline-start:15px}.kx .kcats{flex-wrap:nowrap;overflow-x:auto;margin:0 -20px;padding:12px 20px 8px;scrollbar-width:none}.kx .kcats a{height:40px}.kx-head{margin-bottom:16px}.kx-view button{width:42px}.kx .kgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kx .kcard{padding:14px;min-height:0;border-radius:18px}.kx .kcard .kd{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.kgo{display:none}.kx.list .kcard b{width:auto;flex:1}.kx.list .kcard .kd{display:none}.kx-badge{font-size:.85rem;padding:9px 13px}}
 @media (prefers-reduced-motion:reduce){.kgrid.rv .kcard{opacity:1;transform:none}}
 html.a11y-still .kgrid.rv .kcard{opacity:1!important;transform:none!important}
+
+/* ===== 3.38 liquid glass =====
+   Frosted, saturated surfaces with a light that follows the pointer, a faint prism rim and a soft squish on press.
+   Only small, fixed-size surfaces get backdrop blur (header, buttons, chips, search, tab bar), so scrolling stays smooth. */
+:root{--gl-bg:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.38));--gl-bd:rgba(255,255,255,.75);--gl-in:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.35);--gl-sh:0 10px 30px -14px rgba(22,21,29,.28),0 2px 6px -3px rgba(22,21,29,.12);--gl-spec:rgba(255,255,255,.75)}
+html[data-theme=dark]{--gl-bg:linear-gradient(135deg,rgba(52,49,68,.62),rgba(26,25,35,.42));--gl-bd:rgba(255,255,255,.14);--gl-in:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 1px rgba(255,255,255,.04);--gl-sh:0 12px 32px -14px rgba(0,0,0,.7);--gl-spec:rgba(255,255,255,.22)}
+.gl,.btn,.theme-btn,.hx-search,.hx-pill,.hx-cta,.hx-bubble,.kx-view,.kx .kcats a,.kx .kchips a,.ah-link.gl,.tab-fab,.menu-btn,.langmenu summary{position:relative;isolation:isolate}
+/* the glass surface */
+.top{background:linear-gradient(180deg,rgba(247,244,238,.7),rgba(247,244,238,.5));backdrop-filter:blur(18px) saturate(190%);-webkit-backdrop-filter:blur(18px) saturate(190%);border-bottom:1px solid rgba(255,255,255,.6);box-shadow:0 1px 0 rgba(22,21,29,.06),0 10px 30px -22px rgba(22,21,29,.35)}
+html[data-theme=dark] .top{background:linear-gradient(180deg,rgba(15,14,21,.72),rgba(15,14,21,.5));border-bottom-color:rgba(255,255,255,.07)}
+.theme-btn,.menu-btn,.langmenu summary,.btn.ghost,.hx-search,.hx-pill,.kx-view,.kx .kcats a,.kx .kchips a,.hx-bubble{background:var(--gl-bg);border:1px solid var(--gl-bd);box-shadow:var(--gl-in),var(--gl-sh);backdrop-filter:blur(14px) saturate(180%);-webkit-backdrop-filter:blur(14px) saturate(180%)}
+.btn.ghost{box-shadow:var(--gl-in),var(--gl-sh),inset 0 0 0 1px rgba(22,21,29,.18)}
+html[data-theme=dark] .btn.ghost{box-shadow:var(--gl-in),var(--gl-sh),inset 0 0 0 1px rgba(255,255,255,.18)}
+.kx .kcats a[aria-current=page]{background:linear-gradient(135deg,#2a2836,#16151d);color:#f7f4ee;border-color:rgba(255,255,255,.12)}
+html[data-theme=dark] .kx .kcats a[aria-current=page]{background:linear-gradient(135deg,#fffaf2,#e9e2d6);color:#16151d}
+/* solid buttons become tinted glass: colour underneath, a wet highlight on top */
+.btn:not(.ghost):not(.link),.hx-cta,.tab-fab,.hx-go{background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 52%,rgba(0,0,0,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -2px 4px rgba(0,0,0,.12),0 10px 24px -10px rgba(22,21,29,.45)}
+.btn.coral,.tab-fab,.hx-go{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 5px rgba(150,40,10,.25),0 12px 26px -10px rgba(255,91,46,.6)}
+/* pointer light and prism rim */
+.btn::before,.theme-btn::before,.hx-search::before,.hx-pill::before,.hx-cta::before,.kx .kcats a::before,.kx .kchips a::before,.tab-fab::before,.menu-btn::before,.kx-view::before,.hx-go::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .35s;background:radial-gradient(120px circle at var(--mx,50%) var(--my,0%),var(--gl-spec),transparent 65%)}
+.btn::after,.theme-btn::after,.hx-search::after,.hx-pill::after,.hx-cta::after,.kx .kcats a::after,.tab-fab::after,.kx-view::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;opacity:.0;transition:opacity .35s;
+  background:conic-gradient(from calc(var(--ga,0) * 1deg) at var(--mx,50%) var(--my,50%),rgba(255,91,46,.9),rgba(255,200,61,.9),rgba(126,226,168,.9),rgba(143,184,255,.9),rgba(201,167,255,.9),rgba(255,91,46,.9));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover::before,.theme-btn:hover::before,.hx-search:hover::before,.hx-pill:hover::before,.hx-cta:hover::before,.kx .kcats a:hover::before,.kx .kchips a:hover::before,.menu-btn:hover::before,.kx-view:hover::before,.hx-go:hover::before{opacity:1}
+  .btn:hover::after,.theme-btn:hover::after,.hx-search:hover::after,.hx-pill:hover::after,.hx-cta:hover::after,.kx .kcats a:hover::after,.kx-view:hover::after{opacity:.55}
+}
+/* liquid press: a quick squash and spring back */
+.btn,.theme-btn,.hx-cta,.tab-fab,.kx .kcats a,.kx .kchips a,.kx-view button,.hx-go,.menu-btn{transition:transform .45s cubic-bezier(.3,1.7,.45,1),box-shadow .25s,background-color .2s,color .2s,border-color .2s}
+.btn:active,.theme-btn:active,.hx-cta:active,.tab-fab:active,.kx .kcats a:active,.kx .kchips a:active,.kx-view button:active,.menu-btn:active,.hx-search:active{transform:scale(1.04,.94);transition-duration:.12s}
+.hx-search:active .hx-go{transform:scale(.92)}
+/* phone tab bar floats as a glass dock */
+@media (max-width:860px){
+  .tabbar{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));height:68px;padding:6px 4px;border-radius:24px;background:var(--gl-bg);border:1px solid var(--gl-bd);box-shadow:var(--gl-in),0 18px 40px -12px rgba(22,21,29,.4);backdrop-filter:blur(20px) saturate(190%);-webkit-backdrop-filter:blur(20px) saturate(190%)}
+  html[data-theme=dark] .tabbar{background:var(--gl-bg);box-shadow:var(--gl-in),0 18px 40px -12px rgba(0,0,0,.8)}
+  .tabbar a.on{position:relative}
+  .tabbar a.on::before{content:"";position:absolute;inset:-2px 8px auto;height:52px;border-radius:16px;background:rgba(255,91,46,.12);z-index:-1}
+  .tab-fab{margin-top:-20px;border-radius:20px}
+  .nav{inset:72px 10px auto 10px;border-radius:24px;border:1px solid var(--gl-bd);background:var(--gl-bg);box-shadow:var(--gl-in),var(--shadow-lg);backdrop-filter:blur(22px) saturate(190%);-webkit-backdrop-filter:blur(22px) saturate(190%)}
+  html[data-theme=dark] .nav{background:linear-gradient(135deg,rgba(40,38,54,.9),rgba(22,21,30,.86))}
+}
+/* people who ask for less transparency, high contrast or no motion get plain solid surfaces */
+@media (prefers-reduced-transparency:reduce){.top,.theme-btn,.menu-btn,.langmenu summary,.btn.ghost,.hx-search,.hx-pill,.kx-view,.kx .kcats a,.kx .kchips a,.hx-bubble,.tabbar,.nav{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--card)!important}}
+html.a11y-contrast .top,html.a11y-contrast .theme-btn,html.a11y-contrast .btn.ghost,html.a11y-contrast .hx-search,html.a11y-contrast .kx .kcats a,html.a11y-contrast .tabbar,html.a11y-contrast .nav{backdrop-filter:none!important;background:var(--card)!important;box-shadow:none!important}
+html.a11y-contrast .btn::before,html.a11y-contrast .btn::after,html.a11y-still .btn::after,html.a11y-contrast .theme-btn::after{display:none}

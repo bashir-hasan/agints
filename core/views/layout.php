@@ -55,7 +55,7 @@ if ($isTool) {
 <?php if (($gsv = (string)cfg('gsc_verify', '730Z00RtcfkFVKwnbnW-QgBwmKj-Xk49vMtvD_FJFv0')) !== ''): ?><meta name="google-site-verification" content="<?= e($gsv) ?>">
 <?php endif; ?><link rel="stylesheet" href="/assets/css/app.css?v=<?= asset_v() ?>">
 <?php if (lang() !== 'en'): ?><script src="/assets/js/i18n.js?v=<?= asset_v() ?>"></script>
-<?php endif; ?><script src="/assets/js/app.js?v=<?= asset_v() ?>" defer></script><script src="/assets/js/search.js?v=<?= asset_v() ?>" defer></script>
+<?php endif; ?><script src="/assets/js/app.js?v=<?= asset_v() ?>" defer></script><script src="/assets/js/search.js?v=<?= asset_v() ?>" defer></script><script src="/assets/js/glass.js?v=<?= asset_v() ?>" defer></script>
 <?php foreach (($scripts ?? []) as [$src, $module]): $src .= str_starts_with($src, '/assets/js/') ? '?v=' . asset_v() : ''; ?>
 <?php if ($module): ?><script type="module" src="<?= e($src) ?>"></script><?php else: ?><script src="<?= e($src) ?>" defer></script><?php endif; ?>
 <?php endforeach; ?>

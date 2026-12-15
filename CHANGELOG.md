@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.38.0 (15 December 2026)
+
+- Liquid glass look. The header, buttons, search boxes, category chips and the phone tab bar are now frosted glass. A soft light follows your mouse across a button, a thin rainbow rim catches the light at the edge, and buttons squish and spring back when pressed.
+- On phones, the bottom tab bar floats as a glass dock and the menu opens as a glass panel.
+- Only small surfaces use the glass blur, so pages scroll smoothly. If your device asks for reduced transparency, or High contrast is on, everything goes back to plain solid colours.
+
 ## 3.37.1 (15 December 2026)
 
 - New All tools page design: a large "Every tool, one place." heading, a bigger search box (press / to jump to it), coloured category chips with counts, and new tool cards with a coloured icon that tilts and an "Open →" hint on hover.
