@@ -18,7 +18,7 @@ tr_start();
 if ($path !== '/sw.js') security_headers();
 
 $routes = [
-    ['GET', '/', fn() => render('home', ['title' => null, 'scripts' => [['/assets/js/home.js', true]]])],
+    ['GET', '/', fn() => render('home', ['title' => null, 'scripts' => [['/assets/js/home.js', true], ['/assets/js/home-fx.js', false]]])],
     ['GET', '/(' . implode('|', array_map('preg_quote', array_keys(tools()))) . ')', 'page_tool'],
     ['GET', '/tools', fn() => page_kit_index()],
     ['GET', '/i18n/(es|fr|de|hi|bn|ar|zh|ja)\.json', 'i18n_json'],

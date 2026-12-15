@@ -10,38 +10,83 @@ $most = array_slice(array_keys($top), 0, 5);
 foreach (['compress-pdf', 'sign-pdf', 'image-converter', 'remove-background', 'passport-photo'] as $d) if (count($most) < 5 && !in_array($d, $most, true)) $most[] = $d;
 $favs = tools();
 ?>
-<section class="ah" data-home><div class="wrap ah-grid">
-  <div class="ah-main">
-    <span class="ah-pill"><span class="dot" aria-hidden="true"></span> Nothing uploaded</span>
-    <h1>Your files stay <span class="ah-accent">yours.</span></h1>
-    <p class="ah-sub"><?= $allN ?> free tools for PDFs, photos and everyday jobs. Everything runs on this device.</p>
-    <section class="ah-drop" aria-label="Drop anything" data-drop tabindex="0" role="button">
-      <span class="ah-plus" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
-      <h2>Drop anything</h2>
-      <p>A PDF, photo or file. We suggest the right tools. Nothing leaves this device.</p>
-      <div class="ah-hints" data-drop-hints><span>PDF → Compress · Sign · Word</span><span>Photo → Background · Passport</span></div>
-      <input type="file" hidden data-drop-input>
-    </section>
+<section class="ah" data-home>
+<div class="hx-glow" aria-hidden="true"><i></i><i></i></div>
+<div class="wrap hx">
+  <div class="hx-main">
+    <a class="hx-pill" href="/beam"><span class="dot" aria-hidden="true"></span><span>New: Beam sends files from phone to PC</span><span aria-hidden="true">→</span></a>
+    <h1><?= $allN ?> free tools.<br><em>Nothing uploaded.</em></h1>
+    <p class="hx-sub">PDF, photo, text, money and developer tools that run right in your browser. Your files never leave your device. No sign-up, no installs.</p>
+    <button type="button" class="hx-search" data-search-open aria-label="Search tools (/)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <span class="hx-q" data-typer data-words="compress pdf|remove background|passport photo|loan calculator|json formatter|sign pdf">Try “compress pdf”</span>
+      <kbd aria-hidden="true">/</kbd>
+      <span class="hx-go" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    </button>
+    <div class="hx-stats"><span><b><?= $allN ?></b> tools</span><span><b><?= count(langs()) ?></b> languages</span><span class="hx-lock"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Runs on your device</span></span></div>
     <div class="ah-suggest" data-drop-out hidden aria-live="polite"></div>
   </div>
-  <aside class="ah-side">
-    <section class="ah-block">
-      <div class="ah-h"><h2>★ Your tools</h2><button type="button" class="ah-link" data-fav-edit>Edit</button></div>
-      <div class="ah-favs" data-favs>
-        <?php foreach (['compress-pdf', 'sign-pdf', 'remove-background', 'beam'] as $s): ?><a href="<?= e(tool_url($s)) ?>" class="ah-fav"><span class="ah-ic g-<?= e(tool_meta($s)[0]) ?>"><?= tool_icon($s) ?></span><span><?= e(t($favs[$s][0])) ?></span></a><?php endforeach; ?>
+
+  <div class="hx-bento">
+    <div class="hx-aggie" data-aggie>
+      <span class="hx-bubble" data-bubble aria-live="polite">Hi! I’m Aggie. Drop a file on me and I’ll find the right tool.</span>
+      <div class="hx-drop" data-drop tabindex="0" role="button" aria-label="Drop a file, or press to choose one">
+        <svg class="hx-mascot" viewBox="-180 -180 360 340" aria-hidden="true" data-mascot>
+          <ellipse cx="0" cy="150" rx="105" ry="14" class="m-shadow"/>
+          <ellipse cx="-48" cy="128" rx="32" ry="18" fill="#C93A16"/><ellipse cx="48" cy="128" rx="32" ry="18" fill="#C93A16"/>
+          <path d="M-110 20 L-165 70" stroke="#E0451D" stroke-width="22" stroke-linecap="round"/><circle cx="-165" cy="70" r="19" fill="#FFD3C2"/>
+          <g class="m-wave"><path d="M110 20 L165 -30" stroke="#E0451D" stroke-width="22" stroke-linecap="round"/><circle cx="165" cy="-30" r="19" fill="#FFD3C2"/></g>
+          <circle r="135" fill="#FFF3EC"/><circle r="125" fill="#FF6A3D"/>
+          <g class="m-orbit"><circle cx="118" cy="-132" r="32" fill="#FFC83D"/><circle cx="108" cy="-142" r="9" fill="#fff" opacity=".6"/></g>
+          <g class="m-blink"><ellipse cx="-46" cy="-28" rx="30" ry="35" fill="#fff"/><ellipse cx="46" cy="-28" rx="30" ry="35" fill="#fff"/>
+            <g data-pupils><circle cx="-46" cy="-24" r="15" fill="#16151d"/><circle cx="46" cy="-24" r="15" fill="#16151d"/><circle cx="-41" cy="-30" r="5" fill="#fff"/><circle cx="51" cy="-30" r="5" fill="#fff"/></g></g>
+          <path d="M-66 -86 Q-50 -100 -28 -92 M66 -86 Q50 -100 28 -92" stroke="#8C2A10" stroke-width="8" fill="none" stroke-linecap="round" data-brows/>
+          <ellipse cx="-86" cy="22" rx="20" ry="12" fill="#FFB3BE" opacity=".55" data-blush/><ellipse cx="86" cy="22" rx="20" ry="12" fill="#FFB3BE" opacity=".55" data-blush/>
+          <path d="M-26 24 Q0 52 26 24 Z" fill="#5A0D14" data-mouth/>
+        </svg>
       </div>
-      <p class="ah-note" data-favs-note>Tap ☆ on any tool to keep it here. Saved in this browser only.</p>
-    </section>
-    <section class="ah-block" data-recent-box hidden>
-      <div class="ah-h"><h2>Recent</h2><button type="button" class="ah-link" data-recent-clear>Clear</button></div>
-      <div class="ah-recent" data-recent></div>
-    </section>
-    <a class="ah-puzzle" href="/games">
-      <span class="ah-pz-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 10v4M5 12h4M15 11h.01M18 13h.01"/></svg></span>
-      <span class="ah-pz-t"><b>15 games</b><span>Brick breaker · Sudoku · Maze chase · more</span></span>
-      <span class="ah-pz-go">Play</span>
+      <input type="file" hidden data-drop-input>
+      <div class="hx-aggie-t">
+        <b>Your private tool kit</b>
+        <span>Drop a file on Aggie. It finds the right tool.</span>
+        <a class="hx-cta" href="<?= e(lurl('/tools')) ?>">Explore all tools <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <a class="hx-card" href="/compress-pdf">
+      <span class="hx-viz hx-pdf"><span class="hx-doc" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b data-shrink>8.4 MB</b></span>
+      <span class="hx-t"><b>Compress PDF</b><span>Shrink for 1–5 MB upload limits</span></span>
     </a>
-  </aside>
+    <a class="hx-card" href="/remove-background">
+      <span class="hx-viz hx-bg" aria-hidden="true"><span class="hx-wipe"></span><svg viewBox="0 0 70 70"><circle cx="35" cy="26" r="15" fill="#FFC83D"/><path d="M8 70 Q35 30 62 70Z" fill="#FF5B2E"/></svg></span>
+      <span class="hx-t"><b>Remove background</b><span>Clean cut-outs in one click</span></span>
+    </a>
+    <a class="hx-card dark" href="/beam">
+      <span class="hx-viz hx-code" aria-hidden="true"><?php foreach ([4, 8, 2, 0, 6, 1] as $i => $d): ?><span class="<?= $i === 3 ? 'on' : '' ?>"><span style="--y:<?= -$d ?>;animation-delay:<?= $i * 0.08 ?>s"><?php for ($k = 0; $k < 10; $k++): ?><i><?= $k ?></i><?php endfor; ?></span></span><?php endforeach; ?></span>
+      <span class="hx-t"><b>Beam</b><span>Phone to PC with a 6-digit code</span></span>
+    </a>
+    <a class="hx-card sun" href="<?= e(lurl('/tools/loan-calculator')) ?>">
+      <span class="hx-viz hx-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><b data-loan>$1,240</b></span>
+      <span class="hx-t"><b>Loan calculator</b><span>See your monthly payment</span></span>
+    </a>
+  </div>
+</div>
+<div class="wrap hx-mine">
+  <section class="ah-block">
+    <div class="ah-h"><h2>★ Your tools</h2><button type="button" class="ah-link" data-fav-edit>Edit</button></div>
+    <div class="ah-favs" data-favs>
+      <?php foreach (['compress-pdf', 'sign-pdf', 'remove-background', 'beam'] as $s): ?><a href="<?= e(tool_url($s)) ?>" class="ah-fav"><span class="ah-ic g-<?= e(tool_meta($s)[0]) ?>"><?= tool_icon($s) ?></span><span><?= e(t($favs[$s][0])) ?></span></a><?php endforeach; ?>
+    </div>
+    <p class="ah-note" data-favs-note>Tap ☆ on any tool to keep it here. Saved in this browser only.</p>
+  </section>
+  <section class="ah-block" data-recent-box hidden>
+    <div class="ah-h"><h2>Recent</h2><button type="button" class="ah-link" data-recent-clear>Clear</button></div>
+    <div class="ah-recent" data-recent></div>
+  </section>
+  <a class="ah-puzzle" href="/games">
+    <span class="ah-pz-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 10v4M5 12h4M15 11h.01M18 13h.01"/></svg></span>
+    <span class="ah-pz-t"><b>15 games</b><span>Brick breaker · Sudoku · Maze chase · more</span></span>
+    <span class="ah-pz-go">Play</span>
+  </a>
 </div>
 
 <div class="wrap ah-lower">

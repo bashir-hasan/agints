@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.37.0 (15 December 2026)
+
+- New home page design. The top now says "546 free tools. Nothing uploaded." with a large search box that types example tool names, and a grid of live cards beside it.
+- Meet Aggie, the Agints mascot. Aggie's eyes follow your mouse, it smiles when you come close, and its speech bubble shares tips. Drop a file on Aggie (or press it) to see the right tools for that file, as the old "Drop anything" box did.
+- The tool cards move: the PDF squeezes while its size counts down, the background wipes away, the Beam code rolls into place and the loan bars grow.
+- Your tools, Recent and the games link now sit in one row under the top section.
+- Every new line is translated into all 9 languages. Movement stops when "Stop animations" is on or your device asks for reduced motion.
+
 ## 3.36.3 (12 December 2026)
 
 - New share image for link previews (LinkedIn, Facebook, X, WhatsApp): "546 free tools. Your files never leave your device." It replaces the old image, which still read "Small agents for the annoying parts of everyday life".
