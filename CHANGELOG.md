@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.52.1 – 2026-12-15
+- Fix: in the search window the category chips (All, PDF, Images…) were cut in half; the row now keeps its full height. The search field also lost a second focus outline drawn inside the orange one.
+
 ## 3.52.0 – 2026-12-15
 - New: every page now has its own social sharing picture (Facebook, X, WhatsApp, LinkedIn…) instead of one picture for the whole site. It shows the page title, a short line about it, a coloured label (tool category, Guide, Agints Lab, Free anonymous chat…), Aggie with a speech bubble in the page's colour, and agints.tech.
 - Covers all 546 tools, the home page, Talk to a stranger, public rooms, private chats, Talk to Aggie, the Lab, games, blog posts, exchange rates and every other page.

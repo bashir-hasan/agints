@@ -2526,3 +2526,7 @@ html.a11y-still .nc-dot{animation:none}
 @media (max-width:380px){.hx-chatbtn{width:58px}.hx-chatbtn span{font-size:.66rem}}
 @media (prefers-reduced-motion:reduce){.hx-chatbtn svg,.hx-chatbtn i{animation:none}}
 html.a11y-still .hx-chatbtn svg,html.a11y-still .hx-chatbtn i{animation:none}
+/* 3.52.1 search sheet: the filter chips row was being squeezed to 19 px tall by the sheet's column layout, cutting the chips in half */
+.ssheet-chips{flex:none;padding:2px 2px 4px;min-height:44px;align-items:center}
+.ssheet-chips button{line-height:1.2}
+.ssheet-q input:focus,.ssheet-q input:focus-visible{outline:none;box-shadow:none}
