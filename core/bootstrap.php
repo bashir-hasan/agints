@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '3.44.0';
+const APP_VERSION = '3.45.0';
 const GA4_DEFAULT = 'G-Q71LXWR4Y3'; // Agints.tech Google Analytics 4 property
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
@@ -247,7 +247,7 @@ function security_headers(): void
     // form-action includes Polar: Upgrade and Billing buttons post here and are then sent on to Polar's checkout and portal.
     // Analytics hosts are allowed only when an admin turned Google Analytics or Plausible on, and never on admin pages.
     [$as, $ac, $ai] = analytics_hosts();
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:$ai; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'$as; connect-src 'self' blob: data:$ac; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://polar.sh https://*.polar.sh; object-src 'none'");
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:$ai; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'$as; connect-src 'self' blob: data: wss://data-stream.binance.vision$ac; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://polar.sh https://*.polar.sh; object-src 'none'");
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: DENY');
     header('Cross-Origin-Opener-Policy: same-origin');
@@ -275,4 +275,5 @@ require APP . '/admin_settings.php';
 require APP . '/admin_blog.php';
 require APP . '/google.php';
 require APP . '/lab.php';
+require APP . '/rates.php';
 if (db_on()) { try { migrate(); } catch (Throwable $e) { error_log('agints migrate: ' . $e->getMessage()); } }

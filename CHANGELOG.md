@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.45.0 – 2026-12-15
+- New /rates page: Bitcoin and the 15 largest stablecoins (refreshed every 10 minutes from CoinGecko) and 160+ world currencies (daily, from ExchangeRate-API), with a converter, a "show prices in" currency picker, search and 24h/daily change.
+- Live crypto switch (off by default): BTC and stablecoins update every second from Binance's public price feed. A note explains that the browser connects to Binance while it is on.
+- Home: a glass rates ticker under the hero. It pauses on hover, focus or with its pause button, and stands still for reduced motion.
+- Our server fetches and caches all rates (in the settings table), so visitors only talk to agints.tech unless they turn on Live. Stale data is refreshed after the page has been sent.
+- Privacy page: new Microphone and Exchange rates sections. CSP allows wss://data-stream.binance.vision.
+
 ## 3.44.0 – 2026-12-15
 - New Lab experiment: Talk to Aggie (/lab/aggie). Speak and Aggie says it back in the voice you pick: man, woman, baby, chipmunk, monster, robot, balloon, cat, puppy, bird, bear, alien, martian or astronaut. Each voice gives Aggie a small costume.
 - Poke the belly to make Aggie giggle, tap the head to make it spin dizzy, drag it to wobble, rub back and forth to tickle (it blushes). Left alone, it yawns and falls asleep.

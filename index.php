@@ -18,7 +18,7 @@ tr_start();
 if ($path !== '/sw.js') security_headers();
 
 $routes = [
-    ['GET', '/', fn() => render('home', ['title' => null, 'scripts' => [['/assets/js/home.js', true], ['/assets/js/home-fx.js', false]]])],
+    ['GET', '/', fn() => render('home', ['title' => null, 'scripts' => [['/assets/js/home.js', true], ['/assets/js/home-fx.js', false], ['/assets/js/rates.js', false]]])],
     ['GET', '/(' . implode('|', array_map('preg_quote', array_keys(tools()))) . ')', 'page_tool'],
     ['GET', '/tools', fn() => page_kit_index()],
     ['GET', '/i18n/(es|fr|de|hi|bn|ar|zh|ja)\.json', 'i18n_json'],
@@ -30,6 +30,7 @@ $routes = [
     ['GET', '/r/([0-9a-z]{1,10}-[0-9a-f]{6})', 'page_invite'],
     ['GET', '/changelog', 'page_changelog'],
     ['GET', '/refund', fn() => render('refund', ['title' => 'Refund policy', 'desc' => 'Full refund within 24 hours of any Agints payment, from your account page or by email.'])],
+    ['GET', '/rates', 'page_rates'],
     ['GET', '/lab', 'page_lab'],
     ['GET', '/lab/([a-z0-9-]+)', 'page_lab_item'],
     ['GET', '/privacy', fn() => render('privacy', ['title' => 'Privacy'])],

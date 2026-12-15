@@ -106,6 +106,8 @@ $favs = tools();
   </section>
 </div></section>
 
+<?php require APP . '/views/_ticker.php'; ?>
+
 <?php if (demo_on()): ?>
 <section class="wrap" style="padding-top:36px"><div class="demohero reveal">
   <div><strong>Reviewing Agints?</strong> Open ready-made Pro, Business and admin demo accounts in one click. No sign-up, nothing uploaded.</div>
