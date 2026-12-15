@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.51.2 – 2026-12-15
+- Home (phones and tablets only): a small green "Chat" button with a live dot right beside the search box opens Talk to a stranger. Desktop keeps Chat in the top menu.
+
 ## 3.51.1 – 2026-12-15
 - Fix (desktop): with the mouse over a chat box, the wheel could not scroll the page (the chat trapped it, even when it had few messages). Now the wheel scrolls the messages and then the page, in Talk to a stranger, public rooms and private chats.
 - When a chat starts on a computer, the whole chat box scrolls into view under the header.

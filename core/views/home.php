@@ -18,12 +18,15 @@ $favs = tools();
     <a class="hx-pill hx-news" href="<?= e($NEWS[0][2]) ?>" data-news><span class="dot" aria-hidden="true"></span><span class="hx-newtag">New</span><span class="hx-roll"><?php foreach ($NEWS as $i => [$n, $d, $h]): ?><span class="hx-ni<?= $i ? '' : ' on' ?>" data-href="<?= e($h) ?>"<?= $i ? ' aria-hidden="true"' : '' ?>><b><?= e($n) ?></b><span class="hx-nd"><?= e($d) ?></span></span><?php endforeach; ?></span><span class="hx-arr" aria-hidden="true">→</span></a>
     <h1><?= $allN ?> free tools.<br><em>Nothing uploaded.</em></h1>
     <p class="hx-sub">PDF, photo, text, money and developer tools that run right in your browser. Your files never leave your device. No sign-up, no installs.</p>
-    <button type="button" class="hx-search" data-search-open aria-label="Search tools (/)">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <span class="hx-q" data-typer data-words="compress pdf|remove background|passport photo|loan calculator|json formatter|sign pdf">Try “compress pdf”</span>
-      <kbd aria-hidden="true">/</kbd>
-      <span class="hx-go" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-    </button>
+    <div class="hx-srow">
+      <button type="button" class="hx-search" data-search-open aria-label="Search tools (/)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="hx-q" data-typer data-words="compress pdf|remove background|passport photo|loan calculator|json formatter|sign pdf">Try “compress pdf”</span>
+        <kbd aria-hidden="true">/</kbd>
+        <span class="hx-go" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+      <a class="hx-chatbtn" href="<?= e(lurl('/chat')) ?>" aria-label="<?= e(t('Talk to a stranger')) ?>" title="<?= e(t('Talk to a stranger')) ?>"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="3"/></svg><span><?= e(t('Chat')) ?></span><i aria-hidden="true"></i></a>
+    </div>
     <div class="hx-stats"><span><b><?= $allN ?></b> tools</span><span><b><?= count(langs()) ?></b> languages</span><span class="hx-lock"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Runs on your device</span></span></div>
     <div class="ah-suggest" data-drop-out hidden aria-live="polite"></div>
   </div>
