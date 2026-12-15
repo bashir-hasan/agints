@@ -22,6 +22,7 @@ $next = array_map(fn($n) => [tool_url($n), t(tools()[$n][0])], array_filter($NEX
     <?php endif; ?>
   </aside>
 </section>
+<?php $cpage = 'tool:' . $slug; include APP . '/views/_comments.php'; ?>
 <section class="wrap" style="padding-bottom:60px">
   <h2 style="font-size:1.4rem">More tools</h2>
   <div class="tgrid">

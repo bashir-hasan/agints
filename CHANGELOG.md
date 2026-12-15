@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.46.0 – 2026-12-15
+- Comments under every tool and blog post. Sort by Top or Latest; 5 show at first, with "Show more comments". Anyone can reply to any comment (replies to a reply are addressed with @name). Like, report, and admins can pin a comment to the top (from the page or from Admin).
+- Live checks while typing: kind words, no links or spam, no shouting, no repeats. The server runs the same checks plus a hidden bot field, a signed form timer, duplicate detection and a rate limit (3 a minute, 20 a day).
+- Unkind words: a built-in list of 2,559 abusive and vulgar words in 27 languages (LDNOOBW, CC BY 4.0) plus the admin's own words, with an allow list. It stays on the server; matching sees through tricks like "1diot", "i.d.i.o.t" and "fuuuck".
+- Admin → Comments: review queue with Approve, Delete, Block and Pin, filter chips by reason, live and removed lists, rule switches and word lists. The sidebar shows how many comments are waiting.
+- Three reports from different visitors hide a comment until it is reviewed.
+- Privacy page: new Comments section. About page: credit for the word list. Database version 15.
+
 ## 3.45.0 – 2026-12-15
 - New /rates page: Bitcoin and the 15 largest stablecoins (refreshed every 10 minutes from CoinGecko) and 160+ world currencies (daily, from ExchangeRate-API), with a converter, a "show prices in" currency picker, search and 24h/daily change.
 - Live crypto switch (off by default): BTC and stablecoins update every second from Binance's public price feed. A note explains that the browser connects to Binance while it is on.

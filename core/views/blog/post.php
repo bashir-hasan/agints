@@ -13,3 +13,4 @@ if (!$tool && $p['tool'] && isset(kit_tools()[$p['tool']])) { $kt = kit_tools()[
   <?php if ($related): ?><h2 style="margin-top:36px;font-size:1.3rem">More guides</h2>
   <ul class="related" translate="no"><?php foreach ($related as $r): ?><li><a href="/blog/<?= e($r['slug']) ?>"><?= e($r['title']) ?></a></li><?php endforeach; ?></ul><?php endif; ?>
 </div></article>
+<?php $cpage = 'blog:' . $p['slug']; include APP . '/views/_comments.php'; ?>

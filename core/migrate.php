@@ -2,7 +2,7 @@
 // Schema. Runs only when a database is configured, and only does work when the version changes.
 // Files are never stored. The database holds settings, anonymous daily counts, and (from v3) optional accounts:
 // email, hashed password, plan, embed settings and a daily task count. (The v3 `brand` column is unused.)
-const DB_VERSION = 14;
+const DB_VERSION = 15;
 
 function migrate(): void
 {
@@ -123,6 +123,18 @@ function migrate(): void
     }
     if ($v < 14) { // longer names for the mini tools (and their 'd:' done counters)
         try { db()->exec("ALTER TABLE stats MODIFY agent VARCHAR(64) NOT NULL"); } catch (PDOException $e) {}
+    }
+    if ($v < 15) {
+        // Comments under tools and blog posts (public). k is the one-way daily code from ip_key(), used for limits, likes and reports.
+        db()->exec("CREATE TABLE IF NOT EXISTS comments (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY, page VARCHAR(90) NOT NULL, parent_id INT UNSIGNED NULL, reply_to VARCHAR(40) NULL,
+            user_id INT UNSIGNED NULL, name VARCHAR(40) NOT NULL, body TEXT NOT NULL, status VARCHAR(10) NOT NULL DEFAULT 'live',
+            flags VARCHAR(120) NOT NULL DEFAULT '', k CHAR(64) NOT NULL, likes INT NOT NULL DEFAULT 0, reports INT NOT NULL DEFAULT 0,
+            pinned TINYINT(1) NOT NULL DEFAULT 0, lang VARCHAR(5) NOT NULL DEFAULT 'en', created_at DATETIME NOT NULL,
+            INDEX (page, status), INDEX (status, created_at), INDEX (k, created_at), INDEX (parent_id)
+        ) $t");
+        db()->exec("CREATE TABLE IF NOT EXISTS comment_votes (comment_id INT UNSIGNED NOT NULL, k CHAR(64) NOT NULL, kind CHAR(1) NOT NULL, PRIMARY KEY (comment_id, k, kind)) $t");
+        db()->exec("CREATE TABLE IF NOT EXISTS comment_blocks (k CHAR(64) PRIMARY KEY, until DATETIME NOT NULL) $t");
     }
     q("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);
 }

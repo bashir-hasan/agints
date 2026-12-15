@@ -45,6 +45,7 @@
 <tr><td><a href="https://polyhaven.com" rel="noopener">Poly Haven</a></td><td>Scanned textures, models and HDR skies in the 3D games and Lab</td><td>CC0</td></tr>
 <tr><td><a href="https://github.com/Instrument/instrument-serif" rel="noopener">Instrument Serif</a></td><td>The italic display font on the home page</td><td>SIL Open Font License 1.1</td></tr>
 <tr><td><a href="https://simpleicons.org" rel="noopener">Simple Icons</a></td><td>Social media icons in the share bar</td><td>CC0</td></tr>
+<tr><td><a href="https://github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words" rel="noopener">List of Dirty, Naughty, Obscene, and Otherwise Bad Words</a> (Shutterstock and contributors)</td><td>Words that keep comments kind (changed: languages merged, very short entries removed)</td><td>CC BY 4.0</td></tr>
   </table>
   <p>Read aloud uses the speech voices built into your browser. Agints was designed and built by its founder with the help of AI coding assistants (Anthropic's Claude), and every tool was tested before release. The full source is public on <a href="https://github.com/bashir-hasan/agints" rel="noopener">GitHub</a>.</p>
 

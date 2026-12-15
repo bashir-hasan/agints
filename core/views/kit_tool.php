@@ -51,6 +51,7 @@ $tip = ['img' => t('Big photos take a moment longer. They still never leave this
     <ul><li><?= e(t('Processed on this device only')) ?></li><li><?= e(t('Never uploaded or stored')) ?></li><li><?= e(t('Works offline once loaded')) ?></li><li><?= e(t('Only the tool name is counted')) ?></li></ul>
   </aside>
 </section>
+<?php $cpage = 'tool:' . $kslug; include APP . '/views/_comments.php'; ?>
 <?php if ($related): ?>
 <section class="wrap kx kx-rel" style="padding-bottom:60px">
   <h2 class="kh"><?= e(t('Related tools')) ?></h2>

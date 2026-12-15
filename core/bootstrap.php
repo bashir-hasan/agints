@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '3.45.0';
+const APP_VERSION = '3.46.0';
 const GA4_DEFAULT = 'G-Q71LXWR4Y3'; // Agints.tech Google Analytics 4 property
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
@@ -101,6 +101,7 @@ function admin_icon(string $k): string
         'chart' => '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>',
         'users' => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 14.8c1.7.7 2.7 2.4 3 5.2"/>',
         'block' => '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
+        'chat' => '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7"/><path d="M8.5 14h4.5"/>',
         'blog' => '<path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7"/><path d="M8.5 16.5h5"/>',
         'cog' => '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
         'pulse' => '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
@@ -124,15 +125,16 @@ function admin_shell(string $content): string
     $on = [
         'dash' => $path === '/admin', 'an' => $path === '/admin/analytics', 'goo' => str_starts_with($path, '/admin/google'),
         'users' => str_starts_with($path, '/admin/users') && !$blk, 'blk' => $blk,
-        'blog' => str_starts_with($path, '/admin/blog'), 'set' => $path === '/admin/settings',
+        'blog' => str_starts_with($path, '/admin/blog'), 'set' => $path === '/admin/settings', 'cmt' => str_starts_with($path, '/admin/comments'),
     ];
     $groups = [
         'Overview' => [['/admin', 'Dashboard', 'home', $on['dash']], ['/admin/analytics', 'Analytics', 'chart', $on['an']], ['/admin/google', 'Google data', 'google', $on['goo']]],
         'People' => [['/admin/users', 'Users', 'users', $on['users']], ['/admin/users?blocked=1', 'Blocked', 'block', $on['blk']]],
-        'Manage' => [['/admin/blog', 'Blog', 'blog', $on['blog']], ['/admin/settings', 'Settings', 'cog', $on['set']]],
+        'Manage' => [['/admin/blog', 'Blog', 'blog', $on['blog']], ['/admin/comments', 'Comments', 'chat', $on['cmt']], ['/admin/settings', 'Settings', 'cog', $on['set']]],
         'Shortcuts' => [['/stats', 'Public usage', 'pulse', false], ['/', 'Back to site', 'site', false], ['/account', 'My account', 'me', false]],
     ];
-    $link = fn($href, $label, $ic, $active) => '<a href="' . e($href) . '" title="' . e($label) . '"' . ($active ? ' class="on" aria-current="page"' : '') . '>' . admin_icon($ic) . '<span>' . e($label) . '</span></a>';
+    $held = cmt_held_count();
+    $link = fn($href, $label, $ic, $active) => '<a href="' . e($href) . '" title="' . e($label) . '"' . ($active ? ' class="on" aria-current="page"' : '') . '>' . admin_icon($ic) . '<span>' . e($label) . '</span>' . ($ic === 'chat' && $held ? '<b class="adm-badge" aria-label="' . $held . ' waiting">' . $held . '</b>' : '') . '</a>';
     $u = current_user() ?: [];
     $name = trim((string)($u['name'] ?? '')) ?: 'Admin';
     $mail = !empty($u['demo']) ? 'Demo account' : (string)($u['email'] ?? '');
@@ -276,4 +278,5 @@ require APP . '/admin_blog.php';
 require APP . '/google.php';
 require APP . '/lab.php';
 require APP . '/rates.php';
+require APP . '/comments.php';
 if (db_on()) { try { migrate(); } catch (Throwable $e) { error_log('agints migrate: ' . $e->getMessage()); } }
