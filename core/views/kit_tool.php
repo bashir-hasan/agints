@@ -22,16 +22,21 @@ $ld = [['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' =
 <section class="page kitpage"><div class="wrap">
   <nav class="crumbs small" aria-label="<?= e(t('Breadcrumb')) ?>"><a href="<?= e(lurl('/tools')) ?>"><?= e(t('All tools')) ?></a> › <a href="<?= e(lurl('/tools/c/' . $cat)) ?>"><?= e(t($cats[$cat][0])) ?></a></nav>
   <div class="kit-head">
+    <span class="kx-glyph k-<?= e($cat) ?> kt-ic" aria-hidden="true"><?= e($cats[$cat][1]) ?></span>
     <h1><?= e(t($name)) ?></h1>
     <button type="button" class="favbtn" data-fav="<?= e($kslug) ?>" aria-pressed="false" aria-label="<?= e(t('Add to favourites')) ?>" title="<?= e(t('Add to favourites')) ?>">☆</button>
   </div>
   <p class="muted kit-blurb"><?= e(t($blurb)) ?></p>
-  <p class="kit-trust small"><span>🔒 <?= e(t('Runs on your device')) ?></span><span>⚡ <?= e(t('No upload')) ?></span><span>✓ <?= e(t('Free, no sign-up')) ?></span></p>
+  <p class="kit-trust small"><span class="kt-ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><?= e(t('Runs on your device')) ?></span><span><?= e(t('No upload')) ?></span><span><?= e(t('Free, no sign-up')) ?></span></p>
   <div class="card kit" data-kit data-slug="<?= e($kslug) ?>" data-kind="<?= e($kind0) ?>"
     data-cfg="<?= e(json_encode((isset($cfg['two']) ? ['two' => array_map('t', $cfg['two'])] : []) + $cfg + ['labels' => array_map(fn($op) => t($op['label']), $cfg['opts'] ?? []), 'optlabels' => array_map(fn($op) => array_map('t', $op['opts'] ?? []), $cfg['opts'] ?? [])], JSON_UNESCAPED_UNICODE)) ?>"
     data-ui="<?= e(json_encode(kit_ui_strings(), JSON_UNESCAPED_UNICODE)) ?>">
     <noscript><p><?= e(t('This tool needs JavaScript, because it works inside your browser.')) ?></p></noscript>
   </div>
+<?php $tipK = in_array($kind, ['img', 'pdf'], true) ? $kind : ($isForm ? 'form' : 'text');
+$tip = ['img' => t('Big photos take a moment longer. They still never leave this device.'), 'pdf' => t('Your PDF is read right here. Turn on airplane mode and it still works.'),
+  'form' => t('Change any number and the answer updates straight away.'), 'text' => t('The result updates as you type. Press Copy to grab it.')][$tipK]; ?>
+<?php $next = array_map(fn($r) => [lurl('/tools/' . $r), t($tools[$r][0])], array_slice($related ?? [], 0, 2)); include APP . '/views/tools/_aggie.php'; ?>
 </div></section>
 <section class="wrap section kit-info">
   <div>
@@ -46,10 +51,10 @@ $ld = [['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' =
   </aside>
 </section>
 <?php if ($related): ?>
-<section class="wrap" style="padding-bottom:60px">
-  <h2 style="font-size:1.3rem"><?= e(t('Related tools')) ?></h2>
+<section class="wrap kx kx-rel" style="padding-bottom:60px">
+  <h2 class="kh"><?= e(t('Related tools')) ?></h2>
   <div class="kgrid">
-    <?php foreach ($related as $r): ?><a class="kcard" href="<?= e(lurl('/tools/' . $r)) ?>"><b><?= e(t($tools[$r][0])) ?></b><span><?= e(t($tools[$r][1])) ?></span></a><?php endforeach; ?>
+    <?php foreach ($related as $r): $rc = $tools[$r][4] ?? $cat; ?><a class="kcard" href="<?= e(lurl('/tools/' . $r)) ?>"><span class="kic k-<?= e($rc) ?>" aria-hidden="true"><?= e($cats[$rc][1] ?? '★') ?></span><b><?= e(t($tools[$r][0])) ?></b><span class="kd"><?= e(t($tools[$r][1])) ?></span><span class="kgo"><?= e(t('Open')) ?> →</span></a><?php endforeach; ?>
   </div>
   <p style="margin-top:16px"><a class="btn sm ghost" href="<?= e(lurl('/tools/c/' . $cat)) ?>"><?= e(t('All {cat} tools', ['cat' => t($cats[$cat][0])])) ?> →</a></p>
 </section>

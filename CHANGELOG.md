@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.39.0 (15 December 2026)
+
+- Liquid menu: on computers, a glass drop slides to whichever menu link you point at. Its front edge moves first and the back catches up, so it stretches like liquid, with a light that follows your mouse and a faint rainbow rim. It returns to the page you're on when you move away, and follows the keyboard too.
+- New look for every tool page, all 546 of them: the category icon beside the title, glass "Runs on your device" chips, a softly animated drop area, a shimmering progress bar, results that slide in, highlighted first result, and questions that open smoothly.
+- Aggie's tip under each tool, with a useful tip and links to the next tools people usually need (for example, Compress PDF → Sign the PDF).
+- Related tools use the new card design.
+
 ## 3.38.0 (15 December 2026)
 
 - Liquid glass look. The header, buttons, search boxes, category chips and the phone tab bar are now frosted glass. A soft light follows your mouse across a button, a thin rainbow rim catches the light at the edge, and buttons squish and spring back when pressed.

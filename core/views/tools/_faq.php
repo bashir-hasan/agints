@@ -1,4 +1,11 @@
-<?php [$tname, , , , $tblurb] = tools()[$slug]; $guides = array_filter(blog_posts(), fn($p) => $p['tool'] === $slug); ?>
+<?php [$tname, , , , $tblurb] = tools()[$slug]; $guides = array_filter(blog_posts(), fn($p) => $p['tool'] === $slug);
+$TIPS = ['compress-pdf' => 'Job and government portals often cap files at 2 MB. Pick “Under 2 MB” and you’re safe.', 'remove-background' => 'Photos with a plain wall behind you give the cleanest edges.',
+  'passport-photo' => 'Face the camera in even light, with no shadow behind you.', 'sign-pdf' => 'Draw your signature once and it’s saved in this browser for next time.',
+  'beam' => 'Keep both screens open until the transfer finishes.', 'resume' => 'Your CV saves in this browser as you type, so you can come back later.'];
+$tip = t($TIPS[$slug] ?? 'Your file never leaves this device. Turn on airplane mode and it still works.');
+$NEXT = ['compress-pdf' => ['sign-pdf', 'organize-pdf'], 'sign-pdf' => ['compress-pdf', 'protect-pdf'], 'remove-background' => ['passport-photo', 'compress-image'], 'passport-photo' => ['remove-background', 'compress-image'], 'pdf-to-word' => ['compress-pdf', 'ocr'], 'jpg-to-pdf' => ['compress-pdf', 'sign-pdf']];
+$next = array_map(fn($n) => [tool_url($n), t(tools()[$n][0])], array_filter($NEXT[$slug] ?? [], fn($n) => isset(tools()[$n]))); ?>
+<div class="wrap"><?php include APP . '/views/tools/_aggie.php'; ?></div>
 <section class="wrap tool-faq section">
   <div>
     <h2>Questions about <?= e($tname) ?></h2>
