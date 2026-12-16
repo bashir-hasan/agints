@@ -197,7 +197,7 @@ function chat_state(array $me, int $after): array
             // Messages that came through our server: hand them over, then delete them straight away.
             $rows = all("SELECT * FROM chat_msgs WHERE room = ? AND (side IS NULL OR side <> ?) ORDER BY id LIMIT 200", [$r['id'], $mySide]);
             if ($rows) q('DELETE FROM chat_msgs WHERE id IN (' . implode(',', array_map(fn($m) => (int)$m['id'], $rows)) . ')');
-            $out['msgs'] = array_map(fn($m) => ['id' => (int)$m['id'], 'seen' => $m['kind'] === 'seen' ? (int)$m['body'] : null, 'sys' => $m['kind'] === 'sys', 'sticker' => $m['kind'] === 'sticker' ? $m['body'] : null,
+            $out['msgs'] = array_map(fn($m) => ['id' => (int)$m['id'], 'seen' => $m['kind'] === 'seen' ? (int)$m['body'] : null, 'react' => $m['kind'] === 'react' ? json_decode($m['body'], true) : null, 'sys' => $m['kind'] === 'sys', 'sticker' => $m['kind'] === 'sticker' ? $m['body'] : null,
                 'text' => $m['kind'] === 'sticker' ? '' : $m['body'], 'at' => gmdate('c', strtotime($m['at'] . ' UTC'))], $rows);
             // Hand-shake notes for the direct connection, also deleted once read.
             $sig = all('SELECT id, body FROM chat_signals WHERE room = ? AND to_side = ? ORDER BY id LIMIT 50', [$r['id'], $mySide]);
@@ -255,6 +255,13 @@ function api_chat_send(): void
     // Slow down floods: at most about 6 messages a second and 40 a minute.
     $r = one("SELECT TIMESTAMPDIFF(MICROSECOND, last_msg, UTC_TIMESTAMP(3)) gap, IF(win_start > UTC_TIMESTAMP() - INTERVAL 1 MINUTE, win_n, 0) n FROM chat_peers WHERE sid = ?", [$me['sid']]);
     if (($r['gap'] !== null && (int)$r['gap'] < 150000) || (int)$r['n'] >= 40) json_out(['error' => 'rate', 'msg' => 'Slow down a little.'], 429);
+    if (isset($in['react']) && is_array($in['react'])) {
+        $rx = $in['react']; $e = (string)($rx['e'] ?? '');
+        if (!in_array($e, ['', '👍', '❤️', '😂', '😮', '😢', '😡'], true) || !in_array($rx['to'] ?? '', ['you', 'me'], true)) json_out(['error' => 'react'], 422);
+        q("INSERT INTO chat_msgs (room, side, name, body, kind, at) VALUES (?, ?, '', ?, 'react', UTC_TIMESTAMP(3))", [$me['room'], $me['side'], json_encode(['to' => $rx['to'], 'n' => max(0, min(100000, (int)($rx['n'] ?? 0))), 'e' => $e], JSON_UNESCAPED_UNICODE)]);
+        q("UPDATE chat_peers SET last_msg = UTC_TIMESTAMP(3), win_n = IF(win_start > UTC_TIMESTAMP() - INTERVAL 1 MINUTE, win_n + 1, 1), win_start = IF(win_start > UTC_TIMESTAMP() - INTERVAL 1 MINUTE, win_start, UTC_TIMESTAMP()) WHERE sid = ?", [$me['sid']]);
+        json_out(['ok' => true]);
+    }
     $sticker = (string)($in['sticker'] ?? '');
     if ($sticker !== '') {
         if (!in_array($sticker, CHAT_STICKERS, true)) json_out(['error' => 'sticker'], 422);

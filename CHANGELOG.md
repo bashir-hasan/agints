@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.56.0 – 2026-12-16
+- Talk to a stranger: react to any message, yours or theirs, with 👍 ❤️ 😂 😮 😢 😡. Tap or click a message to open the reaction bar (on a computer there's also a small ☺ button on hover, and arrow keys work); double-click or double-tap for a quick ❤️. Tap the same emoji again to remove it. Each person gets one reaction per message, and both reactions show under the bubble for both people. Works on a direct connection and with Hide my IP.
+
 ## 3.55.0 – 2026-12-16
 - Talk to a stranger: "Sent" and "Seen" receipts. Your newest message shows "✓ Sent", and turns into a green "✓✓ Seen" once the stranger has the chat open on screen (not just in a background tab). Works for both people, on a direct connection and with Hide my IP. When the chat goes through our server, only the newest receipt is kept and it's deleted as soon as it's delivered.
 
