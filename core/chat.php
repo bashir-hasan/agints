@@ -327,7 +327,7 @@ function api_chat_block(): void
 function page_chat(): void
 {
     if (!chat_on()) { http_response_code(404); render('error', ['title' => 'Not found', 'code' => 404]); return; }
-    render('chat', ['title' => 'Talk to a stranger: free anonymous text chat', 'desc' => 'Chat with one random stranger. Text only, no signup, any language. Messages go browser to browser and are never saved. 18+ only.', 'bodyClass' => 'chatpage', 'scripts' => [['/assets/js/chatfit.js', false], ['/assets/js/chat.js', false]]]);
+    render('chat', ['title' => 'Talk to a stranger: free anonymous text and voice chat', 'desc' => 'Chat with one random stranger by text or voice call, with an optional voice changer. No signup, any language. Browser to browser, never saved. 18+ only.', 'bodyClass' => 'chatpage', 'scripts' => [['/assets/js/chatfit.js', false], ['/assets/js/chat.js', false]]]);
 }
 function chat_report_count(): int { try { return chat_on() ? (int)val("SELECT COUNT(*) FROM chat_reports WHERE status = 'open'") : 0; } catch (Throwable $e) { return 0; } }
 function page_admin_chat(): void

@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.53.1 – 2026-12-16
+- Talk to a stranger: the page no longer says "Text only". The intro, page title and search description now mention text and voice calls (with the optional voice changer), in all 9 languages.
+
 ## 3.53.0 – 2026-12-16
 - Talk to a stranger: voice calls can be switched off. "Allow voice calls" on the start screen (remembered in your browser) and "Voice calls: on/off" in the chat menu. When it's off nobody can call you and your call button is hidden.
 - New "Block calls from this stranger" in the chat menu: ends any call and stops that person calling you, while the text chat carries on. "Allow calls from this stranger" undoes it. Every new chat starts with calls allowed again.
