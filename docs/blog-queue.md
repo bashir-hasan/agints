@@ -18,46 +18,41 @@ Five guides a day, taken from the top of "Next up". Move each one to "Done" with
 
 ## Next up
 
-1. word-counter: How many words is a page, an essay or a 5-minute speech?
-2. age-calculator: How to work out your exact age in years, months and days
-3. percentage-calculator: How to calculate a percentage (with everyday examples)
-4. scanner: How to scan documents with your phone so they look like real scans
-5. protect-pdf: How to password-protect a PDF before you email it
-6. unlock-pdf: How to remove the password from a bank statement or payslip PDF
-7. pdf-to-jpg: How to turn PDF pages into JPG images
-8. webp-to-jpg: What is a WebP file and how to convert it to JPG
-9. crop-image: How to crop a photo to an exact size or ratio
-10. json-formatter: What is JSON and how to format and check it
-11. vat-calculator: How to add or remove VAT or GST from a price
-12. compound-interest-calculator: How compound interest works, with real numbers
-13. discount-calculator: How to work out a discount and the final price
-14. pomodoro-timer: The Pomodoro technique: does a 25-minute timer really help?
-15. countdown-timer: Simple ways to use a countdown timer for study, cooking and meetings
-16. case-converter: Title case, sentence case and when to use each
-17. character-counter: Character limits for posts, bios, titles and meta descriptions
-18. date-difference-calculator: How to count the days between two dates
-19. working-days-calculator: How to count working days, excluding weekends and holidays
-20. time-zone-converter: How to schedule a meeting across time zones without mistakes
-21. uuid-generator: What is a UUID, and v4 vs v7 explained
-22. hash-generator: What a hash is: MD5, SHA-1 and SHA-256 in plain words
-23. base64-encode: What Base64 is and when to use it
-24. contrast-checker: How to check colour contrast for accessibility (WCAG)
-25. favicon-generator: How to make a favicon for your website
-26. markdown-to-html: Markdown basics and how to turn it into HTML
-27. csv-to-json: How to convert CSV to JSON (and back)
-28. voice-recorder: How to record your voice online for free
-29. screen-recorder: How to record your screen without installing anything
-30. beam: How to send files from your phone to your computer without a cable
-31. signature-from-photo: How to make a clean digital signature from a photo
-32. page-numbers: How to add page numbers to a PDF
-33. hidden-data: What hidden data your files carry, and how to remove it
-34. percentage-change-calculator: How to calculate percentage increase and decrease
-35. gpa-calculator: How to calculate your GPA on a 4.0 scale
-36. tip-calculator: How much to tip, and how to split a bill fairly
-37. reading-time: How reading time is estimated, and why it matters for writers
-38. salary-converter: How to compare hourly, monthly and yearly pay
-39. unix-timestamp-converter: What a Unix timestamp is and how to convert it
-40. color-converter: HEX, RGB and HSL colours explained
+1. unlock-pdf: How to remove the password from a bank statement or payslip PDF
+2. pdf-to-jpg: How to turn PDF pages into JPG images
+3. webp-to-jpg: What is a WebP file and how to convert it to JPG
+4. crop-image: How to crop a photo to an exact size or ratio
+5. json-formatter: What is JSON and how to format and check it
+6. vat-calculator: How to add or remove VAT or GST from a price
+7. compound-interest-calculator: How compound interest works, with real numbers
+8. discount-calculator: How to work out a discount and the final price
+9. pomodoro-timer: The Pomodoro technique: does a 25-minute timer really help?
+10. countdown-timer: Simple ways to use a countdown timer for study, cooking and meetings
+11. case-converter: Title case, sentence case and when to use each
+12. character-counter: Character limits for posts, bios, titles and meta descriptions
+13. date-difference-calculator: How to count the days between two dates
+14. working-days-calculator: How to count working days, excluding weekends and holidays
+15. time-zone-converter: How to schedule a meeting across time zones without mistakes
+16. uuid-generator: What is a UUID, and v4 vs v7 explained
+17. hash-generator: What a hash is: MD5, SHA-1 and SHA-256 in plain words
+18. base64-encode: What Base64 is and when to use it
+19. contrast-checker: How to check colour contrast for accessibility (WCAG)
+20. favicon-generator: How to make a favicon for your website
+21. markdown-to-html: Markdown basics and how to turn it into HTML
+22. csv-to-json: How to convert CSV to JSON (and back)
+23. voice-recorder: How to record your voice online for free
+24. screen-recorder: How to record your screen without installing anything
+25. beam: How to send files from your phone to your computer without a cable
+26. signature-from-photo: How to make a clean digital signature from a photo
+27. page-numbers: How to add page numbers to a PDF
+28. hidden-data: What hidden data your files carry, and how to remove it
+29. percentage-change-calculator: How to calculate percentage increase and decrease
+30. gpa-calculator: How to calculate your GPA on a 4.0 scale
+31. tip-calculator: How much to tip, and how to split a bill fairly
+32. reading-time: How reading time is estimated, and why it matters for writers
+33. salary-converter: How to compare hourly, monthly and yearly pay
+34. unix-timestamp-converter: What a Unix timestamp is and how to convert it
+35. color-converter: HEX, RGB and HSL colours explained
 
 ## Done
 
@@ -66,3 +61,8 @@ Five guides a day, taken from the top of "Next up". Move each one to "Done" with
 - 23-remove-background-from-photo-free.md (remove-background), 15 December 2026
 - 24-convert-pdf-to-word-editable.md (pdf-to-word), 15 December 2026
 - 25-convert-jpg-photos-to-pdf.md (jpg-to-pdf), 15 December 2026
+- 26-how-many-words-is-a-page.md (word-counter), 16 December 2026
+- 27-work-out-exact-age.md (age-calculator), 16 December 2026
+- 28-how-to-calculate-a-percentage.md (percentage-calculator), 16 December 2026
+- 29-scan-documents-with-your-phone.md (scanner), 16 December 2026
+- 30-password-protect-pdf-before-email.md (protect-pdf), 16 December 2026

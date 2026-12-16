@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2026-12-16)
+- New blog guides: “How many words is a page, an essay or a 5-minute speech?”, “How to work out your exact age in years, months and days”, “How to calculate a percentage (with everyday examples)”, “How to scan documents with your phone so they look like real scans” and “How to password-protect a PDF before you email it”.
+
 ## 3.52.3 – 2026-12-16
 - Fix (phones): on the home page a long search example such as “remove background” made the search box grow and pushed the Chat button off the right edge. The box now keeps to its space and long examples end with “…”. The “/” key hint is hidden on phones and tablets.
 
