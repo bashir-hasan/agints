@@ -2616,3 +2616,5 @@ html[data-theme=dark] .chx-retry{color:#ff8a66}
 .cturn-f{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
 .cturn-f label{display:flex;flex-direction:column;gap:4px}.cturn-f input{min-height:42px}
 @media (max-width:700px){.cturn-f{grid-template-columns:1fr}}
+/* 3.60 blog post views */
+.pv{white-space:nowrap}.pv b{font-weight:600;font-variant-numeric:tabular-nums}

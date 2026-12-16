@@ -78,6 +78,7 @@ $routes = [
     ['GET', '/chat/u/([A-Za-z0-9_-]{8,24})', 'page_pc_dm'],
     ['POST', '/api/pc/([a-z]+)', 'api_pc'],
     ['POST', '/api/live', 'api_live'],
+    ['POST', '/api/view', 'api_post_view'],
     ['POST', '/api/room/join', 'api_room_join'],
     ['POST', '/api/room/poll', 'api_room_poll'],
     ['POST', '/api/room/send', 'api_room_send'],

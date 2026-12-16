@@ -32,4 +32,20 @@
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - last > 10000) { clearTimeout(timer); timer = setTimeout(ping, 1500); } });
   timer = setTimeout(ping, 3000);
+
+  // Blog post views: counted once the post has been on screen for 5 seconds (once per browser per post per day).
+  var pv = document.querySelector('[data-post-views]');
+  if (pv && count) {
+    var shown = 0, sent = false, tick = null;
+    var step = function () {
+      if (sent) return;
+      if (!document.hidden) shown += 1;
+      if (shown >= 5) {
+        sent = true; clearInterval(tick);
+        fetch('/api/view', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ slug: pv.dataset.postViews, id: id }) })
+          .then(function (r) { return r.json(); }).then(function (j) { if (j && j.views != null) { var n = pv.querySelector('[data-pv-n]'); if (n) n.textContent = nf.format(j.views); } }).catch(function () {});
+      }
+    };
+    tick = setInterval(step, 1000);
+  }
 })();

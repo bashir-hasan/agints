@@ -2,7 +2,7 @@
 // Schema. Runs only when a database is configured, and only does work when the version changes.
 // Files are never stored. The database holds settings, anonymous daily counts, and (from v3) optional accounts:
 // email, hashed password, plan, embed settings and a daily task count. (The v3 `brand` column is unused.)
-const DB_VERSION = 18;
+const DB_VERSION = 19;
 
 function migrate(): void
 {
@@ -184,6 +184,12 @@ function migrate(): void
         $t = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
         db()->exec("CREATE TABLE IF NOT EXISTS site_visitors (vid CHAR(40) PRIMARY KEY, first_day DATE NOT NULL, last_seen DATETIME NOT NULL, KEY (last_seen)) $t");
         db()->exec("CREATE TABLE IF NOT EXISTS site_newvis (ipk CHAR(64) NOT NULL, day DATE NOT NULL, n INT NOT NULL DEFAULT 0, PRIMARY KEY (ipk, day)) $t");
+    }
+    if ($v < 19) {
+        // Blog post views: a total per post, plus which browsers (salted hash) were counted today, so a reload doesn't count twice.
+        $t = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+        db()->exec("CREATE TABLE IF NOT EXISTS post_views (slug VARCHAR(190) PRIMARY KEY, views INT UNSIGNED NOT NULL DEFAULT 0, last_at DATETIME NULL) $t");
+        db()->exec("CREATE TABLE IF NOT EXISTS post_view_seen (slug VARCHAR(190) NOT NULL, vid CHAR(40) NOT NULL, day DATE NOT NULL, PRIMARY KEY (slug, vid, day), KEY (day)) $t");
     }
     q("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);
 }

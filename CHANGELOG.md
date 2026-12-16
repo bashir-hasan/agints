@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.60.0 – 2026-12-16
+- Blog: every post shows its real view count to everyone, no login needed ("👁 1,234 views" next to the date and reading time), and the blog list shows it on each card. Admin → Blog has a new Views column.
+- A view counts when a real browser has had the post on screen for 5 seconds, once per browser per post per day, so reloads don't inflate it. Crawlers, link previews and automated browsers aren't counted, nor are people who declined analytics. Only a salted hash of the browser's random ID is kept, for 2 days. Counting starts today, from 0.
+
 ## 3.59.1 – 2026-12-16
 - Talk to a stranger: the chat header now tells you which path a chat took: "⚡ Direct · nothing saved" or "🔁 Relayed by Cloudflare · encrypted, nothing saved" when the TURN relay had to carry it.
 

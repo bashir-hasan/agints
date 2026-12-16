@@ -8,7 +8,7 @@
     <article class="card post-card">
       <div translate="no"><h2><a href="/blog/<?= e($p['slug']) ?>"><?= e($p['title']) ?></a></h2>
       <p class="muted"><?= e($p['description']) ?></p></div>
-      <p class="small muted"><time translate="no" datetime="<?= e($p['date']) ?>"><?= e(date('j F Y', strtotime($p['date']))) ?></time> · <span><?= reading_minutes($p['body']) ?> min read</span></p>
+      <p class="small muted"><time translate="no" datetime="<?= e($p['date']) ?>"><?= e(date('j F Y', strtotime($p['date']))) ?></time> · <span><?= reading_minutes($p['body']) ?> min read</span> · <span class="pv"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> <?= number_format(post_views($p['slug'])) ?> <?= e(t('views')) ?></span></p>
     </article>
     <?php endforeach; ?>
   </div>

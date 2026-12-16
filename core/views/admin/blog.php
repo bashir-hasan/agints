@@ -5,11 +5,12 @@
   </div>
   <?php require APP . '/views/admin/_nav.php'; ?>
   <div class="panel"><div class="tbl-wrap"><table class="tbl">
-    <tr><th>Post</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+    <tr><th>Post</th><th>Date</th><th>Views</th><th>Status</th><th>Actions</th></tr>
     <?php foreach ($rows as $r): $live = $r['status'] === 'published' && $r['date'] <= $today; ?>
     <tr>
       <td><a href="/admin/blog/edit?slug=<?= e(rawurlencode($r['slug'])) ?>"><strong><?= e($r['title']) ?></strong></a><br><span class="small muted">/blog/<?= e($r['slug']) ?> · <?= e(['original' => 'came with the site', 'edited' => 'edited', 'new' => 'written in admin'][$r['kind']]) ?></span></td>
       <td class="small"><?= e($r['date']) ?></td>
+      <td class="small" style="font-variant-numeric:tabular-nums"><?= number_format(post_views($r['slug'])) ?></td>
       <td><?= $r['status'] === 'published' ? ($live ? '<span class="pill pro">Live</span>' : '<span class="pill">Scheduled</span>') : ($r['status'] === 'draft' ? '<span class="pill">Draft</span>' : '<span class="pill" style="background:#f3d9d2">Hidden</span>') ?></td>
       <td><div class="sbtns" style="gap:6px">
         <a class="btn sm ghost" href="/admin/blog/edit?slug=<?= e(rawurlencode($r['slug'])) ?>">Edit</a>

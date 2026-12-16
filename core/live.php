@@ -55,3 +55,28 @@ function api_live(): void
     if (function_exists('chat_on') && chat_on()) { try { $out['chat'] = (int)val("SELECT COUNT(*) FROM chat_peers WHERE state IN ('wait','chat') AND seen > UTC_TIMESTAMP() - INTERVAL 20 SECOND"); } catch (Throwable $e) {} }
     json_out($out);
 }
+
+/* ---------- Blog post views ----------
+   A view counts when a real browser has had the post open on screen for 5 seconds: once per browser per post per day.
+   Crawlers, link previews and automated browsers are left out, as for the visitor counter. */
+function post_views(?string $slug = null)
+{
+    static $all = null;
+    if ($all === null) { $all = []; try { foreach (all('SELECT slug, views FROM post_views') as $r) $all[$r['slug']] = (int)$r['views']; } catch (Throwable $e) {} }
+    return $slug === null ? $all : ($all[$slug] ?? 0);
+}
+/* POST /api/view  {slug, id}  → {views} */
+function api_post_view(): void
+{
+    header('Cache-Control: no-store');
+    $in = json_decode((string)file_get_contents('php://input'), true) ?: [];
+    $slug = (string)($in['slug'] ?? ''); $id = (string)($in['id'] ?? '');
+    if (!isset(blog_posts()[$slug])) json_out(['error' => 'post'], 404);
+    if (preg_match('/^[a-f0-9]{32}$/', $id) && !live_is_bot() && cmt_same_origin()) {
+        $vid = sha1($id . '|' . cfg('secret', 'agints') . '|view');
+        $new = q('INSERT IGNORE INTO post_view_seen (slug, vid, day) VALUES (?, ?, UTC_DATE())', [$slug, $vid])->rowCount();
+        if ($new) q('INSERT INTO post_views (slug, views, last_at) VALUES (?, 1, UTC_TIMESTAMP()) ON DUPLICATE KEY UPDATE views = views + 1, last_at = UTC_TIMESTAMP()', [$slug]);
+        if (mt_rand(1, 100) === 1) q('DELETE FROM post_view_seen WHERE day < UTC_DATE() - INTERVAL 2 DAY');
+    }
+    json_out(['views' => (int)val('SELECT views FROM post_views WHERE slug = ?', [$slug])]);
+}
