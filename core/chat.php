@@ -149,7 +149,44 @@ function api_chat_hello(): void
 function chat_ice(): array
 {
     $c = json_decode((string)cfg('chat_ice', ''), true);
-    return is_array($c) && $c ? $c : [['urls' => ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302']]];
+    $ice = is_array($c) && $c ? $c : [['urls' => ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302']]];
+    // Cloudflare TURN (optional): when two browsers can't reach each other directly (common on mobile data), the
+    // still end-to-end encrypted connection is passed along by Cloudflare. It can't read it and keeps nothing.
+    $turn = turn_ice();
+    return $turn ?: $ice;
+}
+function turn_on(): bool { return cfg('cf_turn_id', '') !== '' && cfg('cf_turn_token', '') !== ''; }
+// Short-lived relay passwords from Cloudflare, shared for a few hours and renewed before they run out.
+// The API token itself never leaves the server.
+function turn_ice(bool $fresh = false): array
+{
+    if (!turn_on()) return [];
+    $cache = json_decode((string)val("SELECT v FROM settings WHERE k = 'cf_turn_cache'"), true);
+    if (!$fresh && is_array($cache) && ($cache['exp'] ?? 0) - time() > 12 * 3600 && !empty($cache['ice'])) return $cache['ice'];
+    [$ice, $err] = turn_mint();
+    if ($ice) {
+        q('REPLACE INTO settings (k, v) VALUES (?, ?)', ['cf_turn_cache', json_encode(['exp' => time() + 86400, 'at' => time(), 'ice' => $ice])]);
+        return $ice;
+    }
+    error_log('agints turn: ' . $err);
+    return is_array($cache) && ($cache['exp'] ?? 0) > time() + 600 ? ($cache['ice'] ?? []) : [];
+}
+function turn_mint(): array
+{
+    if (!function_exists('curl_init')) return [[], 'This server needs the PHP curl extension.'];
+    $c = curl_init('https://rtc.live.cloudflare.com/v1/turn/keys/' . rawurlencode((string)cfg('cf_turn_id')) . '/credentials/generate-ice-servers');
+    curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode(['ttl' => 86400]),
+        CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . cfg('cf_turn_token'), 'Content-Type: application/json']]);
+    $res = curl_exec($c); $code = (int)curl_getinfo($c, CURLINFO_RESPONSE_CODE); $cerr = curl_error($c); curl_close($c);
+    $j = json_decode((string)$res, true);
+    $list = $j['iceServers'] ?? null;
+    if ($code >= 300 || !is_array($list)) return [[], $cerr !== '' ? $cerr : 'Cloudflare answered ' . $code . ': ' . substr((string)$res, 0, 200)];
+    if (isset($list['urls'])) $list = [$list]; // older single-object shape
+    // Browsers can't use port 53, so drop those addresses to avoid slow timeouts.
+    foreach ($list as &$srv) { $u = array_values(array_filter((array)($srv['urls'] ?? []), fn($x) => !preg_match('/:53(\?|$)/', (string)$x))); $srv['urls'] = $u; }
+    unset($srv);
+    $list = array_values(array_filter($list, fn($x) => !empty($x['urls'])));
+    return [$list, ''];
 }
 // The word list, for the browser to check messages that travel directly (the server can't see those).
 function api_chat_words(): void
@@ -359,11 +396,30 @@ function page_admin_chat(): void
         'chats' => (int)val("SELECT COUNT(*) FROM chat_rooms WHERE kind = 'pair' AND started > UTC_TIMESTAMP() - INTERVAL 1 DAY"),
         'bans' => (int)val("SELECT COUNT(*) FROM chat_bans WHERE who LIKE 'd:%' AND until > UTC_TIMESTAMP()"),
     ] : [];
-    render('admin/chat', ['title' => 'Chat · Admin', 'reports' => $reports, 'tab' => $tab, 'stats' => $stats, 'on' => (bool)cfg('chat_on', true), 'me' => $me]);
+    render('admin/chat', ['title' => 'Chat · Admin', 'reports' => $reports, 'tab' => $tab, 'stats' => $stats, 'on' => (bool)cfg('chat_on', true), 'me' => $me, 'turn' => ['on' => turn_on(), 'id' => (string)cfg('cf_turn_id', ''), 'at' => (int)(json_decode((string)val("SELECT v FROM settings WHERE k = 'cf_turn_cache'"), true)['at'] ?? 0)]]);
 }
 function admin_chat_action(): void
 {
     $u = require_admin(); check_csrf(); demo_guard($u);
+    if (isset($_POST['turn'])) {
+        $do = (string)$_POST['turn'];
+        if ($do === 'save') {
+            $id = trim((string)($_POST['cf_turn_id'] ?? '')); $tok = trim((string)($_POST['cf_turn_token'] ?? ''));
+            if (!preg_match('/^[A-Za-z0-9_-]{8,80}$/', $id)) { flash('That Key ID doesn\'t look right. Copy it from Cloudflare → Realtime → TURN Server.'); redirect('/admin/chat'); }
+            cfg_save('cf_turn_id', $id); if ($tok !== '') cfg_save('cf_turn_token', $tok);
+            q("DELETE FROM settings WHERE k = 'cf_turn_cache'");
+            [$ice, $err] = turn_on() ? turn_mint() : [[], 'Add the API token too.'];
+            if ($ice) { q('REPLACE INTO settings (k, v) VALUES (?, ?)', ['cf_turn_cache', json_encode(['exp' => time() + 86400, 'at' => time(), 'ice' => $ice])]); flash('Relay is on. Cloudflare answered and new chats will use it when a direct link fails.'); }
+            else flash('Saved, but Cloudflare said no: ' . $err);
+        } elseif ($do === 'test') {
+            [$ice, $err] = turn_on() ? turn_mint() : [[], 'No key saved yet.'];
+            flash($ice ? 'Cloudflare answered. The relay works.' : 'Test failed: ' . $err);
+        } elseif ($do === 'remove') {
+            cfg_save('cf_turn_id', ''); cfg_save('cf_turn_token', ''); q("DELETE FROM settings WHERE k = 'cf_turn_cache'");
+            flash('Relay removed. Chats are direct only again.');
+        }
+        redirect('/admin/chat');
+    }
     if (isset($_POST['chat_on'])) { cfg_save('chat_on', $_POST['chat_on'] === '1'); flash($_POST['chat_on'] === '1' ? 'Chat is on.' : 'Chat is off. The page shows "not found" until you turn it back on.'); redirect('/admin/chat'); }
     $r = one('SELECT * FROM chat_reports WHERE id = ?', [(int)($_POST['id'] ?? 0)]);
     if ($r) {

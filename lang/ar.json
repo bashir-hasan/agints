@@ -2159,6 +2159,7 @@
 "If it still looks wrong, pick another encoding above.": "إن بقي النص مشوّهاً فاختر ترميزاً آخر بالأعلى.",
 "If someone is in danger, call your local emergency number.": "إذا كان أحد في خطر، اتصل برقم الطوارئ المحلي.",
 "If something is hard to use, email <a href=\"mailto:hello@agints.tech\">hello@agints.tech</a>. We reply within two working days and fix what we can.": "إذا كان شيء صعب الاستخدام، راسل <a href=\"mailto:hello@agints.tech\">hello@agints.tech</a>. نرد خلال يومي عمل ونصلح ما نستطيع.",
+"If two browsers can't connect directly, the still end-to-end encrypted connection is passed along by Cloudflare's relay (TURN) service. Cloudflare can't read the messages or hear calls and doesn't keep them.": "إذا تعذّر على متصفحين الاتصال مباشرة، يمرّر خدمة الترحيل (TURN) من Cloudflare الاتصالَ الذي يظل مشفّرًا من طرف إلى طرف. لا تستطيع Cloudflare قراءة الرسائل أو سماع المكالمات ولا تحتفظ بها.",
 "If you change your mind, you can get a full refund of any Pro or Business payment within # hours of making it. No questions asked.": "إذا غيّرت رأيك، يمكنك استرداد أي دفعة Pro أو Business كاملة خلال # ساعة من إجرائها. دون أسئلة.",
 "If you score #%": "إن حصلت على #%",
 "If you score 0%": "إن حصلت على 0%",

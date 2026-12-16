@@ -33,4 +33,18 @@ $ago = function (string $t): string { $d = time() - strtotime($t . ' UTC'); retu
     <?php endforeach; ?>
   </div>
   <p class="small muted">Bans apply to the person’s browser for the chosen time, and to their network for at most 30 minutes (many people share one network on mobile data). Saved messages are deleted when you delete a report.</p>
+  <section class="card cturn" id="relay">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+      <div><span class="eyebrow2">Relay for blocked networks (TURN)</span><h2 style="margin:4px 0 0;font-size:1.3rem"><?= $turn['on'] ? '<span class="rt-dot on" aria-hidden="true"></span> On' : 'Off' ?></h2></div>
+      <?php if ($turn['on']): ?><form method="post" action="/admin/chat/action" style="display:flex;gap:8px"><?= csrf_field() ?><button class="btn sm ghost" name="turn" value="test">Test</button><button class="btn sm ghost" name="turn" value="remove">Remove</button></form><?php endif; ?>
+    </div>
+    <p class="small muted">Many mobile networks can't connect two browsers directly, so those people can't chat. With a Cloudflare TURN key, such chats are passed along by Cloudflare. They stay end-to-end encrypted: Cloudflare can't read messages or hear calls and keeps nothing. The first 1,000 GB each month is free, then $0.05 per GB. <?= $turn['at'] ? 'Last fresh relay passwords: ' . e(gmdate('j M, H:i', $turn['at'])) . ' UTC.' : '' ?></p>
+    <ol class="small muted" style="margin:0 0 12px;padding-left:20px"><li>Sign in at dash.cloudflare.com and open <b>Realtime → TURN Server</b>.</li><li>Create a TURN key and copy its <b>Key ID</b> and <b>API token</b>.</li><li>Paste them here and press Save. We check them with Cloudflare straight away.</li></ol>
+    <form method="post" action="/admin/chat/action" class="cturn-f"><?= csrf_field() ?>
+      <label><span class="small">Key ID</span><input type="text" name="cf_turn_id" value="<?= e($turn['id']) ?>" autocomplete="off" spellcheck="false" required></label>
+      <label><span class="small">API token</span><input type="password" name="cf_turn_token" autocomplete="new-password" placeholder="<?= $turn['on'] ? 'Saved (leave empty to keep it)' : 'Paste the API token' ?>"<?= $turn['on'] ? '' : ' required' ?>></label>
+      <button class="btn sm coral" name="turn" value="save">Save</button>
+    </form>
+    <p class="small muted" style="margin-top:10px">The API token stays on the server. Browsers only get short-lived relay passwords that Cloudflare creates and that expire within a day.</p>
+  </section>
 </div>

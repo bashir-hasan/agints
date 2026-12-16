@@ -2612,3 +2612,7 @@ html[data-theme=dark] .chx-retry{color:#ff8a66}
 .chx-onl{display:inline-flex;align-items:center;gap:6px;flex:none;padding:5px 11px;border-radius:99px;background:var(--chip);border:1px solid var(--line);font-size:.8rem;color:var(--muted);white-space:nowrap}
 .chx-onl b{color:var(--ink);font-variant-numeric:tabular-nums}
 @media (max-width:420px){.chx-onl{padding:4px 8px;gap:5px}.chx-onl-l{display:none}}
+.cturn{padding:20px;border-radius:20px}
+.cturn-f{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}
+.cturn-f label{display:flex;flex-direction:column;gap:4px}.cturn-f input{min-height:42px}
+@media (max-width:700px){.cturn-f{grid-template-columns:1fr}}

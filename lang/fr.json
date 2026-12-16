@@ -2160,6 +2160,7 @@
 "If it still looks wrong, pick another encoding above.": "Si c'est encore illisible, choisissez un autre encodage ci-dessus.",
 "If someone is in danger, call your local emergency number.": "Si quelqu'un est en danger, appelez le numéro d'urgence local.",
 "If something is hard to use, email <a href=\"mailto:hello@agints.tech\">hello@agints.tech</a>. We reply within two working days and fix what we can.": "Si quelque chose est difficile à utiliser, écrivez à <a href=\"mailto:hello@agints.tech\">hello@agints.tech</a>. Nous répondons sous deux jours ouvrés et corrigeons ce que nous pouvons.",
+"If two browsers can't connect directly, the still end-to-end encrypted connection is passed along by Cloudflare's relay (TURN) service. Cloudflare can't read the messages or hear calls and doesn't keep them.": "Si deux navigateurs ne peuvent pas se connecter directement, la connexion, toujours chiffrée de bout en bout, est relayée par le service de relais (TURN) de Cloudflare. Cloudflare ne peut ni lire les messages ni écouter les appels, et ne les conserve pas.",
 "If you change your mind, you can get a full refund of any Pro or Business payment within # hours of making it. No questions asked.": "Si vous changez d'avis, vous pouvez être remboursé intégralement de tout paiement Pro ou Business dans les # heures qui suivent. Sans justification.",
 "If you score #%": "Si vous obtenez #%",
 "If you score 0%": "Si vous obtenez 0%",

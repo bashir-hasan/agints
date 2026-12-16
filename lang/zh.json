@@ -2162,6 +2162,7 @@
 "If it still looks wrong, pick another encoding above.": "如果仍是乱码，请在上方换一种编码。",
 "If someone is in danger, call your local emergency number.": "如有人身处危险，请拨打当地紧急电话。",
 "If something is hard to use, email <a href=\"mailto:hello@agints.tech\">hello@agints.tech</a>. We reply within two working days and fix what we can.": "如果有什么不好用，请发邮件到 <a href=\"mailto:hello@agints.tech\">hello@agints.tech</a>。我们会在两个工作日内回复，并尽力修复。",
+"If two browsers can't connect directly, the still end-to-end encrypted connection is passed along by Cloudflare's relay (TURN) service. Cloudflare can't read the messages or hear calls and doesn't keep them.": "如果两个浏览器无法直接连接，仍然端到端加密的连接会经由 Cloudflare 的中继（TURN）服务转发。Cloudflare 无法读取消息或收听通话，也不会保存。",
 "If you change your mind, you can get a full refund of any Pro or Business payment within # hours of making it. No questions asked.": "如果你改变主意，任何 Pro 或 Business 付款都可以在付款后 # 小时内全额退款。无需理由。",
 "If you score #%": "如果考 #%",
 "If you score 0%": "如果考 0%",

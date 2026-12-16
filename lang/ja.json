@@ -2149,6 +2149,7 @@
 "If it still looks wrong, pick another encoding above.": "まだおかしい場合は、上で別の文字コードを選んでください。",
 "If someone is in danger, call your local emergency number.": "誰かが危険な状況なら、地域の緊急番号に電話してください。",
 "If something is hard to use, email <a href=\"mailto:hello@agints.tech\">hello@agints.tech</a>. We reply within two working days and fix what we can.": "使いにくい点があれば <a href=\"mailto:hello@agints.tech\">hello@agints.tech</a> までメールしてください。2 営業日以内に返信し、できる限り改善します。",
+"If two browsers can't connect directly, the still end-to-end encrypted connection is passed along by Cloudflare's relay (TURN) service. Cloudflare can't read the messages or hear calls and doesn't keep them.": "2つのブラウザが直接つながれない場合、エンドツーエンドで暗号化されたままの接続をCloudflareの中継（TURN）サービスが受け渡します。Cloudflareはメッセージを読むことも通話を聞くこともできず、保存もしません。",
 "If you change your mind, you can get a full refund of any Pro or Business payment within # hours of making it. No questions asked.": "気が変わったら、Pro または Business の支払いは # 時間以内なら全額返金できます。理由は不要です。",
 "If you score #%": "#% の場合",
 "If you score 0%": "0% の場合",

@@ -2155,6 +2155,7 @@
 "If it still looks wrong, pick another encoding above.": "এখনও ভুল দেখালে ওপরে অন্য এনকোডিং বাছুন।",
 "If someone is in danger, call your local emergency number.": "কেউ বিপদে থাকলে আপনার এলাকার জরুরি নম্বরে কল করুন।",
 "If something is hard to use, email <a href=\"mailto:hello@agints.tech\">hello@agints.tech</a>. We reply within two working days and fix what we can.": "কিছু ব্যবহার করা কঠিন হলে <a href=\"mailto:hello@agints.tech\">hello@agints.tech</a>-এ ইমেইল করুন। আমরা দুই কর্মদিবসের মধ্যে উত্তর দিই এবং যা পারি ঠিক করি।",
+"If two browsers can't connect directly, the still end-to-end encrypted connection is passed along by Cloudflare's relay (TURN) service. Cloudflare can't read the messages or hear calls and doesn't keep them.": "দুই ব্রাউজার সরাসরি যুক্ত হতে না পারলে এন্ড-টু-এন্ড এনক্রিপ্টেড সংযোগটি Cloudflare-এর রিলে (TURN) সেবার মাধ্যমে পৌঁছে দেওয়া হয়। Cloudflare মেসেজ পড়তে বা কল শুনতে পারে না এবং সেগুলো রাখে না।",
 "If you change your mind, you can get a full refund of any Pro or Business payment within # hours of making it. No questions asked.": "মত বদলালে, যেকোনো Pro বা Business পেমেন্টের পুরো রিফান্ড # ঘণ্টার মধ্যে পেতে পারেন। কোনো প্রশ্ন নেই।",
 "If you score #%": "#% পেলে",
 "If you score 0%": "0% পেলে",

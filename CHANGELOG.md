@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.59.0 – 2026-12-16
+- Talk to a stranger: optional Cloudflare TURN relay for networks that can't connect two browsers directly (common on mobile data). Admin → Stranger chat → "Relay for blocked networks (TURN)": paste a Cloudflare TURN Key ID and API token, press Save, and it's checked with Cloudflare straight away (Test and Remove buttons too). The token stays on the server; browsers only get short-lived relay passwords from Cloudflare that expire within a day and are renewed automatically. Relayed chats and calls stay end-to-end encrypted. If the relay isn't set up or Cloudflare is unreachable, chats work direct-only as before.
+- Privacy policy mentions the relay only while it's switched on.
+
 ## 3.58.1 – 2026-12-16
 - Talk to a stranger: the chat header now shows "● N online" (people in Talk to a stranger right now), kept up to date while you chat. On small phones it shows just the dot and the number.
 
