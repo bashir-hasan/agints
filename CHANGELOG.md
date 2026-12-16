@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.53.0 – 2026-12-16
+- Talk to a stranger: voice calls can be switched off. "Allow voice calls" on the start screen (remembered in your browser) and "Voice calls: on/off" in the chat menu. When it's off nobody can call you and your call button is hidden.
+- New "Block calls from this stranger" in the chat menu: ends any call and stops that person calling you, while the text chat carries on. "Allow calls from this stranger" undoes it. Every new chat starts with calls allowed again.
+- The other person's call button greys out when you can't take calls, and tells them they can keep chatting.
+
 ## Guides (2026-12-16)
 - New blog guides: “How many words is a page, an essay or a 5-minute speech?”, “How to work out your exact age in years, months and days”, “How to calculate a percentage (with everyday examples)”, “How to scan documents with your phone so they look like real scans” and “How to password-protect a PDF before you email it”.
 

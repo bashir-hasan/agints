@@ -44,6 +44,9 @@
   drawTags();
 
   /* ---------- start ---------- */
+  // Voice calls on or off for every chat (saved in this browser), plus a per-stranger call block that keeps the text chat going.
+  let callsOn = store.get('agints.calls') !== '0', callBlock = false, theirCalls = true;
+  const callsBox = $('[data-callsok]'); callsBox.checked = callsOn; callsBox.addEventListener('change', () => setCalls(callsBox.checked));
   const hideBox = $('[data-hideip]'); hideBox.checked = hideIp; hideBox.addEventListener('change', () => { hideIp = hideBox.checked; store.set('agints.chathide', hideIp ? '1' : '0'); });
   const checkGo = () => { go.disabled = !adult.checked || !token; };
   adult.checked = store.get('agints.chat18') === '1'; adult.addEventListener('change', () => { store.set('agints.chat18', adult.checked ? '1' : '0'); checkGo(); });
@@ -113,11 +116,11 @@
   /* ---------- direct browser-to-browser connection (WebRTC) ---------- */
   let pc = null, dc = null, direct = false, side = '', pendingIce = [], connTimer = 0, lastTypingSent = 0, theirTypingTimer = 0;
   const modeEl = $('[data-mode]');
-  function setMode(m) { direct = m === 'direct'; modeEl.dataset.m = m; callBtn.hidden = !direct; if (!direct && call) endCall(false, T('The call ended because the direct connection was lost.')); modeEl.textContent = m === 'direct' ? T('⚡ Direct · nothing saved') : m === 'relay' ? T('🔒 Via our server · nothing saved') : T('Connecting…'); }
+  function setMode(m) { direct = m === 'direct'; modeEl.dataset.m = m; drawCallBtn(); if (!direct && call) endCall(false, T('The call ended because the direct connection was lost.')); modeEl.textContent = m === 'direct' ? T('⚡ Direct · nothing saved') : m === 'relay' ? T('🔒 Via our server · nothing saved') : T('Connecting…'); }
   const sig = (data) => post('/api/chat/signal', { sid, data });
   function closeRTC() { if (call) endCall(false, null); sender = null; clearTimeout(connTimer); try { dc && dc.close(); } catch (e) {} try { pc && pc.close(); } catch (e) {} pc = dc = null; direct = false; pendingIce = []; }
   function connect(j) {
-    closeRTC(); side = j.side || '';
+    closeRTC(); side = j.side || ''; callBlock = false; theirCalls = true; drawCallMenu();
     if (j.relay || !('RTCPeerConnection' in window) || !ICE.length) { setMode('relay'); return; }
     setMode('connecting');
     // If no direct path appears within 7 seconds (some mobile networks block it), keep using the server relay.
@@ -131,7 +134,7 @@
   }
   function wire(ch) {
     dc = ch;
-    dc.onopen = () => { clearTimeout(connTimer); if (state === 'chat') setMode('direct'); };
+    dc.onopen = () => { clearTimeout(connTimer); if (state === 'chat') setMode('direct'); sendPref(); };
     dc.onclose = () => { if (state === 'chat') { direct = false; setMode('relay'); poll(); } };
     dc.onmessage = (e) => { let d; try { d = JSON.parse(e.data); } catch (x) { return; } if (d && (d.t === 'call' || d.t === 'rsdp')) onCall(d); else incoming(d, false); };
   }
@@ -153,6 +156,20 @@
   const muteBtn = $('[data-callmute]'), voiceSel = $('[data-voice]'), callAv = $('[data-callav]');
   let call = null, sender = null;
   const dcSend = (o) => { try { if (dc && dc.readyState === 'open') { dc.send(JSON.stringify(o)); return true; } } catch (e) {} return false; };
+  const callsOpen = () => callsOn && !callBlock;
+  const sendPref = () => dcSend({ t: 'call', a: 'pref', on: callsOpen() });
+  function drawCallBtn() {
+    callBtn.hidden = !direct || !!call || !callsOpen();
+    callBtn.classList.toggle('off', !theirCalls);
+    callBtn.setAttribute('aria-disabled', theirCalls ? 'false' : 'true');
+    callBtn.title = theirCalls ? T('Start a voice call') : T('The stranger has voice calls turned off');
+  }
+  function setCalls(on) {
+    callsOn = on; store.set('agints.calls', on ? '1' : '0'); callsBox.checked = on; drawCallMenu();
+    if (!on && call) { dcSend({ t: 'call', a: 'end' }); endCall(false, null); }
+    sendPref(); drawCallBtn();
+    if (state === 'chat') sys(on ? T('Voice calls are on.') : T('Voice calls are off. Nobody can call you, and you can still chat.'), 'tip');
+  }
   const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   function showCall(mode, title, sub) {
     callBar.hidden = false; callBtn.hidden = true; callBar.dataset.mode = mode; callTitle.textContent = title; callSub.textContent = sub || '';
@@ -204,6 +221,7 @@
   }
   callBtn.addEventListener('click', () => {
     if (!direct || call) return;
+    if (!theirCalls) { sys('📞 ' + T('The stranger has voice calls turned off. You can keep chatting.'), 'tip'); return; }
     call = { state: 'out' }; dcSend({ t: 'call', a: 'ask' }); showCall('out', T('Calling the stranger…'), T('Waiting for them to accept')); ring('out');
     call.to = setTimeout(() => { if (call && call.state === 'out') { dcSend({ t: 'call', a: 'end' }); endCall(false, T('No answer.')); } }, 30000);
   });
@@ -226,7 +244,9 @@
       } catch (e) { if (call) { dcSend({ t: 'call', a: 'end' }); endCall(false, T('The call could not connect.')); } }
       return;
     }
+    if (d.a === 'pref') { theirCalls = !!d.on; drawCallBtn(); return; }
     if (d.a === 'ask') {
+      if (!callsOpen()) { dcSend({ t: 'call', a: 'off' }); return; }
       if (call || state !== 'chat') { dcSend({ t: 'call', a: 'busy' }); return; }
       call = { state: 'in' }; showCall('in', T('The stranger is calling you'), T('Only accept if you want to talk by voice.')); ring('in');
       call.to = setTimeout(() => { if (call && call.state === 'in') { dcSend({ t: 'call', a: 'decline' }); endCall(false, T('Missed call.')); } }, 30000);
@@ -239,6 +259,7 @@
       else onAir();
     } else if (d.a === 'decline') endCall(false, T('The stranger declined the call.'));
     else if (d.a === 'busy') endCall(false, T('The stranger can’t take a call right now.'));
+    else if (d.a === 'off') { theirCalls = false; endCall(false, T('The stranger has voice calls turned off. You can keep chatting.')); }
     else if (d.a === 'end' && call) endCall(false, call.state === 'in' ? T('Missed call.') : T('The stranger hung up') + (call.started ? ' · ' + fmt((Date.now() - call.started) / 1000) : '') + '.');
   }
   function endCall(send, msg) {
@@ -246,7 +267,7 @@
     if (send) dcSend({ t: 'call', a: 'end' });
     if (call.v) { call.v.mic.getTracks().forEach((t) => t.stop()); try { call.v.ctx.close(); } catch (e) {} }
     if (sender) sender.replaceTrack(null).catch(() => {});
-    call = null; callBar.hidden = true; callBtn.hidden = !direct; callAv.classList.remove('talk'); callSub.dataset.muted = '';
+    call = null; callBar.hidden = true; drawCallBtn(); callAv.classList.remove('talk'); callSub.dataset.muted = '';
     if (msg && state === 'chat') sys('📞 ' + msg, 'tip');
   }
   /* ---------- checks run in this browser (direct messages never reach our server) ---------- */
@@ -363,6 +384,9 @@
   menuBtn.addEventListener('click', () => toggleMenu(menu.hidden));
   document.addEventListener('click', (e) => { if (!menu.hidden && !e.target.closest('.chx-menu')) toggleMenu(false); });
   menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); toggleMenu(false); menuBtn.focus(); } });
+  const callBlockLabel = $('[data-callblocklabel]'), callsLabel = $('[data-callslabel]');
+  function drawCallMenu() { callBlockLabel.textContent = callBlock ? T('Allow calls from this stranger') : T('Block calls from this stranger'); callsLabel.textContent = callsOn ? T('Voice calls: on') : T('Voice calls: off'); }
+  drawCallMenu();
   const soundLabel = $('[data-soundlabel]'); const drawSound = () => { soundLabel.textContent = T(sound ? 'Sound on' : 'Sound off'); }; drawSound();
   menu.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-act]'); if (!b) return; toggleMenu(false);
@@ -370,6 +394,13 @@
     if (a === 'report') openReport();
     if (a === 'block' && sid) { await post('/api/chat/block', { sid }); poll(); }
     if (a === 'end' && sid && state === 'chat') { await post('/api/chat/block', { sid, endOnly: true }); poll(); }
+    if (a === 'callblock') {
+      callBlock = !callBlock; drawCallMenu();
+      if (callBlock && call) { dcSend({ t: 'call', a: 'end' }); endCall(false, null); }
+      sendPref(); drawCallBtn();
+      sys('📵 ' + (callBlock ? T('You blocked calls from this stranger. You can still chat.') : T('Calls from this stranger are allowed again.')), 'tip');
+    }
+    if (a === 'calls') setCalls(!callsOn);
     if (a === 'sound') { sound = !sound; store.set('agints.chatsound', sound ? '1' : '0'); drawSound(); }
   });
   function buildReasons() {

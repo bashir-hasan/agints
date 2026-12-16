@@ -2548,3 +2548,6 @@ html.a11y-still .hx-chatbtn svg,html.a11y-still .hx-chatbtn i{animation:none}
 @media (max-width:1100px){.hx-search kbd{display:none}}
 @media (max-width:420px){.hx-srow .hx-search{gap:8px;padding-left:14px}}
 .wrap.hx>*,.hx-main{min-width:0}
+/* 3.53 call button when the stranger has calls turned off */
+.chx-callbtn.off{opacity:.45;color:var(--muted)}
+.chx-callbtn.off svg{filter:grayscale(1)}

@@ -23,6 +23,7 @@
         <li><span aria-hidden="true">🔞</span> <span>Adults only. If someone says they are under 18, the chat ends.</span></li>
       </ul>
       <label class="chx-hide"><input type="checkbox" data-hideip><span class="rx-sw" aria-hidden="true"><i></i></span><span><b>Hide my IP</b> <span class="small muted">Messages go straight from your browser to the stranger’s, which shows them your network address (a rough location). Turn this on to send them through our server instead: a bit slower, still never saved.</span></span></label>
+      <label class="chx-hide"><input type="checkbox" data-callsok checked><span class="rx-sw" aria-hidden="true"><i></i></span><span><b><?= e(t('Allow voice calls')) ?></b> <span class="small muted"><?= e(t('Turn off and nobody can call you. You can change this during a chat, or block calls from one stranger and keep chatting.')) ?></span></span></label>
       <label class="chx-adult"><input type="checkbox" data-adult><span class="chx-box" aria-hidden="true"></span><span><?= e(t('I’m 18 or older and I agree to the chat rules.')) ?> <a href="<?= e(lurl('/terms')) ?>#chat"><?= e(t('Read the rules')) ?></a></span></label>
       <label class="cm-hp" aria-hidden="true">Website <input type="text" tabindex="-1" autocomplete="off" data-hp></label>
       <button type="button" class="btn coral chx-go" data-go disabled><span>Start chatting</span> <span aria-hidden="true">→</span></button>
@@ -44,6 +45,8 @@
           <div class="chx-pop" data-menu hidden role="menu">
             <button type="button" role="menuitem" data-act="report"><span aria-hidden="true">🚩</span> <?= e(t('Report stranger')) ?></button>
             <button type="button" role="menuitem" data-act="block"><span aria-hidden="true">⛔</span> <?= e(t('Block')) ?></button>
+            <button type="button" role="menuitem" data-act="callblock"><span aria-hidden="true">📵</span> <span data-callblocklabel><?= e(t('Block calls from this stranger')) ?></span></button>
+            <button type="button" role="menuitem" data-act="calls"><span aria-hidden="true">📞</span> <span data-callslabel><?= e(t('Voice calls: on')) ?></span></button>
             <button type="button" role="menuitem" data-act="end"><span aria-hidden="true">✕</span> <?= e(t('End chat')) ?></button>
             <button type="button" role="menuitem" data-act="sound"><span aria-hidden="true">🔔</span> <span data-soundlabel><?= e(t('Sound off')) ?></span></button>
           </div>
