@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.64.0 – 2026-12-16
+- Talk to Aggie: Aggie now has a full body (neck, torso, arms with elbows and gloved hands, legs with knees and shoes) with simple physics. The face, voices, voice costumes, talk-back and sounds are unchanged.
+  - Grab any part to pick Aggie up; throw it and it bounces off the floor and walls, gets dizzy on hard hits, then stands back up.
+  - Tap the head (boop), belly (giggle), hands (high five) or feet (hop); rub the belly to tickle; a hand reaches for your pointer.
+  - New tricks: Walk, Sit, Fall over, Throw a ball (Aggie heads it and kicks it).
+  - Outfits: Hoodie, Summer, Rainy, Autumn, Winter, Suit and Eid panjabi, each with matching weather; remembered in the browser.
+  - Left alone, Aggie sits after 14 s and naps after 28 s. Reduced motion turns off throwing.
+
 ## 3.63.2 – 2026-12-16
 - Talk to a stranger start: order is now "Allow voice calls" switch (shorter note), then Start chatting, then the 18+ agreement right under it. The Start button can always be pressed: without the 18+ tick it scrolls to the box, outlines and shakes it and says "Please tick the box to confirm you're 18 or older."
 
