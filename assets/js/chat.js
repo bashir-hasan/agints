@@ -32,6 +32,7 @@
   /* ---------- interests ---------- */
   const tagsEl = $('[data-tags]'), tagIn = $('[data-taginput]');
   let tags = []; try { tags = JSON.parse(store.get('agints.chattags') || '[]').filter((t) => typeof t === 'string').slice(0, 5); } catch (e) {}
+  { const tb = $('[data-tagsbox]'); if (tb && tags.length) tb.open = true; } // saved interests: show them
   function drawTags() {
     tagsEl.textContent = '';
     tags.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chx-tag'; b.textContent = t + ' ✕'; b.setAttribute('aria-label', T('Remove') + ' ' + t); b.addEventListener('click', () => { tags.splice(i, 1); saveTags(); }); tagsEl.append(b); });

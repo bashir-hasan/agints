@@ -7,8 +7,14 @@
       <svg class="chx-aggie" viewBox="-180 -180 360 340" aria-hidden="true"><g class="ca-wave"><path d="M110 20 L165 -40" stroke="#E0451D" stroke-width="22" stroke-linecap="round"/><circle cx="165" cy="-40" r="19" fill="#FFD3C2"/></g><circle r="135" fill="#FFF3EC"/><circle r="125" fill="#FF6A3D"/><g class="ca-blink"><ellipse cx="-46" cy="-28" rx="30" ry="35" fill="#fff"/><ellipse cx="46" cy="-28" rx="30" ry="35" fill="#fff"/><circle cx="-40" cy="-22" r="15" fill="#16151d"/><circle cx="52" cy="-22" r="15" fill="#16151d"/></g><ellipse cx="-86" cy="22" rx="20" ry="12" fill="#FFB3BE" opacity=".6"/><ellipse cx="86" cy="22" rx="20" ry="12" fill="#FFB3BE" opacity=".6"/><path d="M-34 18 Q0 66 34 18Z" fill="#5A0D14"/><g class="ca-bub"><rect x="70" y="-175" width="120" height="70" rx="26" fill="#fff" stroke="#16151d" stroke-width="6"/><circle cx="105" cy="-140" r="8" fill="#16151d"/><circle cx="130" cy="-140" r="8" fill="#16151d"/><circle cx="155" cy="-140" r="8" fill="#16151d"/></g></svg>
       <span class="chx-online"><span class="rt-dot on" aria-hidden="true"></span> <b data-online data-chat-online>–</b> <span>people chatting now</span></span>
       <h1>Talk to a <em>stranger.</em></h1>
-      <p class="muted chx-sub">One random person, anywhere in the world. Chat by text or voice call, no signup, any language. Messages and calls go straight between your browsers and are never saved.</p>
+      <p class="muted chx-sub"><?= e(t('Text, voice calls, voice messages and photos with one random person anywhere in the world. No signup, any language. Everything goes straight between your browsers and is never saved.')) ?></p>
 
+      <label class="chx-adult"><input type="checkbox" data-adult><span class="chx-box" aria-hidden="true"></span><span><?= e(t('I’m 18 or older and I agree to the chat rules.')) ?> <a href="<?= e(lurl('/terms')) ?>#chat"><?= e(t('Read the rules')) ?></a></span></label>
+      <label class="cm-hp" aria-hidden="true">Website <input type="text" tabindex="-1" autocomplete="off" data-hp></label>
+      <button type="button" class="btn coral chx-go" data-go disabled><span>Start chatting</span> <span aria-hidden="true">→</span></button>
+      <p class="chx-note" data-note role="status"></p>
+      <details class="chx-more" data-tagsbox>
+        <summary><span aria-hidden="true">🎯</span> <span><?= e(t('Match by interests')) ?> <span class="muted small"><?= e(t('(optional)')) ?></span></span></summary>
       <div class="chx-tags">
         <label for="chx-tag" class="chx-lab"><?= e(t('Your interests')) ?> <span class="muted"><?= e(t('(optional, up to 5)')) ?></span></label>
         <div class="chx-tagbox" data-tagbox><span data-tags></span><input id="chx-tag" type="text" maxlength="24" placeholder="Type and press Enter" autocomplete="off" data-taginput></div>
@@ -16,6 +22,22 @@
         <p class="small muted">We match you with someone who shares an interest first, then someone who uses the site in your language, then anyone.</p>
       </div>
 
+      </details>
+      <section class="chx-feats" aria-labelledby="chx-feats-h">
+        <h2 id="chx-feats-h"><?= e(t('Everything you can do')) ?></h2>
+        <ul>
+          <li><span class="cf-ic" aria-hidden="true">💬</span><span><b><?= e(t('Text chat')) ?></b><span class="small muted"><?= e(t('Emoji, Aggie stickers, typing dots and “Seen”.')) ?></span></span></li>
+          <li><span class="cf-ic" aria-hidden="true">📞</span><span><b><?= e(t('Voice calls')) ?></b><span class="small muted"><?= e(t('Talk out loud, with a voice changer: deeper, higher or robot.')) ?></span></span></li>
+          <li><span class="cf-ic" aria-hidden="true">🎤</span><span><b><?= e(t('Voice messages')) ?></b><span class="small muted"><?= e(t('Record up to 3 minutes and send.')) ?></span></span></li>
+          <li><span class="cf-ic" aria-hidden="true">📷</span><span><b><?= e(t('Photos')) ?></b><span class="small muted"><?= e(t('Up to 10 MB. Arrive blurred, can be view-once and protected from saving.')) ?></span></span></li>
+          <li><span class="cf-ic" aria-hidden="true">↩️</span><span><b><?= e(t('Replies and reactions')) ?></b><span class="small muted"><?= e(t('Quote any message or react with 👍 ❤️ 😂 😮 😢 😡.')) ?></span></span></li>
+          <li><span class="cf-ic" aria-hidden="true">🗑️</span><span><b><?= e(t('Unsend')) ?></b><span class="small muted"><?= e(t('Take a message back within 10 minutes, or delete it just for you.')) ?></span></span></li>
+          <li><span class="cf-ic" aria-hidden="true">🎯</span><span><b><?= e(t('Smart matching')) ?></b><span class="small muted"><?= e(t('Shared interests first, then your language, then anyone.')) ?></span></span></li>
+          <li><span class="cf-ic" aria-hidden="true">🔒</span><span><b><?= e(t('Private by design')) ?></b><span class="small muted"><?= e(t('Browser to browser, nothing saved, no signup.')) ?></span></span></li>
+          <li><span class="cf-ic" aria-hidden="true">🛡️</span><span><b><?= e(t('Safety tools')) ?></b><span class="small muted"><?= e(t('Report, block, call block and photo controls.')) ?></span></span></li>
+        </ul>
+      </section>
+      <h2 class="chx-rules-h"><?= e(t('Chat rules')) ?></h2>
       <ul class="chx-rules">
         <li><span aria-hidden="true">💬</span> <span>Be kind. No sexual messages, hate or bullying.</span></li>
         <li><span aria-hidden="true">🔒</span> <span>Phone numbers, links, emails and social media are hidden with ***.</span></li>
@@ -24,10 +46,6 @@
         <li><span aria-hidden="true">🔞</span> <span>Adults only. If someone says they are under 18, the chat ends.</span></li>
       </ul>
       <label class="chx-hide"><input type="checkbox" data-callsok checked><span class="rx-sw" aria-hidden="true"><i></i></span><span><b><?= e(t('Allow voice calls')) ?></b> <span class="small muted"><?= e(t('Turn off and nobody can call you. You can change this during a chat, or block calls from one stranger and keep chatting.')) ?></span></span></label>
-      <label class="chx-adult"><input type="checkbox" data-adult><span class="chx-box" aria-hidden="true"></span><span><?= e(t('I’m 18 or older and I agree to the chat rules.')) ?> <a href="<?= e(lurl('/terms')) ?>#chat"><?= e(t('Read the rules')) ?></a></span></label>
-      <label class="cm-hp" aria-hidden="true">Website <input type="text" tabindex="-1" autocomplete="off" data-hp></label>
-      <button type="button" class="btn coral chx-go" data-go disabled><span>Start chatting</span> <span aria-hidden="true">→</span></button>
-      <p class="chx-note" data-note role="status"></p>
       <a class="chx-rooms" href="<?= e(lurl('/chat/rooms')) ?>"><span aria-hidden="true">🏠</span><span><b><?= e(t('Or join a public chatroom')) ?></b><span class="small muted"><?= e(t('Talk with everyone by topic: General, Bangladesh, Tech, Music and more.')) ?></span></span><em aria-hidden="true">→</em></a>
       <a class="chx-rooms pc" href="<?= e(lurl('/chat/me')) ?>"><span aria-hidden="true">🔒</span><span><b><?= e(t('Private chats and groups')) ?></b><span class="small muted"><?= e(t('Make a group with an invite link or message people you know. Free account needed.')) ?></span></span><em aria-hidden="true">→</em></a>
       <div class="chx-badges"><span>✓ <?= e(t('No signup')) ?></span><span>✓ <?= e(t('Browser to browser')) ?></span><span>✓ <?= e(t('Nothing saved')) ?></span></div>

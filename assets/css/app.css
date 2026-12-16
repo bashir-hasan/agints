@@ -2690,3 +2690,19 @@ html.chx-shield .chx-prot img{filter:blur(28px)!important}
 .chx-ctx button:hover,.chx-ctx button:focus-visible{background:var(--chip);outline:none}
 .chx-ctx button>svg,.chx-ctx button>span[aria-hidden]{flex:none;width:16px;text-align:center}
 .chx-ctx .danger{color:#e5484d}
+/* 3.63 chat start screen: start first, then features */
+.chx-start .chx-go{min-width:min(100%,320px);min-height:56px;font-size:1.1rem}
+.chx-more{width:100%;max-width:520px;text-align:start;border:1px solid var(--line);border-radius:18px;background:var(--paper)}
+.chx-more>summary{cursor:pointer;list-style:none;padding:13px 16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.chx-more>summary::-webkit-details-marker{display:none}
+.chx-more>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s;opacity:.6}
+.chx-more[open]>summary::after{transform:rotate(-135deg)}
+.chx-more .chx-tags{padding:0 16px 14px}
+.chx-feats{width:100%;max-width:640px;text-align:start;margin-top:10px}
+.chx-feats h2,.chx-rules-h{font:800 1.25rem/1.2 'Bricolage Grotesque',sans-serif;margin:0 0 10px;text-align:center}
+.chx-rules-h{margin-top:6px}
+.chx-feats ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chx-feats li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:16px;background:var(--chip)}
+.chx-feats li>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cf-ic{font-size:1.25rem;line-height:1.2;flex:none}
+@media (max-width:560px){.chx-feats ul{grid-template-columns:1fr}}

@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.63.0 – 2026-12-16
+- Talk to a stranger start screen reordered so people can start at once: headline, a one-line summary (text, voice calls, voice messages and photos), the 18+ tick and a bigger "Start chatting" button now sit at the top, inside the first screen on phones.
+- Interests moved into a fold-out "Match by interests (optional)", which opens by itself when you've saved interests before.
+- New "Everything you can do" list: text chat, voice calls with voice changer, voice messages, photos (blurred, view-once, protected), replies and reactions, unsend, smart matching, privacy, safety tools. Then the chat rules, the voice-call switch and the rooms / private chat links. All translated.
+
 ## 3.62.3 – 2026-12-16
 - Talk to a stranger on a computer: hovering a message, photo or voice message shows two small buttons beside it, ☺ (react) and ⋯ (Reply, React, Copy text, Delete…). Right-clicking any message opens the same menu at the pointer (arrow keys and Esc work). The emoji bar on computers now holds only the emojis. Phones keep press-and-hold.
 
