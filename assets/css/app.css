@@ -2561,3 +2561,7 @@ html.a11y-still .hx-chatbtn svg,html.a11y-still .hx-chatbtn i{animation:none}
 @keyframes lvBump{40%{transform:translateY(-3px) scale(1.15);color:#1f9d6a}}
 @media (prefers-reduced-motion:reduce){.lv-dot,[data-live-online].bump{animation:none}}
 html.a11y-still .lv-dot,html.a11y-still [data-live-online].bump{animation:none}
+/* 3.55 Sent / Seen under your newest message in Talk to a stranger */
+.chx-rcpt{margin-left:6px;font-weight:600;white-space:nowrap}
+.chx-rcpt.seen{color:#1f9d6a}
+html[data-theme=dark] .chx-rcpt.seen{color:#4fd69c}

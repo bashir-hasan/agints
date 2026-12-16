@@ -197,7 +197,7 @@ function chat_state(array $me, int $after): array
             // Messages that came through our server: hand them over, then delete them straight away.
             $rows = all("SELECT * FROM chat_msgs WHERE room = ? AND (side IS NULL OR side <> ?) ORDER BY id LIMIT 200", [$r['id'], $mySide]);
             if ($rows) q('DELETE FROM chat_msgs WHERE id IN (' . implode(',', array_map(fn($m) => (int)$m['id'], $rows)) . ')');
-            $out['msgs'] = array_map(fn($m) => ['id' => (int)$m['id'], 'sys' => $m['kind'] === 'sys', 'sticker' => $m['kind'] === 'sticker' ? $m['body'] : null,
+            $out['msgs'] = array_map(fn($m) => ['id' => (int)$m['id'], 'seen' => $m['kind'] === 'seen' ? (int)$m['body'] : null, 'sys' => $m['kind'] === 'sys', 'sticker' => $m['kind'] === 'sticker' ? $m['body'] : null,
                 'text' => $m['kind'] === 'sticker' ? '' : $m['body'], 'at' => gmdate('c', strtotime($m['at'] . ' UTC'))], $rows);
             // Hand-shake notes for the direct connection, also deleted once read.
             $sig = all('SELECT id, body FROM chat_signals WHERE room = ? AND to_side = ? ORDER BY id LIMIT 50', [$r['id'], $mySide]);
@@ -246,6 +246,12 @@ function api_chat_send(): void
     if ($me['state'] !== 'chat' || !$me['room']) json_out(['error' => 'nochat'], 409);
     $room = one('SELECT * FROM chat_rooms WHERE id = ? AND ended IS NULL', [$me['room']]);
     if (!$room) json_out(['error' => 'ended'], 409);
+    // "Seen" receipt when the chat goes through our server: only the newest one is kept, and it is deleted when delivered.
+    if (isset($in['seen'])) {
+        q("DELETE FROM chat_msgs WHERE room = ? AND side = ? AND kind = 'seen'", [$me['room'], $me['side']]);
+        q("INSERT INTO chat_msgs (room, side, name, body, kind, at) VALUES (?, ?, '', ?, 'seen', UTC_TIMESTAMP(3))", [$me['room'], $me['side'], (string)max(0, min(100000, (int)$in['seen']))]);
+        json_out(['ok' => true]);
+    }
     // Slow down floods: at most about 6 messages a second and 40 a minute.
     $r = one("SELECT TIMESTAMPDIFF(MICROSECOND, last_msg, UTC_TIMESTAMP(3)) gap, IF(win_start > UTC_TIMESTAMP() - INTERVAL 1 MINUTE, win_n, 0) n FROM chat_peers WHERE sid = ?", [$me['sid']]);
     if (($r['gap'] !== null && (int)$r['gap'] < 150000) || (int)$r['n'] >= 40) json_out(['error' => 'rate', 'msg' => 'Slow down a little.'], 429);

@@ -103,7 +103,7 @@
       const j = r.j; if (j.online != null) $('[data-online]').textContent = new Intl.NumberFormat(lang).format(j.online);
       if (j.state === 'chat' && state !== 'chat') { setState('chat', j); connect(j); }
       (j.signals || []).forEach(onSignal);
-      (j.msgs || []).forEach((m) => incoming(m.sticker ? { t: 'stk', n: m.sticker } : m.sys ? { t: 'sys', text: m.text } : { t: 'msg', text: m.text }, true));
+      (j.msgs || []).forEach((m) => incoming(m.seen != null ? { t: 'seen', n: m.seen } : m.sticker ? { t: 'stk', n: m.sticker } : m.sys ? { t: 'sys', text: m.text } : { t: 'msg', text: m.text }, true));
       if (j.state === 'chat' && !direct) typingEl.hidden = !j.peerTyping;
       if (j.state === 'ended' && state === 'chat') setState('ended', j);
       if (j.state === 'wait' && state !== 'wait') setState('wait');
@@ -120,7 +120,7 @@
   const sig = (data) => post('/api/chat/signal', { sid, data });
   function closeRTC() { if (call) endCall(false, null); sender = null; clearTimeout(connTimer); try { dc && dc.close(); } catch (e) {} try { pc && pc.close(); } catch (e) {} pc = dc = null; direct = false; pendingIce = []; }
   function connect(j) {
-    closeRTC(); side = j.side || ''; callBlock = false; theirCalls = true; drawCallMenu();
+    closeRTC(); side = j.side || ''; resetReceipts(); callBlock = false; theirCalls = true; drawCallMenu();
     if (j.relay || !('RTCPeerConnection' in window) || !ICE.length) { setMode('relay'); return; }
     setMode('connecting');
     // If no direct path appears within 7 seconds (some mobile networks block it), keep using the server relay.
@@ -306,8 +306,10 @@
   function incoming(d, viaServer) {
     if (state !== 'chat' || !d) return;
     if (d.t === 'typing') { typingEl.hidden = false; clearTimeout(theirTypingTimer); theirTypingTimer = setTimeout(() => { typingEl.hidden = true; }, 3500); return; }
+    if (d.t === 'seen') { seenN = Math.max(seenN, +d.n || 0); drawReceipts(); return; }
     if (d.t === 'sys') { sys(d.text); return; }
     typingEl.hidden = true;
+    if (d.t === 'stk' || d.t === 'msg') gotN++;
     if (d.t === 'stk') { if (!STICKERS.includes(d.n)) return; bubble(false, '', d.n); keep('them', 'sticker', d.n); }
     else if (d.t === 'msg' && typeof d.text === 'string') {
       let text = d.text.slice(0, 1000);
@@ -318,7 +320,7 @@
       }
       bubble(false, text); keep('them', 'msg', text);
     } else return;
-    ping(); if (document.hidden) { unread++; document.title = '(' + unread + ') ' + T('New message') + ' · ' + baseTitle; }
+    sendSeen(); ping(); if (document.hidden) { unread++; document.title = '(' + unread + ') ' + T('New message') + ' · ' + baseTitle; }
   }
   function bubble(me, text, sticker) {
     const li = el('li', 'chx-msg ' + (me ? 'me' : 'them') + (sticker ? ' stk' : ''));
@@ -327,6 +329,24 @@
     li.append(el('time', null, time(new Date().toISOString())));
     log.append(li); scrollDown(); return li;
   }
+  /* ---------- "Sent" and "Seen" under your newest message ---------- */
+  let sentN = 0, gotN = 0, seenN = 0, seenSent = 0;
+  function resetReceipts() { sentN = gotN = seenN = seenSent = 0; }
+  function delivered(li) { sentN++; li.dataset.n = sentN; drawReceipts(); }
+  function drawReceipts() {
+    log.querySelectorAll('.chx-rcpt').forEach((x) => x.remove());
+    const mine = log.querySelectorAll('.chx-msg.me[data-n]'); const last = mine[mine.length - 1]; if (!last) return;
+    const seen = +last.dataset.n <= seenN;
+    const r = el('span', 'chx-rcpt' + (seen ? ' seen' : ''), seen ? '✓✓ ' + T('Seen') : '✓ ' + T('Sent'));
+    last.querySelector('time').append(r);
+  }
+  // Tell the stranger we've seen their messages, only while this page is actually on screen.
+  function sendSeen() {
+    if (document.hidden || state !== 'chat' || gotN <= seenSent) return;
+    seenSent = gotN;
+    if (!(direct && dcSend({ t: 'seen', n: gotN }))) post('/api/chat/send', { sid, seen: gotN });
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sendSeen(); });
   let lastSend = 0;
   async function sendMsg(payload) {
     if (state !== 'chat') return;
@@ -339,14 +359,14 @@
     }
     const li = payload.sticker ? bubble(true, '', payload.sticker) : bubble(true, payload.text);
     keep('me', payload.sticker ? 'sticker' : 'msg', payload.sticker || payload.text);
-    if (direct && dc && dc.readyState === 'open') { try { dc.send(JSON.stringify(payload.sticker ? { t: 'stk', n: payload.sticker } : { t: 'msg', text: payload.text })); return; } catch (e) {} }
+    if (direct && dc && dc.readyState === 'open') { try { dc.send(JSON.stringify(payload.sticker ? { t: 'stk', n: payload.sticker } : { t: 'msg', text: payload.text })); delivered(li); return; } catch (e) {} }
     li.classList.add('pending');
     const r = await post('/api/chat/send', Object.assign({ sid }, payload));
     li.classList.remove('pending');
     if (!r.ok) {
       li.classList.add('fail'); li.append(el('span', 'chx-fail', T(r.j.msg || 'Not sent. Please try again.')));
       if (r.status === 403 || r.status === 410) reset(r.j.msg);
-    } else poll();
+    } else { delivered(li); poll(); }
   }
   function sendText() {
     const t = input.value.trim(); if (!t || state !== 'chat') return;

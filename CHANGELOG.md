@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.55.0 – 2026-12-16
+- Talk to a stranger: "Sent" and "Seen" receipts. Your newest message shows "✓ Sent", and turns into a green "✓✓ Seen" once the stranger has the chat open on screen (not just in a background tab). Works for both people, on a direct connection and with Hide my IP. When the chat goes through our server, only the newest receipt is kept and it's deleted as soon as it's delivered.
+
 ## 3.54.0 – 2026-12-16
 - New: live visitor counter. "● N online now · N visitors" in the footer of every page, and "● N online now" next to the tool count on the home page. Numbers update every minute.
 - Counted only from real browsers: a page pings after it has been visible for 3 seconds, then once a minute while it stays open. Crawlers, link previews, monitoring services and automated browsers are left out, and so are people who declined analytics.
