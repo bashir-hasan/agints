@@ -450,13 +450,27 @@
     const li = payload.sticker ? bubble(true, '', payload.sticker, q) : bubble(true, payload.text, '', q);
     keep('me', payload.sticker ? 'sticker' : 'msg', payload.sticker || payload.text);
     if (direct && dc && dc.readyState === 'open') { try { dc.send(JSON.stringify(payload.sticker ? { t: 'stk', n: payload.sticker, re: payload.re } : { t: 'msg', text: payload.text, re: payload.re })); delivered(li); return; } catch (e) {} }
-    li.classList.add('pending');
-    const r = await post('/api/chat/send', Object.assign({ sid }, payload));
+    relaySend(li, payload);
+  }
+  // Through our server: a weak mobile signal or a busy server can drop one request, so try up to 4 times
+  // before showing the message as not sent, and let the person tap it to try again.
+  async function relaySend(li, payload) {
+    li.classList.remove('fail'); li.querySelectorAll('.chx-fail').forEach((x) => x.remove()); li.classList.add('pending');
+    let r = null;
+    for (let i = 0; i < 4; i++) {
+      r = await post('/api/chat/send', Object.assign({ sid }, payload));
+      if (r.ok || [403, 409, 410, 422].includes(r.status) || state !== 'chat') break;
+      await new Promise((res) => setTimeout(res, r.status === 429 ? 1200 : 700 * (i + 1)));
+    }
     li.classList.remove('pending');
-    if (!r.ok) {
-      li.classList.add('fail'); li.append(el('span', 'chx-fail', T(r.j.msg || 'Not sent. Please try again.')));
-      if (r.status === 403 || r.status === 410) reset(r.j.msg);
-    } else { delivered(li); poll(); }
+    if (r.ok) { delivered(li); poll(); return; }
+    if (window.console) console.warn('agints chat: send failed', r.status, r.j);
+    li.classList.add('fail');
+    if (r.status === 409) { li.append(el('span', 'chx-fail', T('Not sent: this chat has ended.'))); poll(); return; }
+    if (r.status === 403 || r.status === 410) { li.append(el('span', 'chx-fail', T(r.j.msg || 'Not sent.'))); reset(r.j.msg); return; }
+    const retry = el('button', 'chx-fail chx-retry', T(r.j.msg || 'Not sent. Tap to try again.')); retry.type = 'button';
+    retry.addEventListener('click', (e) => { e.stopPropagation(); if (state === 'chat') relaySend(li, payload); });
+    li.append(retry);
   }
   function sendText() {
     const t = input.value.trim(); if (!t || state !== 'chat') return;

@@ -2605,3 +2605,5 @@ html[data-theme=dark] .chx-rinfo b{color:#a996ff}
 .chx-rtxt{font-size:.85rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chx-reactbar .chx-replybtn{font-size:1.2rem;color:var(--ink);border-left:1px solid var(--line);border-radius:0 50% 50% 0;margin-left:2px}
 @media (prefers-reduced-motion:reduce){.chx-replying.in,.chx-msg.flash p{animation:none}}
+.chx-retry{border:0;background:none;padding:2px 8px;font:inherit;font-size:.78rem;color:#c0391b;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+html[data-theme=dark] .chx-retry{color:#ff8a66}

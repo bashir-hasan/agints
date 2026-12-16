@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.57.1 – 2026-12-16
+- Talk to a stranger (through our server / Hide my IP): a message that hit a weak mobile signal or a busy moment on the server showed "Not sent. Please try again." straight away. It now retries by itself up to 4 times, and if it still fails the bubble says "Not sent. Tap to try again." and tapping resends it. If the chat had already ended it says so.
+
 ## 3.57.0 – 2026-12-16
 - Talk to a stranger: reply to any message, yours or theirs, text or sticker. Tap/click a message and press ↩ in the reaction bar, or on a phone swipe the message to the right. A "Replying to…" strip appears above the box (✕ or Esc cancels). The sent message shows the quoted message on top; tap the quote to jump to the original. Works on a direct connection and with Hide my IP.
 
