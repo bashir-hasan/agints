@@ -54,6 +54,7 @@ if ($isTool) {
 <?php foreach ($ld as $block): ?><script type="application/ld+json"><?= json_encode($block, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php endforeach; ?>
 <script src="/assets/js/boot.js?v=<?= asset_v() ?>"></script>
+<?php if (live_on()): ?><script src="/assets/js/live.js?v=<?= asset_v() ?>" defer></script><?php endif; ?>
 <?php if (analytics_on() && ($ga = cfg('ga4_id', GA4_DEFAULT)) !== ''): ?><script src="/assets/js/analytics.js?v=<?= asset_v() ?>" data-ga="<?= e($ga) ?>" data-consent="<?= cfg('ga_consent', true) ? '1' : '0' ?>" defer></script><?php endif; ?>
 <?php if (analytics_on() && ($pd = cfg('plausible_domain', '')) !== ''): ?><script src="https://plausible.io/js/script.js" data-domain="<?= e($pd) ?>" defer></script><?php endif; ?>
 <?php if (($gsv = (string)cfg('gsc_verify', '730Z00RtcfkFVKwnbnW-QgBwmKj-Xk49vMtvD_FJFv0')) !== ''): ?><meta name="google-site-verification" content="<?= e($gsv) ?>">
@@ -142,6 +143,7 @@ if ($isTool) {
 </main>
 <?php if (empty($bare)): ?><footer><div class="wrap">
   <div class="foot-install" data-install hidden><div><strong><?= e(t('Install Agints as an app')) ?></strong><span><?= e(t('Open your tools from the home screen, even offline.')) ?></span></div><a href="#" class="btn coral sm" data-install-btn><?= e(t('Install app')) ?></a></div>
+  <?php if (live_on()): $lc = live_counts(); ?><div class="live-pill" data-live><span class="lv-dot" aria-hidden="true"></span><span><b data-live-online><?= number_format($lc['online']) ?></b> <?= e(t('online now')) ?></span><span class="lv-sep" aria-hidden="true">·</span><span><b data-live-total><?= number_format($lc['total']) ?></b> <?= e(t('visitors')) ?></span></div><?php endif; ?>
   <div><strong>Agints</strong> · <?= e(t('Everyday tools that never upload your files')) ?> · <?= e(t('No sign-up, no ads.')) ?></div>
   <div><a href="<?= e(lurl('/tools')) ?>"><?= e(t('All tools')) ?></a><a href="/about"><?= e(t('About')) ?></a><a href="/blog"><?= e(t('Blog')) ?></a><a href="/pricing">Pricing</a><?php if (demo_on()): ?><a href="/demo">Demo</a><?php endif; ?><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a><a href="/games">Games</a><a href="/chat">Talk to a stranger</a><a href="/rates">Exchange rates</a><a href="/extension">Browser extension</a><a href="/accessibility">Accessibility</a><a href="/changelog">What's new</a><a href="/stats">Usage</a><a href="https://github.com/bashir-hasan/agints" rel="noopener">Source code</a></div>
 </div></footer>

@@ -2551,3 +2551,13 @@ html.a11y-still .hx-chatbtn svg,html.a11y-still .hx-chatbtn i{animation:none}
 /* 3.53 call button when the stranger has calls turned off */
 .chx-callbtn.off{opacity:.45;color:var(--muted)}
 .chx-callbtn.off svg{filter:grayscale(1)}
+/* 3.54 live visitor counter */
+.live-pill{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px;padding:7px 14px;border-radius:99px;background:var(--chip);border:1px solid var(--line);font-size:.86rem;color:var(--muted)}
+.live-pill b,.hx-live b{color:var(--ink);font-variant-numeric:tabular-nums;display:inline-block}
+.lv-dot{width:8px;height:8px;border-radius:50%;background:#1f9d6a;flex:none;animation:ncPulse 2s infinite}
+.lv-sep{opacity:.5}
+.hx-live{display:inline-flex;align-items:center;gap:7px}
+[data-live-online].bump{animation:lvBump .5s cubic-bezier(.3,1.7,.45,1)}
+@keyframes lvBump{40%{transform:translateY(-3px) scale(1.15);color:#1f9d6a}}
+@media (prefers-reduced-motion:reduce){.lv-dot,[data-live-online].bump{animation:none}}
+html.a11y-still .lv-dot,html.a11y-still [data-live-online].bump{animation:none}

@@ -27,7 +27,7 @@ $favs = tools();
       </button>
       <a class="hx-chatbtn" href="<?= e(lurl('/chat')) ?>" aria-label="<?= e(t('Talk to a stranger')) ?>" title="<?= e(t('Talk to a stranger')) ?>"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01" stroke-width="3"/></svg><span><?= e(t('Chat')) ?></span><i aria-hidden="true"></i></a>
     </div>
-    <div class="hx-stats"><span><b><?= $allN ?></b> tools</span><span><b><?= count(langs()) ?></b> languages</span><span class="hx-lock"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Runs on your device</span></span></div>
+    <div class="hx-stats"><span><b><?= $allN ?></b> tools</span><span><b><?= count(langs()) ?></b> languages</span><?php if (live_on()): $lc = live_counts(); ?><span class="hx-live" data-live><span class="lv-dot" aria-hidden="true"></span><span><b data-live-online><?= number_format($lc['online']) ?></b> <?= e(t('online now')) ?></span></span><?php endif; ?><span class="hx-lock"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Runs on your device</span></span></div>
     <div class="ah-suggest" data-drop-out hidden aria-live="polite"></div>
   </div>
 

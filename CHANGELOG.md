@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.54.0 – 2026-12-16
+- New: live visitor counter. "● N online now · N visitors" in the footer of every page, and "● N online now" next to the tool count on the home page. Numbers update every minute.
+- Counted only from real browsers: a page pings after it has been visible for 3 seconds, then once a minute while it stays open. Crawlers, link previews, monitoring services and automated browsers are left out, and so are people who declined analytics.
+- Each browser keeps a random ID in its own storage; the server stores only a salted hash of it and the time it was last seen, never an IP address. "Online now" = browsers seen in the last 2 minutes; "visitors" = different browsers since the counter started (today). At most 30 new browsers per network per day are added, so clearing storage again and again doesn't pump the total.
+- Privacy policy: new "Visitor counter" section. All new text translated.
+
 ## 3.53.1 – 2026-12-16
 - Talk to a stranger: the page no longer says "Text only". The intro, page title and search description now mention text and voice calls (with the optional voice changer), in all 9 languages.
 
