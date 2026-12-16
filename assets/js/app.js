@@ -109,6 +109,7 @@
   document.addEventListener('submit', (ev) => {
     const f = ev.target;
     if (f.dataset.confirm && !confirm(f.dataset.confirm)) ev.preventDefault();
+    if ((f.getAttribute('method') || '').toLowerCase() === 'dialog') return; // dialogs are used again, so their buttons must stay usable
     const btn = f.querySelector('button[type=submit],button:not([type])');
     if (!ev.defaultPrevented && btn) setTimeout(() => btn.disabled = true, 0);
   });

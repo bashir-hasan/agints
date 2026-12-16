@@ -89,6 +89,16 @@
           <button type="button" class="chx-send" data-send aria-label="Send" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         </div>
       </div>
+      <dialog class="chx-dlg chx-photodlg" data-photodlg>
+        <form method="dialog">
+          <h2><?= e(t('Send this photo?')) ?></h2>
+          <img alt="<?= e(t('Photo to send')) ?>">
+          <p class="small muted"><span data-photosize></span> · <?= e(t('Hidden details like the place it was taken are removed.')) ?></p>
+          <label class="chx-hide"><input type="checkbox" data-once><span class="rx-sw" aria-hidden="true"><i></i></span><span><b><?= e(t('View once')) ?></b> <span class="small muted"><?= e(t('The stranger can open it one time, then it’s gone. They could still take a screenshot.')) ?></span></span></label>
+          <label class="chx-hide"><input type="checkbox" data-protect checked><span class="rx-sw" aria-hidden="true"><i></i></span><span><b><?= e(t('Protect from saving')) ?></b> <span class="small muted"><?= e(t('Blocks saving and copying, adds a faint watermark, hides it when they switch apps and tells you if they press a screenshot key. No website can fully stop screenshots or a second camera.')) ?></span></span></label>
+          <div class="chx-dlgbar"><button type="button" class="btn ghost" data-photocancel><?= e(t('Cancel')) ?></button><button type="submit" class="btn coral" value="send"><?= e(t('Send')) ?></button></div>
+        </form>
+      </dialog>
       <dialog class="chx-dlg" data-report>
         <form method="dialog" data-repform>
           <h2>Report this stranger</h2>

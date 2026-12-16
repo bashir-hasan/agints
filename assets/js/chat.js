@@ -171,6 +171,9 @@
       let d; try { d = JSON.parse(e.data); } catch (x) { return; }
       if (d && (d.t === 'call' || d.t === 'rsdp')) onCall(d);
       else if (d && (d.t === 'file' || d.t === 'fileend' || d.t === 'filedeny' || d.t === 'filecancel')) onFile(d);
+      else if (d && d.t === 'shot') sys('📸 ' + T('The stranger may have taken a screenshot.'), 'tip');
+      else if (d && d.t === 'opened') { const li = log.querySelector('.chx-msg.me[data-n="' + (+d.n) + '"]'); if (li) { const t = li.querySelector('.chx-oncetag'); if (t) t.textContent = T('Opened'); } }
+      else if (d && d.t === 'unsend') unsentHere(log.querySelector('.chx-msg.them[data-g="' + (+d.n) + '"]'), false);
       else incoming(d, false);
     };
   }
@@ -388,6 +391,17 @@
   function setProg(li, f) { const i = li.querySelector('.chx-prog i'); if (i) i.style.width = Math.round(f * 100) + '%'; }
   function fillMedia(li, kind, url, meta, me) {
     const box = li.querySelector('.chx-mbox'); box.textContent = ''; box.classList.add('done');
+    if (kind === 'img' && meta.once && !me) {
+      // View once: not shown in the chat; opens full screen one time, then the photo is thrown away.
+      box.classList.add('once');
+      const b = el('button', 'chx-oncebtn'); b.type = 'button';
+      b.append(el('span', 'chx-onceic', '1'), el('span', null, T('View-once photo · tap to open')));
+      b.addEventListener('click', (e) => {
+        e.stopPropagation(); if (!url) return;
+        openViewer(url, () => { URL.revokeObjectURL(url); url = ''; b.replaceWith(el('span', 'chx-oncegone', '📷 ' + T('Photo opened'))); dcSend({ t: 'opened', n: +li.dataset.g }); }, T('View once: this photo disappears when you close it.'), meta.protect);
+      });
+      box.append(b); scrollDown(); return;
+    }
     if (kind === 'img') {
       const img = el('img'); img.src = url; img.alt = me ? T('Your photo') : T('Photo from the stranger'); img.decoding = 'async';
       box.append(img);
@@ -398,7 +412,9 @@
         v.addEventListener('click', (e) => { e.stopPropagation(); box.classList.remove('blur'); v.remove(); });
         box.append(v);
       }
-      img.addEventListener('click', (e) => { if (box.classList.contains('blur')) return; e.stopPropagation(); openViewer(url); });
+      if (meta.protect && !me) { box.classList.add('chx-prot'); guardImg(img); box.append(watermark()); }
+      img.addEventListener('click', (e) => { if (box.classList.contains('blur')) return; e.stopPropagation(); openViewer(url, null, null, meta.protect && !me); });
+      if (me && meta.once) box.append(el('span', 'chx-oncetag', T('View once')));
       img.onload = scrollDown;
     } else {
       const a = new Audio(); a.preload = 'metadata'; a.src = url;
@@ -414,13 +430,43 @@
     }
     scrollDown();
   }
-  function openViewer(url) {
-    const d = el('dialog', 'chx-viewer'); const img = el('img'); img.src = url; img.alt = T('Photo');
+  function openViewer(url, onDone, label, protect) {
+    const d = el('dialog', 'chx-viewer' + (protect ? ' chx-prot' : '')); const img = el('img'); img.src = url; img.alt = T('Photo');
+    if (protect) { guardImg(img); d.append(watermark()); }
+    img.addEventListener('contextmenu', (e) => { if (onDone) e.preventDefault(); });
     const x = el('button', 'chx-ic', '✕'); x.type = 'button'; x.setAttribute('aria-label', T('Close'));
-    d.append(img, x); document.body.append(d); d.showModal();
-    const close = () => { d.close(); d.remove(); };
-    x.addEventListener('click', close); d.addEventListener('click', (e) => { if (e.target === d) close(); }); d.addEventListener('close', () => d.remove());
+    d.append(img, x); if (label) d.append(el('span', 'chx-vonce', label)); document.body.append(d); d.showModal();
+    let done = false; const fin = () => { if (done) return; done = true; d.remove(); if (onDone) onDone(); };
+    const close = () => { try { d.close(); } catch (e) {} fin(); };
+    x.addEventListener('click', close); d.addEventListener('click', (e) => { if (e.target === d) close(); }); d.addEventListener('close', fin);
   }
+  /* Save protection for photos (the sender's choice). A web page can't block screenshots: this makes saving harder
+     (no long-press or right-click save, no dragging), marks the photo with a faint watermark, hides it while the
+     page isn't in front, and tells the sender when a screenshot key is pressed on a computer. */
+  function guardImg(img) {
+    img.draggable = false;
+    img.addEventListener('contextmenu', (e) => e.preventDefault());
+    img.addEventListener('dragstart', (e) => e.preventDefault());
+  }
+  function watermark() {
+    const w = el('div', 'chx-wm'); w.setAttribute('aria-hidden', 'true');
+    const txt = 'agints.tech · ' + new Date().toLocaleString(lang, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    for (let i = 0; i < 6; i++) w.append(el('span', null, txt));
+    return w;
+  }
+  const shield = (on) => document.documentElement.classList.toggle('chx-shield', on);
+  addEventListener('blur', () => shield(true)); addEventListener('focus', () => shield(false));
+  document.addEventListener('visibilitychange', () => shield(document.hidden));
+  let shotAt = 0;
+  function maybeShot(e) {
+    const k = e.key || '';
+    const isShot = k === 'PrintScreen' || (e.metaKey && e.shiftKey && /^[345]$/.test(k)) || (e.metaKey && e.shiftKey && /^Digit[345]$/.test(e.code || '')) || (e.key === 's' && e.shiftKey && e.metaKey);
+    if (!isShot || !document.querySelector('.chx-prot')) return;
+    shield(true); setTimeout(() => shield(false), 1500);
+    if (Date.now() - shotAt > 5000) { shotAt = Date.now(); dcSend({ t: 'shot' }); sys('📸 ' + T('The stranger was told you may have taken a screenshot.'), 'tip'); }
+  }
+  addEventListener('keyup', maybeShot); addEventListener('keydown', maybeShot);
+
   // Sending: one file at a time, waiting when the channel is full so a big photo doesn't stall text messages.
   function queueFile(kind, blob, meta) {
     if (!(direct && dc && dc.readyState === 'open')) { sys(T('Not sent: the direct connection isn’t ready yet.'), 'tip'); return; }
@@ -434,7 +480,7 @@
     if (outBusy || !outQ.length) return; outBusy = true;
     const job = outQ.shift(), id = Math.random().toString(36).slice(2, 10); outCur = job;
     try {
-      dc.send(JSON.stringify({ t: 'file', id, kind: job.kind, mime: job.blob.type, size: job.blob.size, dur: job.meta.dur || 0, re: job.re }));
+      dc.send(JSON.stringify({ t: 'file', id, kind: job.kind, mime: job.blob.type, size: job.blob.size, dur: job.meta.dur || 0, re: job.re, once: !!job.meta.once, protect: !!job.meta.protect }));
       const buf = await job.blob.arrayBuffer();
       for (let off = 0; off < buf.byteLength; off += CHUNK) {
         if (state !== 'chat' || !dc || dc.readyState !== 'open' || job.denied) throw new Error('stop');
@@ -461,7 +507,7 @@
       const quoted = d.re ? resolveRe(d.re, false) : undefined;
       const li = mediaBubble(false, d.kind, { dur: d.dur, size: d.size }); li.classList.add('pending');
       if (quoted !== undefined) li.prepend(quoteEl(quoted));
-      inFile = { id: d.id, kind: d.kind, mime: d.mime, size: d.size, dur: d.dur, parts: [], got: 0, li };
+      inFile = { id: d.id, kind: d.kind, mime: d.mime, size: d.size, dur: d.dur, once: d.kind === 'img' && !!d.once, protect: d.kind === 'img' && !!d.protect, parts: [], got: 0, li };
       return;
     }
     if (d.t === 'fileend') {
@@ -469,8 +515,8 @@
       if (f.got !== f.size) { f.li.classList.remove('pending'); f.li.classList.add('fail'); f.li.append(el('span', 'chx-fail', T('This photo or voice message didn’t arrive completely.'))); return; }
       const blob = new Blob(f.parts, { type: f.mime });
       f.li.classList.remove('pending'); gotN++; f.li.dataset.g = gotN;
-      fillMedia(f.li, f.kind, URL.createObjectURL(blob), { dur: f.dur }, false);
-      keep('them', f.kind, f.kind === 'img' ? '[photo]' : '[voice message ' + fmtDur(f.dur || 0) + ']');
+      fillMedia(f.li, f.kind, URL.createObjectURL(blob), { dur: f.dur, once: f.once, protect: f.protect }, false);
+      keep('them', f.kind, f.kind === 'img' ? (f.once ? '[view-once photo]' : '[photo]') : '[voice message ' + fmtDur(f.dur || 0) + ']');
       sendSeen(); ping(); if (document.hidden) { unread++; document.title = '(' + unread + ') ' + T('New message') + ' · ' + baseTitle; }
     }
   }
@@ -499,8 +545,14 @@
   photoBtn.addEventListener('click', () => { if (state !== 'chat' || !direct) return; photoIn.click(); });
   photoIn.addEventListener('change', async () => {
     const f = photoIn.files && photoIn.files[0]; photoIn.value = ''; if (!f) return;
-    const b = await preparePhoto(f); if (b) queueFile('img', b, {});
+    const b = await preparePhoto(f); if (!b) return;
+    const pd = $('[data-photodlg]'), url = URL.createObjectURL(b);
+    pd.querySelector('img').src = url; pd.querySelector('[data-once]').checked = false; pd.querySelector('[data-protect]').checked = store.get('agints.chatprotect') !== '0';
+    pd.querySelector('[data-photosize]').textContent = fmtSize(b.size);
+    pd.showModal ? pd.showModal() : pd.setAttribute('open', '');
+    pd.onclose = () => { URL.revokeObjectURL(url); if (pd.returnValue === 'send' && state === 'chat') { const pr = pd.querySelector('[data-protect]').checked; store.set('agints.chatprotect', pr ? '1' : '0'); queueFile('img', b, { once: pd.querySelector('[data-once]').checked, protect: pr }); } pd.returnValue = ''; };
   });
+  $('[data-photocancel]').addEventListener('click', () => $('[data-photodlg]').close('cancel'));
   // Voice messages: tap the mic to start, then send or cancel (1 second to 3 minutes).
   const micBtn = $('[data-micbtn]'), recBar = $('[data-recbar]'), recTime = $('[data-rectime]');
   let rec = null;
@@ -541,10 +593,10 @@
   /* ---------- "Sent" and "Seen" under your newest message ---------- */
   let sentN = 0, gotN = 0, seenN = 0, seenSent = 0;
   function resetReceipts() { sentN = gotN = seenN = seenSent = 0; if (typeof cancelReply === 'function') cancelReply(); }
-  function delivered(li) { sentN++; li.dataset.n = sentN; drawReceipts(); }
+  function delivered(li) { sentN++; li.dataset.n = sentN; li.dataset.at = Date.now(); drawReceipts(); }
   function drawReceipts() {
     log.querySelectorAll('.chx-rcpt').forEach((x) => x.remove());
-    const mine = log.querySelectorAll('.chx-msg.me[data-n]'); const last = mine[mine.length - 1]; if (!last) return;
+    const mine = log.querySelectorAll('.chx-msg.me[data-n]:not(.unsent)'); const last = mine[mine.length - 1]; if (!last) return;
     const seen = +last.dataset.n <= seenN;
     const r = el('span', 'chx-rcpt' + (seen ? ' seen' : ''), seen ? '✓✓ ' + T('Seen') : '✓ ' + T('Sent'));
     last.querySelector('time').append(r);
@@ -575,9 +627,29 @@
   }
   function quoteEl(li) {
     const q = el('button', 'chx-quote' + (li && li.classList.contains('me') ? ' q-me' : '')); q.type = 'button';
+    if (li) q.dataset.ref = li.classList.contains('me') ? 'n:' + li.dataset.n : 'g:' + li.dataset.g;
     q.append(el('b', null, li ? whoOf(li) : T('Stranger')), el('span', null, snip(li)));
     q.addEventListener('click', (e) => { e.stopPropagation(); if (li && li.isConnected) { li.scrollIntoView({ block: 'center', behavior: 'smooth' }); li.classList.remove('flash'); void li.offsetWidth; li.classList.add('flash'); } });
     return q;
+  }
+  /* ---------- unsend: take back your own message within 10 minutes ---------- */
+  const UNSEND_MS = 10 * 60 * 1000;
+  function canUnsend(li) { return li.classList.contains('me') && li.dataset.n && !li.classList.contains('unsent') && Date.now() - (+li.dataset.at || 0) < UNSEND_MS && direct; }
+  function unsentHere(li, mine) {
+    if (!li || li.classList.contains('unsent')) return;
+    li.querySelectorAll('img, audio').forEach((m) => { if (m.src && m.src.startsWith('blob:')) URL.revokeObjectURL(m.src); m.removeAttribute('src'); });
+    [...li.children].forEach((c) => { if (c.tagName !== 'TIME') c.remove(); });
+    li.classList.add('unsent'); li.classList.remove('stk', 'chx-media');
+    li.prepend(el('p', 'chx-unsent', mine ? T('You unsent a message') : T('This message was unsent')));
+    delete li.dataset.rme; delete li.dataset.rthem;
+    const ref = (mine ? 'n:' + li.dataset.n : 'g:' + li.dataset.g);
+    log.querySelectorAll('.chx-quote[data-ref="' + ref + '"] span').forEach((x) => { x.textContent = T('Unsent message'); });
+    drawReceipts();
+  }
+  function unsend(li) {
+    if (!canUnsend(li)) { sys(T('You can only unsend your messages within 10 minutes.'), 'tip'); return; }
+    if (!dcSend({ t: 'unsend', n: +li.dataset.n })) { sys(T('Not sent: the direct connection isn’t ready yet.'), 'tip'); return; }
+    unsentHere(li, true);
   }
   function startReply(li) {
     const mine = li.classList.contains('me'), n = mine ? li.dataset.n : li.dataset.g; if (!n || state !== 'chat') return;
@@ -611,11 +683,11 @@
   }
   function onReact(d) {
     if (REACTS.indexOf(d.e) < 0 && d.e !== '') return;
-    const li = findMsg(d.to === 'you' ? 'mine' : 'theirs', +d.n); if (!li) return;
+    const li = findMsg(d.to === 'you' ? 'mine' : 'theirs', +d.n); if (!li || li.classList.contains('unsent')) return;
     setReact(li, 'them', d.e); ping();
   }
   function react(li, e) {
-    const mine = li.classList.contains('me'), n = mine ? li.dataset.n : li.dataset.g; if (!n) return;
+    const mine = li.classList.contains('me'), n = mine ? li.dataset.n : li.dataset.g; if (!n || li.classList.contains('unsent')) return;
     const next = li.dataset.rme === e ? '' : e; setReact(li, 'me', next);
     const msg = { t: 'react', to: mine ? 'me' : 'you', n: +n, e: next };
     dcSend(msg);
@@ -623,11 +695,12 @@
   function closeReact() { if (reactBar) { reactBar.remove(); reactBar = null; } }
   function openReact(li) {
     closeReact(); if (state !== 'chat') return;
-    if (li.classList.contains('me') ? !li.dataset.n : !li.dataset.g) return;
+    if (li.classList.contains('unsent') || (li.classList.contains('me') ? !li.dataset.n : !li.dataset.g)) return;
     reactBar = el('div', 'chx-reactbar'); reactBar.setAttribute('role', 'toolbar'); reactBar.setAttribute('aria-label', T('React'));
     REACTS.forEach((e, i) => { const b = el('button', li.dataset.rme === e ? 'on' : '', e); b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('aria-label', T('React') + ' ' + e); b.addEventListener('click', (ev) => { ev.stopPropagation(); react(li, e); closeReact(); }); reactBar.append(b); });
     const rp = el('button', 'chx-replybtn', '↩'); rp.type = 'button'; rp.style.setProperty('--i', 6); rp.setAttribute('aria-label', T('Reply')); rp.title = T('Reply');
     rp.addEventListener('click', (ev) => { ev.stopPropagation(); closeReact(); startReply(li); }); reactBar.append(rp);
+    if (canUnsend(li)) { const un = el('button', 'chx-replybtn chx-unsendbtn'); un.type = 'button'; un.style.setProperty('--i', 7); un.setAttribute('aria-label', T('Unsend')); un.title = T('Unsend (within 10 minutes)'); un.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'; un.addEventListener('click', (ev) => { ev.stopPropagation(); closeReact(); unsend(li); }); reactBar.append(un); }
     li.append(reactBar); reactBar.querySelector('button').focus({ preventScroll: true });
     reactBar.addEventListener('keydown', (ev) => { const bs = [...reactBar.querySelectorAll('button')], i = bs.indexOf(document.activeElement); if (ev.key === 'ArrowRight') bs[(i + 1) % bs.length].focus(); else if (ev.key === 'ArrowLeft') bs[(i + bs.length - 1) % bs.length].focus(); else if (ev.key === 'Escape') { closeReact(); input.focus({ preventScroll: true }); } });
   }

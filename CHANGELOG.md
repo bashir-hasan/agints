@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.62.0 – 2026-12-16
+- Talk to a stranger: unsend. Tap your own message (text, sticker, photo or voice) and press the bin in the bar within 10 minutes: it disappears for both people ("This message was unsent"), and quotes of it say "Unsent message". If the stranger reports you, the report can still include it.
+- Photos now open a "Send this photo?" preview first, with two switches:
+  - View once: the stranger sees "View-once photo · tap to open", it opens full screen one time and is thrown away when closed; you see "Opened".
+  - Protect from saving (on by default, remembered): blocks long-press/right-click save and dragging, adds a faint agints.tech watermark with the time, blurs the photo while their page isn't in front (app switcher, other window) and when a screenshot key is pressed on a computer, and tells you "The stranger may have taken a screenshot." No website can fully stop screenshots, and the switch says so.
+- Fix: buttons in pop-up windows (report, photo preview) stopped working after being used once.
+
 ## 3.61.0 – 2026-12-16
 - Talk to a stranger: voice messages. Tap the 🎤 (shown while the box is empty) to record, then send or cancel. 1 second to 3 minutes; recording stops and sends by itself at 3:00. The other person gets a player with play/pause, a seek bar and the length.
 - Photos: tap the picture button to send a JPG, PNG, WebP or GIF up to 10 MB. Your browser re-draws it before sending, which removes hidden details such as where it was taken, and shrinks very large photos. Photos from strangers arrive blurred until you tap "Tap to view photo"; tap again to see it full screen. "📷 Photos: on/off" in the chat menu turns receiving photos off (the sender is told).
