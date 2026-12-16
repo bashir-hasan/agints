@@ -118,6 +118,19 @@
   /* ---------- direct browser-to-browser connection (WebRTC) ---------- */
   let pc = null, dc = null, direct = false, side = '', pendingIce = [], connTimer = 0, lastTypingSent = 0, theirTypingTimer = 0;
   const modeEl = $('[data-mode]');
+  // Show whether this chat found a direct path or goes through the Cloudflare relay (still end-to-end encrypted).
+  async function checkPath() {
+    if (!pc || !pc.getStats) return;
+    try {
+      const st = await pc.getStats(); let pair = null; const cands = {};
+      st.forEach((r) => { if (r.type === 'transport' && r.selectedCandidatePairId) pair = st.get(r.selectedCandidatePairId); if (r.type === 'local-candidate' || r.type === 'remote-candidate') cands[r.id] = r; });
+      if (!pair) st.forEach((r) => { if (r.type === 'candidate-pair' && (r.selected || (r.nominated && r.state === 'succeeded'))) pair = r; });
+      if (!pair || !direct) return;
+      const relayed = [cands[pair.localCandidateId], cands[pair.remoteCandidateId]].some((c) => c && c.candidateType === 'relay');
+      modeEl.dataset.relay = relayed ? '1' : '';
+      if (relayed) { modeEl.textContent = T('🔁 Relayed by Cloudflare · encrypted, nothing saved'); modeEl.title = T('Your networks couldn’t connect directly, so Cloudflare passes the encrypted chat along. It can’t read it.'); }
+    } catch (e) {}
+  }
   function setMode(m) { direct = m === 'direct'; modeEl.dataset.m = m; drawCallBtn(); if (!direct && call) endCall(false, T('The call ended because the direct connection was lost.')); modeEl.textContent = m === 'direct' ? T('⚡ Direct · nothing saved') : T('Connecting…'); input.disabled = !direct; input.placeholder = direct ? T('Type a message') : T('Connecting…'); if (direct && !matchMedia('(pointer: coarse)').matches) input.focus({ preventScroll: true }); }
   const sig = (data) => post('/api/chat/signal', { sid, data });
   function closeRTC() { clearTimeout(lostTimer); if (call) endCall(false, null); sender = null; clearTimeout(connTimer); try { dc && dc.close(); } catch (e) {} try { pc && pc.close(); } catch (e) {} pc = dc = null; direct = false; pendingIce = []; }
@@ -150,7 +163,7 @@
   }
   function wire(ch) {
     dc = ch;
-    dc.onopen = () => { clearTimeout(connTimer); if (state === 'chat') setMode('direct'); sendPref(); };
+    dc.onopen = () => { clearTimeout(connTimer); if (state === 'chat') setMode('direct'); sendPref(); checkPath(); };
     dc.onclose = () => { if (state === 'chat') lostDirect(); };
     dc.onmessage = (e) => { let d; try { d = JSON.parse(e.data); } catch (x) { return; } if (d && (d.t === 'call' || d.t === 'rsdp')) onCall(d); else incoming(d, false); };
   }
