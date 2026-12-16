@@ -50,11 +50,14 @@
   // Voice calls on or off for every chat (saved in this browser), plus a per-stranger call block that keeps the text chat going.
   let callsOn = store.get('agints.calls') !== '0', callBlock = false, theirCalls = true;
   const callsBox = $('[data-callsok]'); callsBox.checked = callsOn; callsBox.addEventListener('change', () => setCalls(callsBox.checked));
-  const checkGo = () => { go.disabled = !adult.checked || !token; };
-  adult.checked = store.get('agints.chat18') === '1'; adult.addEventListener('change', () => { store.set('agints.chat18', adult.checked ? '1' : '0'); checkGo(); });
+  // The button stays pressable; without the 18+ tick it points at the box instead of starting.
+  const checkGo = () => { go.disabled = !token; go.classList.toggle('wait18', !adult.checked); };
+  adult.checked = store.get('agints.chat18') === '1'; adult.addEventListener('change', () => { store.set('agints.chat18', adult.checked ? '1' : '0'); checkGo(); if (adult.checked && note.textContent === T('Please tick the box to confirm you’re 18 or older.')) note.textContent = ''; });
   go.addEventListener('click', start);
   async function start() {
-    if (go.disabled) return; go.disabled = true; note.textContent = T('Connecting…');
+    if (go.disabled) return;
+    if (!adult.checked) { const l = adult.closest('label'); l.classList.remove('nudge'); void l.offsetWidth; l.classList.add('nudge'); note.textContent = T('Please tick the box to confirm you’re 18 or older.'); adult.focus(); l.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    go.disabled = true; note.textContent = T('Connecting…');
     loadWords();
     const r = await post('/api/chat/start', { did, adult: adult.checked, interests: tags, token, website: $('[data-hp]').value });
     go.disabled = false; checkGo();

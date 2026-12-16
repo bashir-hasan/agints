@@ -2707,3 +2707,7 @@ html.chx-shield .chx-prot img{filter:blur(28px)!important}
 .cf-ic{font-size:1.25rem;line-height:1.2;flex:none}
 @media (max-width:560px){.chx-feats ul{grid-template-columns:1fr}}
 .chx-callsw{max-width:520px;width:100%;text-align:start}
+.chx-go.wait18{opacity:.75}
+.chx-adult.nudge{animation:nudge .45s cubic-bezier(.3,1.6,.5,1);outline:2px solid var(--coral);outline-offset:4px;border-radius:12px}
+@keyframes nudge{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.chx-callsw{padding:10px 14px}

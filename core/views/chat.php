@@ -9,11 +9,11 @@
       <h1>Talk to a <em>stranger.</em></h1>
       <p class="muted chx-sub"><?= e(t('Text, voice calls, voice messages and photos with one random person anywhere in the world. No signup, any language. Everything goes straight between your browsers and is never saved.')) ?></p>
 
-      <label class="chx-adult"><input type="checkbox" data-adult><span class="chx-box" aria-hidden="true"></span><span><?= e(t('I’m 18 or older and I agree to the chat rules.')) ?> <a href="<?= e(lurl('/terms')) ?>#chat"><?= e(t('Read the rules')) ?></a></span></label>
       <label class="cm-hp" aria-hidden="true">Website <input type="text" tabindex="-1" autocomplete="off" data-hp></label>
+      <label class="chx-hide chx-callsw"><input type="checkbox" data-callsok checked><span class="rx-sw" aria-hidden="true"><i></i></span><span><b><?= e(t('Allow voice calls')) ?></b> <span class="small muted"><?= e(t('Turn off so nobody can call you. You can change it during a chat.')) ?></span></span></label>
       <button type="button" class="btn coral chx-go" data-go disabled><span>Start chatting</span> <span aria-hidden="true">→</span></button>
+      <label class="chx-adult"><input type="checkbox" data-adult><span class="chx-box" aria-hidden="true"></span><span><?= e(t('I’m 18 or older and I agree to the chat rules.')) ?> <a href="<?= e(lurl('/terms')) ?>#chat"><?= e(t('Read the rules')) ?></a></span></label>
       <p class="chx-note" data-note role="status"></p>
-      <label class="chx-hide chx-callsw"><input type="checkbox" data-callsok checked><span class="rx-sw" aria-hidden="true"><i></i></span><span><b><?= e(t('Allow voice calls')) ?></b> <span class="small muted"><?= e(t('Turn off and nobody can call you. You can change this during a chat, or block calls from one stranger and keep chatting.')) ?></span></span></label>
       <details class="chx-more" data-tagsbox>
         <summary><span aria-hidden="true">🎯</span> <span><?= e(t('Match by interests')) ?> <span class="muted small"><?= e(t('(optional)')) ?></span></span></summary>
       <div class="chx-tags">

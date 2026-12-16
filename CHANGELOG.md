@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.63.2 – 2026-12-16
+- Talk to a stranger start: order is now "Allow voice calls" switch (shorter note), then Start chatting, then the 18+ agreement right under it. The Start button can always be pressed: without the 18+ tick it scrolls to the box, outlines and shakes it and says "Please tick the box to confirm you're 18 or older."
+
 ## 3.63.1 – 2026-12-16
 - Talk to a stranger: the "Allow voice calls" switch now sits right under the Start chatting button, so you can set it before you start.
 
