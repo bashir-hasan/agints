@@ -2671,3 +2671,10 @@ dialog.chx-viewer.chx-prot{position:fixed}
 dialog.chx-viewer .chx-wm{position:fixed;font-size:1.1rem}
 html.chx-shield .chx-prot img{filter:blur(28px)!important}
 @media print{.chx-prot img{display:none!important}}
+/* 3.62.1 delete / unsend choice */
+.chx-deldlg{max-width:360px}
+.chx-deldlg h2{margin:0 0 6px}
+.chx-delbtns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.chx-delbtns .btn{width:100%;justify-content:center}
+.chx-delbtns [data-del=all]{background:#e5484d;border-color:#e5484d;color:#fff}
+.chx-msg{-webkit-touch-callout:none}

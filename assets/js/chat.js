@@ -596,7 +596,7 @@
   function delivered(li) { sentN++; li.dataset.n = sentN; li.dataset.at = Date.now(); drawReceipts(); }
   function drawReceipts() {
     log.querySelectorAll('.chx-rcpt').forEach((x) => x.remove());
-    const mine = log.querySelectorAll('.chx-msg.me[data-n]:not(.unsent)'); const last = mine[mine.length - 1]; if (!last) return;
+    const mine = log.querySelectorAll('.chx-msg.me[data-n]:not(.unsent):not(.gone)'); const last = mine[mine.length - 1]; if (!last) return;
     const seen = +last.dataset.n <= seenN;
     const r = el('span', 'chx-rcpt' + (seen ? ' seen' : ''), seen ? '✓✓ ' + T('Seen') : '✓ ' + T('Sent'));
     last.querySelector('time').append(r);
@@ -651,6 +651,32 @@
     if (!dcSend({ t: 'unsend', n: +li.dataset.n })) { sys(T('Not sent: the direct connection isn’t ready yet.'), 'tip'); return; }
     unsentHere(li, true);
   }
+  // Delete: "Delete for me" (any message, any time, only on this screen) or "Unsend for everyone" (yours, within 10 minutes).
+  function hideHere(li) {
+    li.querySelectorAll('img, audio').forEach((m) => { if (m.src && m.src.startsWith('blob:')) URL.revokeObjectURL(m.src); m.removeAttribute('src'); });
+    li.classList.add('gone'); li.hidden = true; drawReceipts();
+  }
+  let delDlg = null;
+  function askDelete(li) {
+    if (!delDlg) {
+      delDlg = el('dialog', 'chx-dlg chx-deldlg');
+      delDlg.innerHTML = '<h2></h2><p class="small muted"></p><div class="chx-delbtns"><button type="button" class="btn coral" data-del="all"></button><button type="button" class="btn ghost" data-del="me"></button><button type="button" class="btn ghost" data-del="no"></button></div>';
+      delDlg.querySelector('[data-del=no]').textContent = T('Cancel');
+      root.append(delDlg);
+      delDlg.addEventListener('click', (e) => { if (e.target === delDlg) delDlg.close(); });
+    }
+    const all = delDlg.querySelector('[data-del=all]'), me = delDlg.querySelector('[data-del=me]');
+    const canAll = canUnsend(li), mine = li.classList.contains('me');
+    delDlg.querySelector('h2').textContent = T('Delete message?');
+    delDlg.querySelector('p').textContent = canAll ? T('Unsend removes it for both of you. Delete for me only hides it on this screen.')
+      : mine ? T('It’s been more than 10 minutes, so it can only be deleted for you.') : T('This hides it on your screen only. The stranger still has it.');
+    all.textContent = T('Unsend for everyone'); all.hidden = !canAll;
+    me.textContent = T('Delete for me');
+    all.onclick = () => { delDlg.close(); unsend(li); };
+    me.onclick = () => { delDlg.close(); hideHere(li); };
+    delDlg.querySelector('[data-del=no]').onclick = () => delDlg.close();
+    delDlg.showModal ? delDlg.showModal() : delDlg.setAttribute('open', '');
+  }
   function startReply(li) {
     const mine = li.classList.contains('me'), n = mine ? li.dataset.n : li.dataset.g; if (!n || state !== 'chat') return;
     replyTo = { li, to: mine ? 'me' : 'you', n: +n };
@@ -700,13 +726,25 @@
     REACTS.forEach((e, i) => { const b = el('button', li.dataset.rme === e ? 'on' : '', e); b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('aria-label', T('React') + ' ' + e); b.addEventListener('click', (ev) => { ev.stopPropagation(); react(li, e); closeReact(); }); reactBar.append(b); });
     const rp = el('button', 'chx-replybtn', '↩'); rp.type = 'button'; rp.style.setProperty('--i', 6); rp.setAttribute('aria-label', T('Reply')); rp.title = T('Reply');
     rp.addEventListener('click', (ev) => { ev.stopPropagation(); closeReact(); startReply(li); }); reactBar.append(rp);
-    if (canUnsend(li)) { const un = el('button', 'chx-replybtn chx-unsendbtn'); un.type = 'button'; un.style.setProperty('--i', 7); un.setAttribute('aria-label', T('Unsend')); un.title = T('Unsend (within 10 minutes)'); un.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'; un.addEventListener('click', (ev) => { ev.stopPropagation(); closeReact(); unsend(li); }); reactBar.append(un); }
+    { const un = el('button', 'chx-replybtn chx-unsendbtn'); un.type = 'button'; un.style.setProperty('--i', 7); un.setAttribute('aria-label', T('Delete')); un.title = T('Delete'); un.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'; un.addEventListener('click', (ev) => { ev.stopPropagation(); closeReact(); askDelete(li); }); reactBar.append(un); }
     li.append(reactBar); reactBar.querySelector('button').focus({ preventScroll: true });
     reactBar.addEventListener('keydown', (ev) => { const bs = [...reactBar.querySelectorAll('button')], i = bs.indexOf(document.activeElement); if (ev.key === 'ArrowRight') bs[(i + 1) % bs.length].focus(); else if (ev.key === 'ArrowLeft') bs[(i + bs.length - 1) % bs.length].focus(); else if (ev.key === 'Escape') { closeReact(); input.focus({ preventScroll: true }); } });
   }
   // Tap or click a message (or press its small smiley) to react; double-tap / double-click for a quick ❤️.
+  // Press and hold any message (photos and voice messages too) to open the bar.
+  let lp = null, lpAt = 0;
+  log.addEventListener('pointerdown', (e) => {
+    const li = e.target.closest('.chx-msg'); if (!li || e.target.closest('.chx-reactbar') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const x = e.clientX, y = e.clientY;
+    lp = { li, x, y, t: setTimeout(() => { lpAt = Date.now(); if (navigator.vibrate) navigator.vibrate(12); openReact(li); lp = null; }, 450) };
+  });
+  const lpCancel = (e) => { if (!lp) return; if (e && e.type === 'pointermove' && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) < 10) return; clearTimeout(lp.t); lp = null; };
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => log.addEventListener(t, lpCancel)); log.addEventListener('pointermove', lpCancel);
+  log.addEventListener('contextmenu', (e) => { if (e.target.closest('.chx-msg') && Date.now() - lpAt < 1000) e.preventDefault(); });
+  // A tap right after a long press shouldn't also open the photo or play the voice message.
+  log.addEventListener('click', (e) => { if (Date.now() - lpAt < 600 && !e.target.closest('.chx-reactbar')) { e.stopPropagation(); e.preventDefault(); } }, true);
   log.addEventListener('click', (e) => {
-    const li = e.target.closest('.chx-msg'); if (!li || e.target.closest('.chx-reactbar') || e.target.closest('.chx-quote') || Date.now() - swiped < 400) return;
+    const li = e.target.closest('.chx-msg'); if (!li || e.target.closest('.chx-reactbar') || e.target.closest('.chx-quote') || Date.now() - swiped < 400 || Date.now() - lpAt < 600) return;
     if (window.getSelection && String(window.getSelection())) return;
     if (reactBar && reactBar.parentNode === li) { closeReact(); return; }
     openReact(li);

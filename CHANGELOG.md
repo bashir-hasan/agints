@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.62.1 – 2026-12-16
+- Talk to a stranger: press and hold any message (photos and voice messages too) to open the reaction / reply / delete bar. A short tap still opens the photo or plays the voice message.
+- The bin now asks first: "Unsend for everyone" (your messages, within 10 minutes) or "Delete for me" (any message, any time, hides it only on your screen).
+
 ## 3.62.0 – 2026-12-16
 - Talk to a stranger: unsend. Tap your own message (text, sticker, photo or voice) and press the bin in the bar within 10 minutes: it disappears for both people ("This message was unsent"), and quotes of it say "Unsent message". If the stranger reports you, the report can still include it.
 - Photos now open a "Send this photo?" preview first, with two switches:
