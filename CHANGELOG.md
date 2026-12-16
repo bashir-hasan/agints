@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.58.0 – 2026-12-16
+- Talk to a stranger is now browser to browser only. "Hide my IP" and the server fallback are gone: messages, stickers, reactions, replies and "Seen" never pass through our server. If two browsers can't connect directly within about 8 seconds, both people see "Couldn't connect directly with this stranger. Finding someone else…" and are matched again (not with each other). If a direct connection drops mid-chat, the chat ends. The box stays locked on "Connecting…" until the direct connection is ready.
+- The start screen now says plainly that a direct chat lets the stranger see your network address (a rough location). Privacy policy and chat notes updated.
+- Live numbers update by themselves: "online now", "visitors" and the number of people in Talk to a stranger (home card and chat page) refresh every 20 seconds without reloading the page.
+
 ## 3.57.1 – 2026-12-16
 - Talk to a stranger (through our server / Hide my IP): a message that hit a weak mobile signal or a busy moment on the server showed "Not sent. Please try again." straight away. It now retries by itself up to 4 times, and if it still fails the bubble says "Not sent. Tap to try again." and tapping resends it. If the chat had already ended it says so.
 

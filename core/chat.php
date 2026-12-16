@@ -2,7 +2,7 @@
 /* Chat: talk to a random stranger (stage 1). Public rooms and private groups reuse the same tables later.
    Messages go straight from one browser to the other (WebRTC data channel, encrypted). Our server only matches
    two people and passes the short hand-shake notes between their browsers, deleting each note once it is read.
-   If a direct connection can't be made, or someone turns on "Hide my IP", messages pass through our server and each
+   Messages never pass through our server: if two browsers can't connect directly, the pair is ended and both are matched again. (Older
    one is deleted the moment the other browser receives it. Nothing is kept unless someone sends a report (then the
    reporter's browser sends its own copy of the last 50 messages). We keep a random device id the browser makes and
    the one-way daily code from ip_key() for matching, blocks, limits and bans. */
@@ -178,7 +178,7 @@ function api_chat_start(): void
     foreach (all("SELECT sid, room FROM chat_peers WHERE did = ? AND state IN ('wait','chat')", [$did]) as $o) { if ($o['room']) chat_end((int)$o['room'], 'x', 'left'); q("UPDATE chat_peers SET state = 'gone' WHERE sid = ?", [$o['sid']]); }
     $sid = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
     q("INSERT INTO chat_peers (sid, did, k, state, interests, lang, hide_ip, seen, wait_since, created) VALUES (?, ?, ?, 'wait', ?, ?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(), UTC_TIMESTAMP())",
-        [$sid, $did, $k, implode(',', $tags), lang(), empty($in['hideIp']) ? 0 : 1]);
+        [$sid, $did, $k, implode(',', $tags), lang(), 0]);
     chat_match(['sid' => $sid]);
     json_out(['ok' => true, 'sid' => $sid, 'interests' => $tags]);
 }
@@ -192,7 +192,7 @@ function chat_state(array $me, int $after): array
             $other = $mySide === 'a' ? $r['sb'] : $r['sa'];
             $o = one('SELECT typing_at, hide_ip FROM chat_peers WHERE sid = ?', [$other]);
             $out['room'] = (int)$r['id']; $out['side'] = $mySide; $out['common'] = array_values(array_filter(explode(',', (string)$r['common'])));
-            $out['relay'] = !empty($me['hide_ip']) || !empty($o['hide_ip']);
+            $out['relay'] = false; // browser to browser only
             $out['peerTyping'] = $o && $o['typing_at'] && strtotime($o['typing_at'] . ' UTC') > time() - 4;
             // Messages that came through our server: hand them over, then delete them straight away.
             $rows = all("SELECT * FROM chat_msgs WHERE room = ? AND (side IS NULL OR side <> ?) ORDER BY id LIMIT 200", [$r['id'], $mySide]);
@@ -246,6 +246,9 @@ function api_chat_send(): void
     if ($me['state'] !== 'chat' || !$me['room']) json_out(['error' => 'nochat'], 409);
     $room = one('SELECT * FROM chat_rooms WHERE id = ? AND ended IS NULL', [$me['room']]);
     if (!$room) json_out(['error' => 'ended'], 409);
+    // Browser to browser only: the server no longer carries messages. It only hears about a message when the
+    // page spots someone saying they're under 18, so it can close the chat and keep them out.
+    if (!chat_minor(trim((string)($in['text'] ?? '')))) json_out(['error' => 'direct', 'msg' => 'Messages only go browser to browser.'], 409);
     // "Seen" receipt when the chat goes through our server: only the newest one is kept, and it is deleted when delivered.
     if (isset($in['seen'])) {
         q("DELETE FROM chat_msgs WHERE room = ? AND side = ? AND kind = 'seen'", [$me['room'], $me['side']]);
@@ -290,7 +293,7 @@ function api_chat_send(): void
 function api_chat_next(): void
 {
     $in = chat_guard(); $me = chat_me($in);
-    if ($me['room']) chat_end((int)$me['room'], (string)$me['side'], 'left');
+    if ($me['room']) chat_end((int)$me['room'], (string)$me['side'], ($in['why'] ?? '') === 'nodirect' ? 'nodirect' : 'left');
     q("UPDATE chat_peers SET state = 'wait', room = NULL, side = NULL, wait_since = UTC_TIMESTAMP(), seen = UTC_TIMESTAMP(3) WHERE sid = ?", [$me['sid']]);
     chat_match($me);
     json_out(['ok' => true]);

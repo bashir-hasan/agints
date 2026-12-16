@@ -1,5 +1,5 @@
 // Live visitor counter. This browser keeps a random ID in its own storage; the server stores only a salted hash
-// of it. We ping once the page has been visible for a few seconds, then every minute while it stays open.
+// of it. We ping once the page has been visible for a few seconds, then every 20 seconds while it stays open, so the numbers update by themselves.
 (function () {
   var lang = document.documentElement.lang || 'en', nf;
   try { nf = new Intl.NumberFormat(lang); } catch (e) { nf = { format: String }; }
@@ -17,6 +17,10 @@
     if (!j || j.off) return;
     document.querySelectorAll('[data-live-online]').forEach(function (el) { var v = nf.format(j.online); if (el.textContent !== v) { el.textContent = v; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } });
     document.querySelectorAll('[data-live-total]').forEach(function (el) { el.textContent = nf.format(j.total); });
+    if (j.chat != null) {
+      document.querySelectorAll('[data-chat-online]').forEach(function (el) { var v = nf.format(j.chat); if (el.textContent !== v) { el.textContent = v; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } });
+      document.querySelectorAll('[data-chat-online-wrap]').forEach(function (el) { el.hidden = !(j.chat > 0); });
+    }
   }
   function ping() {
     clearTimeout(timer);
@@ -24,8 +28,8 @@
     last = Date.now();
     fetch('/api/live', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify({ id: id, count: count }) })
       .then(function (r) { return r.json(); }).then(show).catch(function () {});
-    timer = setTimeout(ping, 60000);
+    timer = setTimeout(ping, 20000);
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - last > 30000) { clearTimeout(timer); timer = setTimeout(ping, 1500); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && Date.now() - last > 10000) { clearTimeout(timer); timer = setTimeout(ping, 1500); } });
   timer = setTimeout(ping, 3000);
 })();

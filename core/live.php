@@ -50,5 +50,8 @@ function api_live(): void
         }
         if (mt_rand(1, 200) === 1) q('DELETE FROM site_newvis WHERE day < UTC_DATE() - INTERVAL 2 DAY');
     }
-    json_out(live_counts());
+    $out = live_counts();
+    // People in Talk to a stranger right now (waiting or chatting), for the chat page and the home card.
+    if (function_exists('chat_on') && chat_on()) { try { $out['chat'] = (int)val("SELECT COUNT(*) FROM chat_peers WHERE state IN ('wait','chat') AND seen > UTC_TIMESTAMP() - INTERVAL 20 SECOND"); } catch (Throwable $e) {} }
+    json_out($out);
 }

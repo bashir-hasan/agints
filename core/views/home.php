@@ -116,7 +116,7 @@ $favs = tools();
 <section class="wrap hxc-wrap">
   <a class="hxc reveal" href="<?= e(lurl('/chat')) ?>" data-hxc>
     <div class="hxc-copy">
-      <span class="hxc-pill"><span class="rt-dot on" aria-hidden="true"></span> <span>New</span><?php if ($chatOnline > 0): ?> · <b><?= $chatOnline ?></b> <span>online now</span><?php endif; ?></span>
+      <span class="hxc-pill"><span class="rt-dot on" aria-hidden="true"></span> <span>New</span><span data-chat-online-wrap<?= $chatOnline > 0 ? '' : ' hidden' ?>> · <b data-chat-online><?= $chatOnline ?></b> <span>online now</span></span></span>
       <h2>Talk to a <em>stranger.</em></h2>
       <p>One random person, anywhere in the world. Messages go straight from your browser to theirs and are never saved.</p>
       <ul class="hxc-feats">
