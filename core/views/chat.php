@@ -19,7 +19,7 @@
       <ul class="chx-rules">
         <li><span aria-hidden="true">💬</span> <span>Be kind. No sexual messages, hate or bullying.</span></li>
         <li><span aria-hidden="true">🔒</span> <span>Phone numbers, links, emails and social media are hidden with ***.</span></li>
-        <li><span aria-hidden="true">🚫</span> <span>Never send money or photos, and never meet a stranger alone.</span></li>
+        <li><span aria-hidden="true">🚫</span> <span><?= e(t('Never send money, think twice before sharing a photo, and never meet a stranger alone. Photos from strangers arrive blurred until you tap them.')) ?></span></li>
         <li><span aria-hidden="true">🌐</span> <span><?= e(t('Chats go straight between your two browsers, so the stranger can see your network address (a rough location), like on any video or voice call.')) ?></span></li>
         <li><span aria-hidden="true">🔞</span> <span>Adults only. If someone says they are under 18, the chat ends.</span></li>
       </ul>
@@ -46,6 +46,7 @@
           <div class="chx-pop" data-menu hidden role="menu">
             <button type="button" role="menuitem" data-act="report"><span aria-hidden="true">🚩</span> <?= e(t('Report stranger')) ?></button>
             <button type="button" role="menuitem" data-act="block"><span aria-hidden="true">⛔</span> <?= e(t('Block')) ?></button>
+            <button type="button" role="menuitem" data-act="photos"><span aria-hidden="true">📷</span> <span data-photolabel><?= e(t('Photos: on')) ?></span></button>
             <button type="button" role="menuitem" data-act="callblock"><span aria-hidden="true">📵</span> <span data-callblocklabel><?= e(t('Block calls from this stranger')) ?></span></button>
             <button type="button" role="menuitem" data-act="calls"><span aria-hidden="true">📞</span> <span data-callslabel><?= e(t('Voice calls: on')) ?></span></button>
             <button type="button" role="menuitem" data-act="end"><span aria-hidden="true">✕</span> <?= e(t('End chat')) ?></button>
@@ -79,8 +80,12 @@
         <div class="chx-field">
           <button type="button" class="chx-ic" data-emojibtn aria-label="Emoji" aria-expanded="false">😊</button>
           <button type="button" class="chx-ic" data-stkbtn aria-label="Aggie stickers" aria-expanded="false"><svg width="22" height="22" viewBox="-140 -140 280 280" aria-hidden="true"><circle r="125" fill="#FF6A3D"/><ellipse cx="-46" cy="-28" rx="28" ry="33" fill="#fff"/><ellipse cx="46" cy="-28" rx="28" ry="33" fill="#fff"/><circle cx="-40" cy="-22" r="14" fill="#16151d"/><circle cx="52" cy="-22" r="14" fill="#16151d"/><path d="M-34 18 Q0 66 34 18Z" fill="#5A0D14"/></svg></button>
+          <button type="button" class="chx-ic chx-photo" data-photobtn aria-label="<?= e(t('Send a photo')) ?>" title="<?= e(t('Send a photo (up to 10 MB)')) ?>"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/></svg></button>
+          <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-photoin hidden>
           <label class="sr-only" for="chx-in">Message</label>
           <textarea id="chx-in" rows="1" maxlength="1000" placeholder="Type a message" data-input disabled></textarea>
+          <div class="chx-rec" data-recbar hidden><span class="chx-recdot" aria-hidden="true"></span><span data-rectime>0:00</span><span class="small muted"><?= e(t('Recording… up to 3 min')) ?></span><button type="button" class="chx-ic" data-reccancel aria-label="<?= e(t('Cancel recording')) ?>">✕</button><button type="button" class="chx-send chx-recsend" data-recsend aria-label="<?= e(t('Send voice message')) ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+          <button type="button" class="chx-send chx-mic" data-micbtn aria-label="<?= e(t('Record a voice message')) ?>" title="<?= e(t('Record a voice message (up to 3 min)')) ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
           <button type="button" class="chx-send" data-send aria-label="Send" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         </div>
       </div>
@@ -95,6 +100,6 @@
       </dialog>
     </div>
   </div>
-  <p class="small muted chx-legal"><?= e(t('Messages only travel directly between the two browsers, encrypted, and never pass through our server or get saved. If you report someone, your browser sends us its copy of the last 50 messages for a person to review.')) ?> <?= e(t('Voice calls start only when both of you accept, go straight between the two browsers and are never recorded.')) ?> <a href="<?= e(lurl('/privacy')) ?>#chat-privacy"><?= e(t('Privacy')) ?></a> · <a href="<?= e(lurl('/terms')) ?>#chat"><?= e(t('Chat rules')) ?></a>. <?= e(t('If someone is in danger, call your local emergency number.')) ?> <a href="https://findahelpline.com" rel="noopener"><?= e(t('Find a free helpline')) ?></a>.</p>
+  <p class="small muted chx-legal"><?= e(t('Messages only travel directly between the two browsers, encrypted, and never pass through our server or get saved. If you report someone, your browser sends us its copy of the last 50 messages for a person to review.')) ?> <?= e(t('Voice calls start only when both of you accept, go straight between the two browsers and are never recorded.')) ?> <?= e(t('Photos and voice messages also go straight to the other browser and disappear when the chat ends.')) ?> <a href="<?= e(lurl('/privacy')) ?>#chat-privacy"><?= e(t('Privacy')) ?></a> · <a href="<?= e(lurl('/terms')) ?>#chat"><?= e(t('Chat rules')) ?></a>. <?= e(t('If someone is in danger, call your local emergency number.')) ?> <a href="https://findahelpline.com" rel="noopener"><?= e(t('Find a free helpline')) ?></a>.</p>
 </div>
 </section>

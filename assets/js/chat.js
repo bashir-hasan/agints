@@ -79,7 +79,7 @@
         const common = info.common || [];
         commonEl.textContent = common.length ? T('You both like: {x}').replace('{x}', common.join(', ')) : '';
         sys(T('You’re now chatting with a random stranger. Say hi! 👋'));
-        sys(T('Stay safe: never share your phone number, address, social media or photos, and never send money.'), 'tip');
+        sys(T('Stay safe: never share your phone number, address or social media, think twice before sending a photo, and never send money.'), 'tip');
         input.disabled = !direct; nextLabel.textContent = T('Next'); ping();
       }
     } else if (s === 'ended') {
@@ -133,7 +133,7 @@
   }
   function setMode(m) { direct = m === 'direct'; modeEl.dataset.m = m; drawCallBtn(); if (!direct && call) endCall(false, T('The call ended because the direct connection was lost.')); modeEl.textContent = m === 'direct' ? T('⚡ Direct · nothing saved') : T('Connecting…'); input.disabled = !direct; input.placeholder = direct ? T('Type a message') : T('Connecting…'); if (direct && !matchMedia('(pointer: coarse)').matches) input.focus({ preventScroll: true }); }
   const sig = (data) => post('/api/chat/signal', { sid, data });
-  function closeRTC() { clearTimeout(lostTimer); if (call) endCall(false, null); sender = null; clearTimeout(connTimer); try { dc && dc.close(); } catch (e) {} try { pc && pc.close(); } catch (e) {} pc = dc = null; direct = false; pendingIce = []; }
+  function closeRTC() { clearTimeout(lostTimer); if (typeof endMedia === 'function') endMedia(); if (call) endCall(false, null); sender = null; clearTimeout(connTimer); try { dc && dc.close(); } catch (e) {} try { pc && pc.close(); } catch (e) {} pc = dc = null; direct = false; pendingIce = []; }
   let lostTimer = 0;
   // Couldn't connect browser to browser: end this pair and look for someone else (the other side does the same).
   function noDirect() {
@@ -165,7 +165,14 @@
     dc = ch;
     dc.onopen = () => { clearTimeout(connTimer); if (state === 'chat') setMode('direct'); sendPref(); checkPath(); };
     dc.onclose = () => { if (state === 'chat') lostDirect(); };
-    dc.onmessage = (e) => { let d; try { d = JSON.parse(e.data); } catch (x) { return; } if (d && (d.t === 'call' || d.t === 'rsdp')) onCall(d); else incoming(d, false); };
+    dc.binaryType = 'arraybuffer'; dc.bufferedAmountLowThreshold = 256 * 1024;
+    dc.onmessage = (e) => {
+      if (typeof e.data !== 'string') { fileChunk(e.data); return; }
+      let d; try { d = JSON.parse(e.data); } catch (x) { return; }
+      if (d && (d.t === 'call' || d.t === 'rsdp')) onCall(d);
+      else if (d && (d.t === 'file' || d.t === 'fileend' || d.t === 'filedeny' || d.t === 'filecancel')) onFile(d);
+      else incoming(d, false);
+    };
   }
   async function onSignal(s) {
     if (!pc || !s) return;
@@ -361,6 +368,176 @@
     const rb = el('button', 'chx-rbtn', '☺'); rb.type = 'button'; rb.setAttribute('aria-label', T('React')); li.append(rb);
     log.append(li); scrollDown(); return li;
   }
+  /* ---------- photos and voice messages, browser to browser in 16 KB pieces ---------- */
+  const IMG_MAX = 10 * 1024 * 1024, VOICE_MAX_S = 180, VOICE_MIN_S = 1, CHUNK = 16 * 1024;
+  const IMG_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+  let photosOn = store.get('agints.chatimg') !== '0';
+  let outQ = [], outBusy = false, inFile = null, outCur = null;
+  const fmtDur = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  const fmtSize = (b) => (b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB');
+  function mediaBubble(me, kind, meta) {
+    const li = el('li', 'chx-msg chx-media ' + (me ? 'me' : 'them')); li.dataset.kind = kind;
+    const box = el('div', 'chx-mbox ' + (kind === 'img' ? 'img' : 'voice'));
+    const prog = el('div', 'chx-prog'); prog.append(el('i')); box.append(prog);
+    if (kind === 'voice') { const lab = el('span', 'chx-vlab', '🎤 ' + T('Voice message') + (meta.dur ? ' · ' + fmtDur(meta.dur) : '')); box.prepend(lab); }
+    else box.prepend(el('span', 'chx-vlab', '📷 ' + T('Photo') + (meta.size ? ' · ' + fmtSize(meta.size) : '')));
+    li.append(box, el('time', null, time(new Date().toISOString())));
+    const rb = el('button', 'chx-rbtn', '☺'); rb.type = 'button'; rb.setAttribute('aria-label', T('React')); li.append(rb);
+    log.append(li); scrollDown(); return li;
+  }
+  function setProg(li, f) { const i = li.querySelector('.chx-prog i'); if (i) i.style.width = Math.round(f * 100) + '%'; }
+  function fillMedia(li, kind, url, meta, me) {
+    const box = li.querySelector('.chx-mbox'); box.textContent = ''; box.classList.add('done');
+    if (kind === 'img') {
+      const img = el('img'); img.src = url; img.alt = me ? T('Your photo') : T('Photo from the stranger'); img.decoding = 'async';
+      box.append(img);
+      if (!me) {
+        // Photos from strangers arrive blurred; tap to see.
+        box.classList.add('blur');
+        const v = el('button', 'chx-reveal', T('Tap to view photo')); v.type = 'button';
+        v.addEventListener('click', (e) => { e.stopPropagation(); box.classList.remove('blur'); v.remove(); });
+        box.append(v);
+      }
+      img.addEventListener('click', (e) => { if (box.classList.contains('blur')) return; e.stopPropagation(); openViewer(url); });
+      img.onload = scrollDown;
+    } else {
+      const a = new Audio(); a.preload = 'metadata'; a.src = url;
+      const play = el('button', 'chx-vplay'); play.type = 'button'; play.setAttribute('aria-label', T('Play voice message'));
+      play.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="pl" d="M8 5v14l11-7z"/><path class="pa" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+      const bar = el('div', 'chx-vbar'); const fillEl = el('i'); bar.append(fillEl);
+      const tm = el('span', 'chx-vtime', fmtDur(meta.dur || 0));
+      play.addEventListener('click', (e) => { e.stopPropagation(); if (a.paused) { log.querySelectorAll('audio').forEach(() => {}); document.querySelectorAll('.chx-vplay.on').forEach((b) => b !== play && b.click()); a.play().catch(() => {}); } else a.pause(); });
+      a.onplay = () => play.classList.add('on'); a.onpause = a.onended = () => { play.classList.remove('on'); if (a.ended) { fillEl.style.width = '0'; tm.textContent = fmtDur(meta.dur || a.duration || 0); } };
+      a.ontimeupdate = () => { const d = isFinite(a.duration) && a.duration > 0 ? a.duration : (meta.dur || 1); fillEl.style.width = Math.min(100, a.currentTime / d * 100) + '%'; tm.textContent = fmtDur(a.currentTime); };
+      bar.addEventListener('click', (e) => { e.stopPropagation(); const d = isFinite(a.duration) && a.duration > 0 ? a.duration : meta.dur; if (!d) return; const r = bar.getBoundingClientRect(); a.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * d; });
+      box.append(play, bar, tm, a);
+    }
+    scrollDown();
+  }
+  function openViewer(url) {
+    const d = el('dialog', 'chx-viewer'); const img = el('img'); img.src = url; img.alt = T('Photo');
+    const x = el('button', 'chx-ic', '✕'); x.type = 'button'; x.setAttribute('aria-label', T('Close'));
+    d.append(img, x); document.body.append(d); d.showModal();
+    const close = () => { d.close(); d.remove(); };
+    x.addEventListener('click', close); d.addEventListener('click', (e) => { if (e.target === d) close(); }); d.addEventListener('close', () => d.remove());
+  }
+  // Sending: one file at a time, waiting when the channel is full so a big photo doesn't stall text messages.
+  function queueFile(kind, blob, meta) {
+    if (!(direct && dc && dc.readyState === 'open')) { sys(T('Not sent: the direct connection isn’t ready yet.'), 'tip'); return; }
+    const li = mediaBubble(true, kind, { dur: meta.dur, size: blob.size });
+    li.classList.add('pending');
+    const re = replyTo ? { to: replyTo.to, n: replyTo.n } : undefined;
+    if (replyTo) { li.prepend(quoteEl(replyTo.li)); cancelReply(); }
+    outQ.push({ kind, blob, meta, li, re }); pump();
+  }
+  async function pump() {
+    if (outBusy || !outQ.length) return; outBusy = true;
+    const job = outQ.shift(), id = Math.random().toString(36).slice(2, 10); outCur = job;
+    try {
+      dc.send(JSON.stringify({ t: 'file', id, kind: job.kind, mime: job.blob.type, size: job.blob.size, dur: job.meta.dur || 0, re: job.re }));
+      const buf = await job.blob.arrayBuffer();
+      for (let off = 0; off < buf.byteLength; off += CHUNK) {
+        if (state !== 'chat' || !dc || dc.readyState !== 'open' || job.denied) throw new Error('stop');
+        if (dc.bufferedAmount > 1024 * 1024) await new Promise((res) => { const h = () => { dc.removeEventListener('bufferedamountlow', h); res(); }; dc.addEventListener('bufferedamountlow', h); setTimeout(h, 3000); });
+        dc.send(buf.slice(off, off + CHUNK)); setProg(job.li, Math.min(1, (off + CHUNK) / buf.byteLength));
+      }
+      dc.send(JSON.stringify({ t: 'fileend', id }));
+      job.li.classList.remove('pending'); fillMedia(job.li, job.kind, URL.createObjectURL(job.blob), job.meta, true);
+      delivered(job.li); keep('me', job.kind, job.kind === 'img' ? '[photo]' : '[voice message ' + fmtDur(job.meta.dur || 0) + ']');
+    } catch (e) {
+      job.li.classList.remove('pending'); job.li.classList.add('fail');
+      if (!job.li.querySelector('.chx-fail')) job.li.append(el('span', 'chx-fail', job.denied ? T('Not sent: the stranger doesn’t accept photos.') : T('Not sent.')));
+    }
+    outCur = null; outBusy = false; pump();
+  }
+  // Receiving
+  function onFile(d) {
+    if (d.t === 'filedeny') { if (outCur && outCur.kind === 'img') outCur.denied = true; outQ.forEach((x) => { if (x.kind === 'img') x.denied = true; }); return; }
+    if (d.t === 'file') {
+      const okType = d.kind === 'img' ? IMG_TYPES.includes(d.mime) : /^audio\/(webm|ogg|mp4|aac|mpeg)/.test(d.mime || '');
+      const max = d.kind === 'img' ? IMG_MAX : 6 * 1024 * 1024;
+      if (!okType || !(d.size > 0) || d.size > max || (d.kind === 'voice' && !(d.dur >= VOICE_MIN_S && d.dur <= VOICE_MAX_S + 2))) { inFile = { skip: true, size: d.size || 0, got: 0 }; return; }
+      if (d.kind === 'img' && !photosOn) { inFile = { skip: true, size: d.size, got: 0 }; dcSend({ t: 'filedeny', id: d.id }); sys('📷 ' + T('The stranger tried to send a photo. You have photos turned off.'), 'tip'); return; }
+      const quoted = d.re ? resolveRe(d.re, false) : undefined;
+      const li = mediaBubble(false, d.kind, { dur: d.dur, size: d.size }); li.classList.add('pending');
+      if (quoted !== undefined) li.prepend(quoteEl(quoted));
+      inFile = { id: d.id, kind: d.kind, mime: d.mime, size: d.size, dur: d.dur, parts: [], got: 0, li };
+      return;
+    }
+    if (d.t === 'fileend') {
+      const f = inFile; inFile = null; if (!f || f.skip) return;
+      if (f.got !== f.size) { f.li.classList.remove('pending'); f.li.classList.add('fail'); f.li.append(el('span', 'chx-fail', T('This photo or voice message didn’t arrive completely.'))); return; }
+      const blob = new Blob(f.parts, { type: f.mime });
+      f.li.classList.remove('pending'); gotN++; f.li.dataset.g = gotN;
+      fillMedia(f.li, f.kind, URL.createObjectURL(blob), { dur: f.dur }, false);
+      keep('them', f.kind, f.kind === 'img' ? '[photo]' : '[voice message ' + fmtDur(f.dur || 0) + ']');
+      sendSeen(); ping(); if (document.hidden) { unread++; document.title = '(' + unread + ') ' + T('New message') + ' · ' + baseTitle; }
+    }
+  }
+  function fileChunk(buf) {
+    const f = inFile; if (!f) return;
+    f.got += buf.byteLength;
+    if (f.skip) return;
+    if (f.got > f.size) { inFile = { skip: true, size: 0, got: 0 }; f.li.classList.add('fail'); return; }
+    f.parts.push(buf); setProg(f.li, f.got / f.size);
+  }
+  // Pick a photo: re-drawn in this browser (removes hidden location data) and made smaller when it's huge.
+  async function preparePhoto(file) {
+    if (!IMG_TYPES.includes(file.type)) { sys(T('Please choose a JPG, PNG, WebP or GIF photo.'), 'tip'); return null; }
+    if (file.size > IMG_MAX) { sys(T('That photo is bigger than 10 MB.'), 'tip'); return null; }
+    if (file.type === 'image/gif') return file;
+    try {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      const out = await new Promise((res) => c.toBlob(res, file.type === 'image/png' && file.size < 3e6 ? 'image/png' : 'image/jpeg', 0.86));
+      return out && out.size <= IMG_MAX ? out : file;
+    } catch (e) { return file; }
+  }
+  const photoBtn = $('[data-photobtn]'), photoIn = $('[data-photoin]');
+  photoBtn.addEventListener('click', () => { if (state !== 'chat' || !direct) return; photoIn.click(); });
+  photoIn.addEventListener('change', async () => {
+    const f = photoIn.files && photoIn.files[0]; photoIn.value = ''; if (!f) return;
+    const b = await preparePhoto(f); if (b) queueFile('img', b, {});
+  });
+  // Voice messages: tap the mic to start, then send or cancel (1 second to 3 minutes).
+  const micBtn = $('[data-micbtn]'), recBar = $('[data-recbar]'), recTime = $('[data-rectime]');
+  let rec = null;
+  async function startRec() {
+    if (rec || state !== 'chat' || !direct) return;
+    if (call) { sys(T('You can’t record a voice message during a call.'), 'tip'); return; }
+    if (!window.MediaRecorder || !navigator.mediaDevices) { sys(T('This browser can’t record voice messages.'), 'tip'); return; }
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { sys(T('Microphone access was blocked, so recording could not start.'), 'tip'); return; }
+    const mime = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/webm'].find((m) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+    const mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 32000 } : undefined);
+    rec = { mr, stream, parts: [], t0: Date.now(), send: false, tick: 0 };
+    mr.ondataavailable = (e) => { if (e.data && e.data.size) rec.parts.push(e.data); };
+    mr.onstop = () => {
+      const r = rec; rec = null; r.stream.getTracks().forEach((t) => t.stop()); clearInterval(r.tick);
+      recBar.hidden = true; $('.chx-field').classList.remove('rec');
+      const dur = Math.min(VOICE_MAX_S, (Date.now() - r.t0) / 1000);
+      if (!r.send) return;
+      if (dur < VOICE_MIN_S) { sys(T('Voice messages need to be at least 1 second long.'), 'tip'); return; }
+      const blob = new Blob(r.parts, { type: (mr.mimeType || 'audio/webm').split(';')[0] });
+      queueFile('voice', blob, { dur: Math.round(dur * 10) / 10 });
+    };
+    mr.start(500);
+    recBar.hidden = false; $('.chx-field').classList.add('rec'); recTime.textContent = '0:00';
+    rec.tick = setInterval(() => { const s = (Date.now() - rec.t0) / 1000; recTime.textContent = fmtDur(s); if (s >= VOICE_MAX_S) stopRec(true); }, 250);
+  }
+  function stopRec(sendIt) { if (!rec) return; rec.send = sendIt; try { rec.mr.stop(); } catch (e) {} }
+  micBtn.addEventListener('click', () => (rec ? stopRec(true) : startRec()));
+  $('[data-recsend]').addEventListener('click', () => stopRec(true));
+  $('[data-reccancel]').addEventListener('click', () => stopRec(false));
+  function setPhotos(on) { photosOn = on; store.set('agints.chatimg', on ? '1' : '0'); drawPhotoMenu(); sys('📷 ' + (on ? T('Photos from strangers are on. They arrive blurred until you tap them.') : T('Photos from strangers are off.')), 'tip'); }
+  const photoLabel = $('[data-photolabel]');
+  function drawPhotoMenu() { photoLabel.textContent = photosOn ? T('Photos: on') : T('Photos: off'); }
+  drawPhotoMenu();
+  function endMedia() { stopRec(false); outQ.forEach((j) => { j.li.classList.remove('pending'); j.li.classList.add('fail'); }); outQ = []; inFile = null; }
+
   /* ---------- "Sent" and "Seen" under your newest message ---------- */
   let sentN = 0, gotN = 0, seenN = 0, seenSent = 0;
   function resetReceipts() { sentN = gotN = seenN = seenSent = 0; if (typeof cancelReply === 'function') cancelReply(); }
@@ -388,7 +565,7 @@
   const rInfo = el('div', 'chx-rinfo'); rInfo.append(replyWho, replyTxt); replyBar.append(el('span', 'chx-rbar', ''), rInfo, replyX);
   $('.chx-comp').before(replyBar);
   replyX.addEventListener('click', () => { cancelReply(); input.focus({ preventScroll: true }); });
-  const snip = (li) => { if (!li) return T('Original message'); const p = li.querySelector('p'); return li.classList.contains('stk') || !p ? '🙂 ' + T('Sticker') : p.textContent.slice(0, 120); };
+  const snip = (li) => { if (!li) return T('Original message'); if (li.dataset.kind === 'img') return '📷 ' + T('Photo'); if (li.dataset.kind === 'voice') return '🎤 ' + T('Voice message'); const p = li.querySelector('p'); return li.classList.contains('stk') || !p ? '🙂 ' + T('Sticker') : p.textContent.slice(0, 120); };
   const whoOf = (li) => (li && li.classList.contains('me') ? T('You') : T('Stranger'));
   // re.to is from the sender's side: 'me' = the sender's own message, 'you' = the receiver's message.
   function resolveRe(re, mineSide) {
@@ -483,13 +660,13 @@
   }
   function sendText() {
     const t = input.value.trim(); if (!t || state !== 'chat') return;
-    input.value = ''; autosize(); send.disabled = true; typingUntil = 0; sendMsg({ text: t });
+    input.value = ''; autosize(); send.disabled = true; $('.chx-field').classList.remove('typed'); typingUntil = 0; sendMsg({ text: t });
   }
   send.addEventListener('click', sendText);
   send.addEventListener('pointerdown', (e) => e.preventDefault()); // keep the keyboard open when tapping Send, like a messaging app
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendText(); } });
   input.addEventListener('input', () => {
-    send.disabled = !input.value.trim() || state !== 'chat'; typingUntil = Date.now() + 3000; autosize();
+    send.disabled = !input.value.trim() || state !== 'chat'; $('.chx-field').classList.toggle('typed', !!input.value.trim()); typingUntil = Date.now() + 3000; autosize();
     if (direct && dc && dc.readyState === 'open' && Date.now() - lastTypingSent > 2000) { lastTypingSent = Date.now(); try { dc.send('{"t":"typing"}'); } catch (e) {} }
   });
   function autosize() { input.style.height = 'auto'; input.style.height = Math.min(140, input.scrollHeight) + 'px'; }
@@ -534,6 +711,7 @@
       sys('📵 ' + (callBlock ? T('You blocked calls from this stranger. You can still chat.') : T('Calls from this stranger are allowed again.')), 'tip');
     }
     if (a === 'calls') setCalls(!callsOn);
+    if (a === 'photos') setPhotos(!photosOn);
     if (a === 'sound') { sound = !sound; store.set('agints.chatsound', sound ? '1' : '0'); drawSound(); }
   });
   function buildReasons() {

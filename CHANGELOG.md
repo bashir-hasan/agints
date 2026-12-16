@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.61.0 – 2026-12-16
+- Talk to a stranger: voice messages. Tap the 🎤 (shown while the box is empty) to record, then send or cancel. 1 second to 3 minutes; recording stops and sends by itself at 3:00. The other person gets a player with play/pause, a seek bar and the length.
+- Photos: tap the picture button to send a JPG, PNG, WebP or GIF up to 10 MB. Your browser re-draws it before sending, which removes hidden details such as where it was taken, and shrinks very large photos. Photos from strangers arrive blurred until you tap "Tap to view photo"; tap again to see it full screen. "📷 Photos: on/off" in the chat menu turns receiving photos off (the sender is told).
+- Both go straight from browser to browser in small pieces with a progress bar, never through our server, and disappear when the chat ends. They work with replies, reactions and Sent/Seen. Reports note "[photo]" or "[voice message]" without the content.
+- Safety tips, chat rules and privacy policy updated.
+
 ## 3.60.0 – 2026-12-16
 - Blog: every post shows its real view count to everyone, no login needed ("👁 1,234 views" next to the date and reading time), and the blog list shows it on each card. Admin → Blog has a new Views column.
 - A view counts when a real browser has had the post on screen for 5 seconds, once per browser per post per day, so reloads don't inflate it. Crawlers, link previews and automated browsers aren't counted, nor are people who declined analytics. Only a salted hash of the browser's random ID is kept, for 2 days. Counting starts today, from 0.

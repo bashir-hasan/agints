@@ -2618,3 +2618,38 @@ html[data-theme=dark] .chx-retry{color:#ff8a66}
 @media (max-width:700px){.cturn-f{grid-template-columns:1fr}}
 /* 3.60 blog post views */
 .pv{white-space:nowrap}.pv b{font-weight:600;font-variant-numeric:tabular-nums}
+/* 3.61 photos and voice messages in Talk to a stranger */
+.chx-field:not(.typed) [data-send]{display:none}
+.chx-field.typed .chx-mic{display:none}
+.chx-mic{background:var(--chip);color:var(--ink)}
+.chx-field.rec>*:not(.chx-rec){display:none!important}
+.chx-rec{flex:1;display:flex;align-items:center;gap:10px;min-height:42px;padding-left:10px;font-variant-numeric:tabular-nums;font-weight:600}
+.chx-rec .small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400}
+.chx-recdot{width:10px;height:10px;border-radius:50%;background:#e5484d;animation:recPulse 1s ease-in-out infinite}
+@keyframes recPulse{50%{opacity:.3}}
+.chx-media .chx-mbox{position:relative;border-radius:18px;overflow:hidden;background:var(--chip);min-width:220px;max-width:min(320px,70vw)}
+.chx-msg.me .chx-mbox.voice.done{background:var(--coral);color:#16151d}
+.chx-mbox:not(.done){display:flex;flex-direction:column;gap:8px;padding:12px 14px}
+.chx-vlab{font-size:.88rem;font-weight:600}
+.chx-prog{height:5px;border-radius:5px;background:rgba(0,0,0,.08);overflow:hidden}.chx-prog i{display:block;height:100%;width:0;background:#1f9d6a;transition:width .2s}
+.chx-mbox.img.done{min-width:0;background:#000;line-height:0}
+.chx-mbox.img img{display:block;width:100%;max-height:360px;object-fit:cover;cursor:zoom-in;transition:filter .3s}
+.chx-mbox.blur img{filter:blur(22px) saturate(.7);transform:scale(1.08);cursor:default}
+.chx-reveal{position:absolute;inset:auto 50% 50% auto;transform:translate(50%,50%);border:0;border-radius:99px;padding:10px 16px;background:rgba(22,21,29,.78);color:#fff;font:600 .88rem Inter,sans-serif;line-height:1.2;cursor:pointer;white-space:nowrap}
+.chx-mbox.voice.done{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px}
+.chx-vplay{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--ink);color:var(--paper);display:grid;place-items:center;cursor:pointer}
+.chx-msg.me .chx-vplay{background:#16151d;color:#fff}
+.chx-vplay .pa{display:none}.chx-vplay.on .pa{display:block}.chx-vplay.on .pl{display:none}
+.chx-vbar{flex:1;height:6px;border-radius:6px;background:rgba(0,0,0,.14);cursor:pointer;position:relative}.chx-vbar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px;background:currentColor}
+.chx-vtime{flex:none;font-size:.8rem;font-variant-numeric:tabular-nums;min-width:34px;text-align:end}
+.chx-media.pending .chx-mbox{opacity:.85}
+.chx-media.fail .chx-mbox{opacity:.5}
+dialog.chx-viewer{max-width:96vw;max-height:94vh;padding:0;border:0;background:transparent;overflow:visible}
+dialog.chx-viewer::backdrop{background:rgba(10,10,14,.88)}
+dialog.chx-viewer img{display:block;max-width:96vw;max-height:94vh;border-radius:12px}
+dialog.chx-viewer .chx-ic{position:fixed;top:14px;right:14px;background:rgba(255,255,255,.9);color:#16151d}
+@media (max-width:420px){.chx-field .chx-photo{width:34px}}
+@media (prefers-reduced-motion:reduce){.chx-recdot{animation:none}}
+.chx-vbar{background:color-mix(in srgb,currentColor 24%,transparent)}
+.chx-field textarea::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:420px){.chx-field .chx-ic{width:32px}.chx-field{gap:0}}
