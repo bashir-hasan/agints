@@ -73,11 +73,17 @@ function chat_match(array $me): void
         if (!$me || $me['state'] !== 'wait') return;
         $mine = array_filter(explode(',', (string)$me['interests']));
         $meWait = time() - strtotime($me['wait_since'] . ' UTC');
-        $cands = all("SELECT p.*, TIMESTAMPDIFF(SECOND, p.wait_since, UTC_TIMESTAMP()) waited FROM chat_peers p
+        // "recent": these two were paired in the last 90 seconds (2 = that chat failed to connect directly).
+        $cands = all("SELECT p.*, TIMESTAMPDIFF(SECOND, p.wait_since, UTC_TIMESTAMP()) waited,
+              (SELECT MAX(IF(r.end_reason = 'nodirect', 2, 1)) FROM chat_rooms r WHERE r.kind = 'pair' AND r.started > UTC_TIMESTAMP() - INTERVAL 90 SECOND AND ((r.da = ? AND r.db = p.did) OR (r.da = p.did AND r.db = ?))) recent
+            FROM chat_peers p
             WHERE p.state = 'wait' AND p.sid <> ? AND p.did <> ? AND p.seen > UTC_TIMESTAMP() - INTERVAL 12 SECOND
               AND NOT EXISTS (SELECT 1 FROM chat_blocks b WHERE b.until > UTC_TIMESTAMP() AND ((b.d1 = ? AND b.d2 = p.did) OR (b.d1 = p.did AND b.d2 = ?)))
-              AND NOT EXISTS (SELECT 1 FROM chat_rooms r WHERE r.kind = 'pair' AND r.started > UTC_TIMESTAMP() - INTERVAL 90 SECOND AND ((r.da = ? AND r.db = p.did) OR (r.da = p.did AND r.db = ?)))
-            ORDER BY p.wait_since LIMIT 40", [$me['sid'], $me['did'], $me['did'], $me['did'], $me['did'], $me['did']]);
+            ORDER BY p.wait_since LIMIT 40", [$me['did'], $me['did'], $me['sid'], $me['did'], $me['did'], $me['did']]);
+        // With only the two of you online, you can meet again straight away (you'd otherwise wait forever).
+        // With more people online, someone you just talked to is skipped for 90 seconds, so Next brings someone new.
+        $others = (int)val("SELECT COUNT(DISTINCT did) FROM chat_peers WHERE state IN ('wait','chat') AND did <> ? AND seen > UTC_TIMESTAMP() - INTERVAL 20 SECOND", [$me['did']]);
+        $cands = array_values(array_filter($cands, fn($c) => !$c['recent'] || ((int)$c['recent'] === 1 && $others <= 1) || ((int)$c['recent'] === 2 && $others <= 1 && turn_on())));
         // Score: shared interests count most, then the same site language. Anyone in the world after a few seconds.
         $best = null; $bestCommon = []; $bestScore = -1;
         foreach ($cands as $c) {

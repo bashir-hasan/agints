@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.62.2 – 2026-12-16
+- Talk to a stranger matching: when only two people are online, they're matched again right away after Next (before, they had to wait 90 seconds and sat on "Finding someone…"). With three or more people online, someone you just talked to is still skipped for 90 seconds so Next brings someone new. Blocked or reported pairs are never matched again; a pair that couldn't connect directly is only re-matched when the Cloudflare relay is on.
+
 ## 3.62.1 – 2026-12-16
 - Talk to a stranger: press and hold any message (photos and voice messages too) to open the reaction / reply / delete bar. A short tap still opens the photo or plays the voice message.
 - The bin now asks first: "Unsend for everyone" (your messages, within 10 minutes) or "Delete for me" (any message, any time, hides it only on your screen).
