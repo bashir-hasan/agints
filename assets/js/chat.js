@@ -362,13 +362,48 @@
     } else return;
     sendSeen(); ping(); if (document.hidden) { unread++; document.title = '(' + unread + ') ' + T('New message') + ' · ' + baseTitle; }
   }
+  // Computer: hovering a message shows ☺ (react) and ⋯ (reply, copy, delete); right-click opens the same menu.
+  const FINE = matchMedia('(hover: hover) and (pointer: fine)');
+  function hoverBtns(li) {
+    const w = el('div', 'chx-hov');
+    const rb = el('button', 'chx-rbtn', '☺'); rb.type = 'button'; rb.setAttribute('aria-label', T('React')); rb.title = T('React');
+    const mb = el('button', 'chx-rbtn chx-mbtn'); mb.type = 'button'; mb.setAttribute('aria-label', T('More options')); mb.title = T('Reply, copy or delete');
+    mb.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+    mb.addEventListener('click', (e) => { e.stopPropagation(); const r = mb.getBoundingClientRect(); openCtx(li, r.left, r.bottom + 4, mb); });
+    w.append(rb, mb); li.append(w);
+  }
+  let ctx = null;
+  function closeCtx() { if (ctx) { ctx.remove(); ctx = null; } }
+  function openCtx(li, x, y, from) {
+    closeCtx(); closeReact(); if (state !== 'chat' || li.classList.contains('unsent') || (li.classList.contains('me') ? !li.dataset.n : !li.dataset.g)) return;
+    ctx = el('div', 'chx-ctx'); ctx.setAttribute('role', 'menu');
+    const item = (icon, label, fn, cls) => { const b = el('button', cls || ''); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.innerHTML = icon; b.append(el('span', null, label)); b.addEventListener('click', (e) => { e.stopPropagation(); closeCtx(); fn(); }); ctx.append(b); return b; };
+    item('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>', T('Reply'), () => startReply(li));
+    item('<span aria-hidden="true">☺</span>', T('React'), () => openReact(li));
+    const p = li.querySelector('p:not(.chx-unsent)');
+    if (p && !li.dataset.kind) item('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>', T('Copy text'), () => { try { navigator.clipboard.writeText(p.textContent); } catch (e) {} });
+    item('<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>', T('Delete…'), () => askDelete(li), 'danger');
+    document.body.append(ctx);
+    const r = ctx.getBoundingClientRect();
+    ctx.style.left = Math.max(8, Math.min(x, innerWidth - r.width - 8)) + 'px';
+    ctx.style.top = (y + r.height > innerHeight - 8 ? Math.max(8, y - r.height - 8 - (from ? from.getBoundingClientRect().height : 0)) : y) + 'px';
+    ctx.querySelector('button').focus({ preventScroll: true });
+    ctx.addEventListener('keydown', (e) => { const bs = [...ctx.querySelectorAll('button')], i = bs.indexOf(document.activeElement); if (e.key === 'ArrowDown') { e.preventDefault(); bs[(i + 1) % bs.length].focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); bs[(i + bs.length - 1) % bs.length].focus(); } else if (e.key === 'Escape') closeCtx(); });
+  }
+  document.addEventListener('pointerdown', (e) => { if (ctx && !ctx.contains(e.target)) closeCtx(); });
+  addEventListener('resize', closeCtx); log.addEventListener('scroll', closeCtx, { passive: true });
+  log.addEventListener('contextmenu', (e) => {
+    if (!FINE.matches) return; const li = e.target.closest('.chx-msg'); if (!li) return;
+    if (li.classList.contains('unsent') || (li.classList.contains('me') ? !li.dataset.n : !li.dataset.g)) return;
+    e.preventDefault(); openCtx(li, e.clientX, e.clientY);
+  });
   function bubble(me, text, sticker, quoted) {
     const li = el('li', 'chx-msg ' + (me ? 'me' : 'them') + (sticker ? ' stk' : ''));
     if (sticker) { li.innerHTML = stickerSvg(sticker); li.setAttribute('aria-label', T('Sticker') + ': ' + T(stickerName(sticker))); }
     else { const p = el('p'); p.textContent = text; li.append(p); }
     if (quoted !== undefined) li.prepend(quoteEl(quoted));
     li.append(el('time', null, time(new Date().toISOString())));
-    const rb = el('button', 'chx-rbtn', '☺'); rb.type = 'button'; rb.setAttribute('aria-label', T('React')); li.append(rb);
+    hoverBtns(li);
     log.append(li); scrollDown(); return li;
   }
   /* ---------- photos and voice messages, browser to browser in 16 KB pieces ---------- */
@@ -385,7 +420,7 @@
     if (kind === 'voice') { const lab = el('span', 'chx-vlab', '🎤 ' + T('Voice message') + (meta.dur ? ' · ' + fmtDur(meta.dur) : '')); box.prepend(lab); }
     else box.prepend(el('span', 'chx-vlab', '📷 ' + T('Photo') + (meta.size ? ' · ' + fmtSize(meta.size) : '')));
     li.append(box, el('time', null, time(new Date().toISOString())));
-    const rb = el('button', 'chx-rbtn', '☺'); rb.type = 'button'; rb.setAttribute('aria-label', T('React')); li.append(rb);
+    hoverBtns(li);
     log.append(li); scrollDown(); return li;
   }
   function setProg(li, f) { const i = li.querySelector('.chx-prog i'); if (i) i.style.width = Math.round(f * 100) + '%'; }
@@ -724,9 +759,11 @@
     if (li.classList.contains('unsent') || (li.classList.contains('me') ? !li.dataset.n : !li.dataset.g)) return;
     reactBar = el('div', 'chx-reactbar'); reactBar.setAttribute('role', 'toolbar'); reactBar.setAttribute('aria-label', T('React'));
     REACTS.forEach((e, i) => { const b = el('button', li.dataset.rme === e ? 'on' : '', e); b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('aria-label', T('React') + ' ' + e); b.addEventListener('click', (ev) => { ev.stopPropagation(); react(li, e); closeReact(); }); reactBar.append(b); });
+    if (!FINE.matches) {
     const rp = el('button', 'chx-replybtn', '↩'); rp.type = 'button'; rp.style.setProperty('--i', 6); rp.setAttribute('aria-label', T('Reply')); rp.title = T('Reply');
     rp.addEventListener('click', (ev) => { ev.stopPropagation(); closeReact(); startReply(li); }); reactBar.append(rp);
     { const un = el('button', 'chx-replybtn chx-unsendbtn'); un.type = 'button'; un.style.setProperty('--i', 7); un.setAttribute('aria-label', T('Delete')); un.title = T('Delete'); un.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'; un.addEventListener('click', (ev) => { ev.stopPropagation(); closeReact(); askDelete(li); }); reactBar.append(un); }
+    }
     li.append(reactBar); reactBar.querySelector('button').focus({ preventScroll: true });
     reactBar.addEventListener('keydown', (ev) => { const bs = [...reactBar.querySelectorAll('button')], i = bs.indexOf(document.activeElement); if (ev.key === 'ArrowRight') bs[(i + 1) % bs.length].focus(); else if (ev.key === 'ArrowLeft') bs[(i + bs.length - 1) % bs.length].focus(); else if (ev.key === 'Escape') { closeReact(); input.focus({ preventScroll: true }); } });
   }
@@ -751,7 +788,7 @@
   });
   log.addEventListener('dblclick', (e) => { const li = e.target.closest('.chx-msg'); if (!li || e.target.closest('.chx-reactbar')) return; closeReact(); react(li, '❤️'); if (window.getSelection) window.getSelection().removeAllRanges(); });
   document.addEventListener('click', (e) => { if (reactBar && !e.target.closest('.chx-msg')) closeReact(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeReact(); if (replyTo && document.activeElement === input) cancelReply(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeReact(); closeCtx(); if (replyTo && document.activeElement === input) cancelReply(); } });
   let lastSend = 0;
   async function sendMsg(payload) {
     if (state !== 'chat') return;

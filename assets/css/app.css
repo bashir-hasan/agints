@@ -2678,3 +2678,15 @@ html.chx-shield .chx-prot img{filter:blur(28px)!important}
 .chx-delbtns .btn{width:100%;justify-content:center}
 .chx-delbtns [data-del=all]{background:#e5484d;border-color:#e5484d;color:#fff}
 .chx-msg{-webkit-touch-callout:none}
+/* 3.62.3 desktop hover buttons and right-click menu on messages */
+.chx-hov{position:absolute;top:4px;display:flex;gap:4px;opacity:0;transition:opacity .15s;z-index:2}
+.chx-msg.them .chx-hov{right:-68px}.chx-msg.me .chx-hov{left:-68px}
+.chx-hov .chx-rbtn{position:static;opacity:1;display:grid}
+.chx-msg:hover .chx-hov,.chx-hov:focus-within{opacity:1}
+.chx-msg.unsent .chx-hov,.chx-msg.pending .chx-hov{display:none}
+@media (hover:none),(pointer:coarse){.chx-hov{display:none}}
+.chx-ctx{position:fixed;z-index:1000;min-width:190px;padding:6px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 18px 40px -12px rgba(0,0,0,.4);animation:rxBar .16s ease-out}
+.chx-ctx button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;border:0;border-radius:9px;background:none;color:var(--ink);font:500 .92rem Inter,sans-serif;cursor:pointer;text-align:start}
+.chx-ctx button:hover,.chx-ctx button:focus-visible{background:var(--chip);outline:none}
+.chx-ctx button>svg,.chx-ctx button>span[aria-hidden]{flex:none;width:16px;text-align:center}
+.chx-ctx .danger{color:#e5484d}

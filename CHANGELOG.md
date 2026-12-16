@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.62.3 – 2026-12-16
+- Talk to a stranger on a computer: hovering a message, photo or voice message shows two small buttons beside it, ☺ (react) and ⋯ (Reply, React, Copy text, Delete…). Right-clicking any message opens the same menu at the pointer (arrow keys and Esc work). The emoji bar on computers now holds only the emojis. Phones keep press-and-hold.
+
 ## 3.62.2 – 2026-12-16
 - Talk to a stranger matching: when only two people are online, they're matched again right away after Next (before, they had to wait 90 seconds and sat on "Finding someone…"). With three or more people online, someone you just talked to is still skipped for 90 seconds so Next brings someone new. Blocked or reported pairs are never matched again; a pair that couldn't connect directly is only re-matched when the Cloudflare relay is on.
 
