@@ -19,11 +19,13 @@
   const baseTitle = document.title;
 
   /* ---------- api ---------- */
+  // "N online" on the start screen and in the chat header (live.js also refreshes it every 20 s).
+  const showOnline = (n) => { const v = new Intl.NumberFormat(lang).format(Math.max(n || 0, 0)); root.querySelectorAll('[data-chat-online]').forEach((el) => { el.textContent = v; }); };
   const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin', body: JSON.stringify(body) })
     .then(async (r) => ({ ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) })).catch(() => ({ ok: false, status: 0, j: {} }));
   fetch('/api/chat/hello', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
     token = j.token || ''; STICKERS = j.stickers || []; REASONS = j.reasons || {}; ICE = j.ice || [];
-    $('[data-online]').textContent = new Intl.NumberFormat(lang).format(Math.max(j.online || 0, 0));
+    showOnline(j.online);
     buildStickers(); buildReasons(); checkGo();
   }).catch(() => { note.textContent = T('The chat is not available right now. Please try again later.'); });
 
@@ -100,7 +102,7 @@
     if (!sid) return;
     if (r.status === 410 || r.status === 403) { reset(r.j.msg); return; }
     if (r.ok) {
-      const j = r.j; if (j.online != null) $('[data-online]').textContent = new Intl.NumberFormat(lang).format(j.online);
+      const j = r.j; if (j.online != null) showOnline(j.online);
       if (j.state === 'chat' && state !== 'chat') { setState('chat', j); connect(j); }
       (j.signals || []).forEach(onSignal);
       (j.msgs || []).forEach((m) => incoming(m.react ? Object.assign({ t: 'react' }, m.react) : m.seen != null ? { t: 'seen', n: m.seen } : m.sticker ? { t: 'stk', n: m.sticker, re: m.re } : m.sys ? { t: 'sys', text: m.text } : { t: 'msg', text: m.text, re: m.re }, true));

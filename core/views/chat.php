@@ -39,6 +39,7 @@
         <button type="button" class="chx-ic chx-back" data-back aria-label="<?= e(t('Leave the chat')) ?>">←</button>
         <span class="chx-st" data-dot aria-hidden="true"></span>
         <div class="chx-who"><b data-status>Looking for someone…</b><span class="small muted"><span class="chx-mode" data-mode></span> <span data-common></span></span></div>
+        <span class="chx-onl" title="<?= e(t('People in Talk to a stranger right now')) ?>"><span class="lv-dot" aria-hidden="true"></span><b data-chat-online>–</b> <span class="chx-onl-l"><?= e(t('online')) ?></span></span>
         <button type="button" class="chx-ic chx-callbtn" data-callbtn hidden aria-label="<?= e(t('Start a voice call')) ?>" title="<?= e(t('Start a voice call')) ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></button>
         <div class="chx-menu">
           <button type="button" class="chx-ic" data-menubtn aria-haspopup="true" aria-expanded="false" aria-label="Chat menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>

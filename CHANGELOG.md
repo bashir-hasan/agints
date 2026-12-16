@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.58.1 – 2026-12-16
+- Talk to a stranger: the chat header now shows "● N online" (people in Talk to a stranger right now), kept up to date while you chat. On small phones it shows just the dot and the number.
+
 ## 3.58.0 – 2026-12-16
 - Talk to a stranger is now browser to browser only. "Hide my IP" and the server fallback are gone: messages, stickers, reactions, replies and "Seen" never pass through our server. If two browsers can't connect directly within about 8 seconds, both people see "Couldn't connect directly with this stranger. Finding someone else…" and are matched again (not with each other). If a direct connection drops mid-chat, the chat ends. The box stays locked on "Connecting…" until the direct connection is ready.
 - The start screen now says plainly that a direct chat lets the stranger see your network address (a rough location). Privacy policy and chat notes updated.

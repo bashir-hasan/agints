@@ -2608,3 +2608,7 @@ html[data-theme=dark] .chx-rinfo b{color:#a996ff}
 .chx-retry{border:0;background:none;padding:2px 8px;font:inherit;font-size:.78rem;color:#c0391b;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 html[data-theme=dark] .chx-retry{color:#ff8a66}
 [data-chat-online].bump{display:inline-block;animation:lvBump .5s cubic-bezier(.3,1.7,.45,1)}
+/* 3.58.1 "N online" in the stranger chat header */
+.chx-onl{display:inline-flex;align-items:center;gap:6px;flex:none;padding:5px 11px;border-radius:99px;background:var(--chip);border:1px solid var(--line);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.chx-onl b{color:var(--ink);font-variant-numeric:tabular-nums}
+@media (max-width:420px){.chx-onl{padding:4px 8px;gap:5px}.chx-onl-l{display:none}}
