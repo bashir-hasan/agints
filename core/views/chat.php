@@ -13,6 +13,7 @@
       <label class="cm-hp" aria-hidden="true">Website <input type="text" tabindex="-1" autocomplete="off" data-hp></label>
       <button type="button" class="btn coral chx-go" data-go disabled><span>Start chatting</span> <span aria-hidden="true">→</span></button>
       <p class="chx-note" data-note role="status"></p>
+      <label class="chx-hide chx-callsw"><input type="checkbox" data-callsok checked><span class="rx-sw" aria-hidden="true"><i></i></span><span><b><?= e(t('Allow voice calls')) ?></b> <span class="small muted"><?= e(t('Turn off and nobody can call you. You can change this during a chat, or block calls from one stranger and keep chatting.')) ?></span></span></label>
       <details class="chx-more" data-tagsbox>
         <summary><span aria-hidden="true">🎯</span> <span><?= e(t('Match by interests')) ?> <span class="muted small"><?= e(t('(optional)')) ?></span></span></summary>
       <div class="chx-tags">
@@ -45,7 +46,6 @@
         <li><span aria-hidden="true">🌐</span> <span><?= e(t('Chats go straight between your two browsers, so the stranger can see your network address (a rough location), like on any video or voice call.')) ?></span></li>
         <li><span aria-hidden="true">🔞</span> <span>Adults only. If someone says they are under 18, the chat ends.</span></li>
       </ul>
-      <label class="chx-hide"><input type="checkbox" data-callsok checked><span class="rx-sw" aria-hidden="true"><i></i></span><span><b><?= e(t('Allow voice calls')) ?></b> <span class="small muted"><?= e(t('Turn off and nobody can call you. You can change this during a chat, or block calls from one stranger and keep chatting.')) ?></span></span></label>
       <a class="chx-rooms" href="<?= e(lurl('/chat/rooms')) ?>"><span aria-hidden="true">🏠</span><span><b><?= e(t('Or join a public chatroom')) ?></b><span class="small muted"><?= e(t('Talk with everyone by topic: General, Bangladesh, Tech, Music and more.')) ?></span></span><em aria-hidden="true">→</em></a>
       <a class="chx-rooms pc" href="<?= e(lurl('/chat/me')) ?>"><span aria-hidden="true">🔒</span><span><b><?= e(t('Private chats and groups')) ?></b><span class="small muted"><?= e(t('Make a group with an invite link or message people you know. Free account needed.')) ?></span></span><em aria-hidden="true">→</em></a>
       <div class="chx-badges"><span>✓ <?= e(t('No signup')) ?></span><span>✓ <?= e(t('Browser to browser')) ?></span><span>✓ <?= e(t('Nothing saved')) ?></span></div>

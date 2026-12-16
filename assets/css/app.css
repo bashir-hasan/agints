@@ -2706,3 +2706,4 @@ html.chx-shield .chx-prot img{filter:blur(28px)!important}
 .chx-feats li>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
 .cf-ic{font-size:1.25rem;line-height:1.2;flex:none}
 @media (max-width:560px){.chx-feats ul{grid-template-columns:1fr}}
+.chx-callsw{max-width:520px;width:100%;text-align:start}

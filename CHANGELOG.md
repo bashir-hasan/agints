@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.63.1 – 2026-12-16
+- Talk to a stranger: the "Allow voice calls" switch now sits right under the Start chatting button, so you can set it before you start.
+
 ## 3.63.0 – 2026-12-16
 - Talk to a stranger start screen reordered so people can start at once: headline, a one-line summary (text, voice calls, voice messages and photos), the 18+ tick and a bigger "Start chatting" button now sit at the top, inside the first screen on phones.
 - Interests moved into a fold-out "Match by interests (optional)", which opens by itself when you've saved interests before.
