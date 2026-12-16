@@ -197,7 +197,7 @@ function chat_state(array $me, int $after): array
             // Messages that came through our server: hand them over, then delete them straight away.
             $rows = all("SELECT * FROM chat_msgs WHERE room = ? AND (side IS NULL OR side <> ?) ORDER BY id LIMIT 200", [$r['id'], $mySide]);
             if ($rows) q('DELETE FROM chat_msgs WHERE id IN (' . implode(',', array_map(fn($m) => (int)$m['id'], $rows)) . ')');
-            $out['msgs'] = array_map(fn($m) => ['id' => (int)$m['id'], 'seen' => $m['kind'] === 'seen' ? (int)$m['body'] : null, 'react' => $m['kind'] === 'react' ? json_decode($m['body'], true) : null, 'sys' => $m['kind'] === 'sys', 'sticker' => $m['kind'] === 'sticker' ? $m['body'] : null,
+            $out['msgs'] = array_map(fn($m) => ['id' => (int)$m['id'], 'seen' => $m['kind'] === 'seen' ? (int)$m['body'] : null, 'react' => $m['kind'] === 'react' ? json_decode($m['body'], true) : null, 're' => preg_match('/^re:(me|you):(\d+)$/', (string)$m['name'], $rm) ? ['to' => $rm[1], 'n' => (int)$rm[2]] : null, 'sys' => $m['kind'] === 'sys', 'sticker' => $m['kind'] === 'sticker' ? $m['body'] : null,
                 'text' => $m['kind'] === 'sticker' ? '' : $m['body'], 'at' => gmdate('c', strtotime($m['at'] . ' UTC'))], $rows);
             // Hand-shake notes for the direct connection, also deleted once read.
             $sig = all('SELECT id, body FROM chat_signals WHERE room = ? AND to_side = ? ORDER BY id LIMIT 50', [$r['id'], $mySide]);
@@ -281,7 +281,9 @@ function api_chat_send(): void
         [$text, $masked] = chat_mask($text);
         $body = $text; $kind = 'msg';
     }
-    q("INSERT INTO chat_msgs (room, side, name, body, kind, at) VALUES (?, ?, '', ?, ?, UTC_TIMESTAMP(3))", [$me['room'], $me['side'], $body, $kind]);
+    // A reply points at an earlier message by its number in this chat ("re:me:4" or "re:you:2"), kept in the unused name field.
+    $re = is_array($in['re'] ?? null) && in_array($in['re']['to'] ?? '', ['me', 'you'], true) ? 're:' . $in['re']['to'] . ':' . max(0, min(100000, (int)($in['re']['n'] ?? 0))) : '';
+    q("INSERT INTO chat_msgs (room, side, name, body, kind, at) VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP(3))", [$me['room'], $me['side'], $re, $body, $kind]);
     q("UPDATE chat_peers SET last_msg = UTC_TIMESTAMP(3), typing_at = NULL, seen = UTC_TIMESTAMP(3), win_n = IF(win_start > UTC_TIMESTAMP() - INTERVAL 1 MINUTE, win_n + 1, 1), win_start = IF(win_start > UTC_TIMESTAMP() - INTERVAL 1 MINUTE, win_start, UTC_TIMESTAMP()) WHERE sid = ?", [$me['sid']]);
     json_out(['ok' => true, 'id' => (int)db()->lastInsertId(), 'masked' => !empty($masked)]);
 }

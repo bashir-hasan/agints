@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.57.0 – 2026-12-16
+- Talk to a stranger: reply to any message, yours or theirs, text or sticker. Tap/click a message and press ↩ in the reaction bar, or on a phone swipe the message to the right. A "Replying to…" strip appears above the box (✕ or Esc cancels). The sent message shows the quoted message on top; tap the quote to jump to the original. Works on a direct connection and with Hide my IP.
+
 ## 3.56.0 – 2026-12-16
 - Talk to a stranger: react to any message, yours or theirs, with 👍 ❤️ 😂 😮 😢 😡. Tap or click a message to open the reaction bar (on a computer there's also a small ☺ button on hover, and arrow keys work); double-click or double-tap for a quick ❤️. Tap the same emoji again to remove it. Each person gets one reaction per message, and both reactions show under the bubble for both people. Works on a direct connection and with Hide my IP.
 

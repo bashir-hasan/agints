@@ -103,7 +103,7 @@
       const j = r.j; if (j.online != null) $('[data-online]').textContent = new Intl.NumberFormat(lang).format(j.online);
       if (j.state === 'chat' && state !== 'chat') { setState('chat', j); connect(j); }
       (j.signals || []).forEach(onSignal);
-      (j.msgs || []).forEach((m) => incoming(m.react ? Object.assign({ t: 'react' }, m.react) : m.seen != null ? { t: 'seen', n: m.seen } : m.sticker ? { t: 'stk', n: m.sticker } : m.sys ? { t: 'sys', text: m.text } : { t: 'msg', text: m.text }, true));
+      (j.msgs || []).forEach((m) => incoming(m.react ? Object.assign({ t: 'react' }, m.react) : m.seen != null ? { t: 'seen', n: m.seen } : m.sticker ? { t: 'stk', n: m.sticker, re: m.re } : m.sys ? { t: 'sys', text: m.text } : { t: 'msg', text: m.text, re: m.re }, true));
       if (j.state === 'chat' && !direct) typingEl.hidden = !j.peerTyping;
       if (j.state === 'ended' && state === 'chat') setState('ended', j);
       if (j.state === 'wait' && state !== 'wait') setState('wait');
@@ -311,7 +311,7 @@
     typingEl.hidden = true;
     if (d.t === 'stk' || d.t === 'msg') gotN++;
     if (d.t === 'react') { onReact(d); return; }
-    if (d.t === 'stk') { if (!STICKERS.includes(d.n)) return; bubble(false, '', d.n).dataset.g = gotN; keep('them', 'sticker', d.n); }
+    if (d.t === 'stk') { if (!STICKERS.includes(d.n)) return; bubble(false, '', d.n, d.re ? resolveRe(d.re, false) : undefined).dataset.g = gotN; keep('them', 'sticker', d.n); }
     else if (d.t === 'msg' && typeof d.text === 'string') {
       let text = d.text.slice(0, 1000);
       if (!viaServer) {
@@ -319,21 +319,22 @@
         if (unkind(text)) { keep('them', 'msg', text); sys(T('A message from the stranger was hidden because it had unkind or sexual words.'), 'tip'); return; }
         text = mask(text)[0];
       }
-      bubble(false, text).dataset.g = gotN; keep('them', 'msg', text);
+      bubble(false, text, '', d.re ? resolveRe(d.re, false) : undefined).dataset.g = gotN; keep('them', 'msg', text);
     } else return;
     sendSeen(); ping(); if (document.hidden) { unread++; document.title = '(' + unread + ') ' + T('New message') + ' · ' + baseTitle; }
   }
-  function bubble(me, text, sticker) {
+  function bubble(me, text, sticker, quoted) {
     const li = el('li', 'chx-msg ' + (me ? 'me' : 'them') + (sticker ? ' stk' : ''));
     if (sticker) { li.innerHTML = stickerSvg(sticker); li.setAttribute('aria-label', T('Sticker') + ': ' + T(stickerName(sticker))); }
     else { const p = el('p'); p.textContent = text; li.append(p); }
+    if (quoted !== undefined) li.prepend(quoteEl(quoted));
     li.append(el('time', null, time(new Date().toISOString())));
     const rb = el('button', 'chx-rbtn', '☺'); rb.type = 'button'; rb.setAttribute('aria-label', T('React')); li.append(rb);
     log.append(li); scrollDown(); return li;
   }
   /* ---------- "Sent" and "Seen" under your newest message ---------- */
   let sentN = 0, gotN = 0, seenN = 0, seenSent = 0;
-  function resetReceipts() { sentN = gotN = seenN = seenSent = 0; }
+  function resetReceipts() { sentN = gotN = seenN = seenSent = 0; if (typeof cancelReply === 'function') cancelReply(); }
   function delivered(li) { sentN++; li.dataset.n = sentN; drawReceipts(); }
   function drawReceipts() {
     log.querySelectorAll('.chx-rcpt').forEach((x) => x.remove());
@@ -349,6 +350,44 @@
     if (!(direct && dcSend({ t: 'seen', n: gotN }))) post('/api/chat/send', { sid, seen: gotN });
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sendSeen(); });
+  const fill = (str, v) => str.replace(/\{(\w+)\}/g, (m, k) => (v[k] != null ? v[k] : m));
+  /* ---------- replies: quote any message ---------- */
+  let replyTo = null;
+  const replyBar = el('div', 'chx-replying'); replyBar.hidden = true;
+  const replyWho = el('b'), replyTxt = el('span', 'chx-rtxt'), replyX = el('button', 'chx-ic', '✕');
+  replyX.type = 'button'; replyX.setAttribute('aria-label', T('Cancel reply'));
+  const rInfo = el('div', 'chx-rinfo'); rInfo.append(replyWho, replyTxt); replyBar.append(el('span', 'chx-rbar', ''), rInfo, replyX);
+  $('.chx-comp').before(replyBar);
+  replyX.addEventListener('click', () => { cancelReply(); input.focus({ preventScroll: true }); });
+  const snip = (li) => { if (!li) return T('Original message'); const p = li.querySelector('p'); return li.classList.contains('stk') || !p ? '🙂 ' + T('Sticker') : p.textContent.slice(0, 120); };
+  const whoOf = (li) => (li && li.classList.contains('me') ? T('You') : T('Stranger'));
+  // re.to is from the sender's side: 'me' = the sender's own message, 'you' = the receiver's message.
+  function resolveRe(re, mineSide) {
+    if (!re || !/^(me|you)$/.test(re.to)) return null;
+    const ownMsg = mineSide ? re.to === 'me' : re.to === 'you';
+    return log.querySelector(ownMsg ? '.chx-msg.me[data-n="' + (+re.n) + '"]' : '.chx-msg.them[data-g="' + (+re.n) + '"]');
+  }
+  function quoteEl(li) {
+    const q = el('button', 'chx-quote' + (li && li.classList.contains('me') ? ' q-me' : '')); q.type = 'button';
+    q.append(el('b', null, li ? whoOf(li) : T('Stranger')), el('span', null, snip(li)));
+    q.addEventListener('click', (e) => { e.stopPropagation(); if (li && li.isConnected) { li.scrollIntoView({ block: 'center', behavior: 'smooth' }); li.classList.remove('flash'); void li.offsetWidth; li.classList.add('flash'); } });
+    return q;
+  }
+  function startReply(li) {
+    const mine = li.classList.contains('me'), n = mine ? li.dataset.n : li.dataset.g; if (!n || state !== 'chat') return;
+    replyTo = { li, to: mine ? 'me' : 'you', n: +n };
+    replyWho.textContent = fill(T('Replying to {name}'), { name: mine ? T('yourself') : T('the stranger') });
+    replyTxt.textContent = snip(li); replyBar.hidden = false; replyBar.classList.remove('in'); void replyBar.offsetWidth; replyBar.classList.add('in');
+    input.focus({ preventScroll: true }); scrollDown();
+  }
+  function cancelReply() { replyTo = null; replyBar.hidden = true; }
+  // Phones: swipe a message to the right to reply.
+  let sw = null;
+  log.addEventListener('touchstart', (e) => { const li = e.target.closest('.chx-msg'); if (!li || e.touches.length > 1) return; sw = { li, x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0 }; }, { passive: true });
+  log.addEventListener('touchmove', (e) => { if (!sw) return; const dx = e.touches[0].clientX - sw.x, dy = e.touches[0].clientY - sw.y; if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) { sw.li.style.transform = ''; sw = null; return; } sw.dx = Math.max(0, Math.min(80, dx)); sw.li.style.transform = 'translateX(' + sw.dx + 'px)'; sw.li.classList.toggle('swipe-ok', sw.dx > 55); }, { passive: true });
+  log.addEventListener('touchend', () => { if (!sw) return; const { li, dx } = sw; sw = null; li.style.transition = 'transform .25s cubic-bezier(.3,1.5,.5,1)'; li.style.transform = ''; li.classList.remove('swipe-ok'); setTimeout(() => { li.style.transition = ''; }, 260); if (dx > 55) { if (navigator.vibrate) navigator.vibrate(10); swiped = Date.now(); startReply(li); } });
+  let swiped = 0;
+
   /* ---------- reactions: 6 emojis, one per person per message ---------- */
   const REACTS = ['👍', '❤️', '😂', '😮', '😢', '😡'];
   let reactBar = null;
@@ -381,19 +420,21 @@
     if (li.classList.contains('me') ? !li.dataset.n : !li.dataset.g) return;
     reactBar = el('div', 'chx-reactbar'); reactBar.setAttribute('role', 'toolbar'); reactBar.setAttribute('aria-label', T('React'));
     REACTS.forEach((e, i) => { const b = el('button', li.dataset.rme === e ? 'on' : '', e); b.type = 'button'; b.style.setProperty('--i', i); b.setAttribute('aria-label', T('React') + ' ' + e); b.addEventListener('click', (ev) => { ev.stopPropagation(); react(li, e); closeReact(); }); reactBar.append(b); });
+    const rp = el('button', 'chx-replybtn', '↩'); rp.type = 'button'; rp.style.setProperty('--i', 6); rp.setAttribute('aria-label', T('Reply')); rp.title = T('Reply');
+    rp.addEventListener('click', (ev) => { ev.stopPropagation(); closeReact(); startReply(li); }); reactBar.append(rp);
     li.append(reactBar); reactBar.querySelector('button').focus({ preventScroll: true });
     reactBar.addEventListener('keydown', (ev) => { const bs = [...reactBar.querySelectorAll('button')], i = bs.indexOf(document.activeElement); if (ev.key === 'ArrowRight') bs[(i + 1) % bs.length].focus(); else if (ev.key === 'ArrowLeft') bs[(i + bs.length - 1) % bs.length].focus(); else if (ev.key === 'Escape') { closeReact(); input.focus({ preventScroll: true }); } });
   }
   // Tap or click a message (or press its small smiley) to react; double-tap / double-click for a quick ❤️.
   log.addEventListener('click', (e) => {
-    const li = e.target.closest('.chx-msg'); if (!li || e.target.closest('.chx-reactbar')) return;
+    const li = e.target.closest('.chx-msg'); if (!li || e.target.closest('.chx-reactbar') || e.target.closest('.chx-quote') || Date.now() - swiped < 400) return;
     if (window.getSelection && String(window.getSelection())) return;
     if (reactBar && reactBar.parentNode === li) { closeReact(); return; }
     openReact(li);
   });
   log.addEventListener('dblclick', (e) => { const li = e.target.closest('.chx-msg'); if (!li || e.target.closest('.chx-reactbar')) return; closeReact(); react(li, '❤️'); if (window.getSelection) window.getSelection().removeAllRanges(); });
   document.addEventListener('click', (e) => { if (reactBar && !e.target.closest('.chx-msg')) closeReact(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeReact(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeReact(); if (replyTo && document.activeElement === input) cancelReply(); } });
   let lastSend = 0;
   async function sendMsg(payload) {
     if (state !== 'chat') return;
@@ -404,9 +445,11 @@
       const [m, n] = mask(payload.text); payload.text = m;
       if (n && !maskedShown) { maskedShown = true; sys(T('Contact details like phone numbers, links and social media are hidden with *** to keep you safe.'), 'tip'); }
     }
-    const li = payload.sticker ? bubble(true, '', payload.sticker) : bubble(true, payload.text);
+    if (replyTo) { payload.re = { to: replyTo.to, n: replyTo.n }; }
+    const q = replyTo ? replyTo.li : undefined; cancelReply();
+    const li = payload.sticker ? bubble(true, '', payload.sticker, q) : bubble(true, payload.text, '', q);
     keep('me', payload.sticker ? 'sticker' : 'msg', payload.sticker || payload.text);
-    if (direct && dc && dc.readyState === 'open') { try { dc.send(JSON.stringify(payload.sticker ? { t: 'stk', n: payload.sticker } : { t: 'msg', text: payload.text })); delivered(li); return; } catch (e) {} }
+    if (direct && dc && dc.readyState === 'open') { try { dc.send(JSON.stringify(payload.sticker ? { t: 'stk', n: payload.sticker, re: payload.re } : { t: 'msg', text: payload.text, re: payload.re })); delivered(li); return; } catch (e) {} }
     li.classList.add('pending');
     const r = await post('/api/chat/send', Object.assign({ sid }, payload));
     li.classList.remove('pending');
