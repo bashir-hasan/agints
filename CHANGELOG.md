@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2026-12-17)
+- Five new blog guides: "How to remove the password from a bank statement or payslip PDF", "How to turn PDF pages into JPG images", "What is a WebP file, and how to convert it to JPG", "How to crop a photo to an exact size or ratio" and "What is JSON, and how to format and check it".
+
 ## 3.64.0 – 2026-12-16
 - Talk to Aggie: Aggie now has a full body (neck, torso, arms with elbows and gloved hands, legs with knees and shoes) with simple physics. The face, voices, voice costumes, talk-back and sounds are unchanged.
   - Grab any part to pick Aggie up; throw it and it bounces off the floor and walls, gets dizzy on hard hits, then stands back up.
