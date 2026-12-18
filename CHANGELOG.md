@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2026-12-18)
+- Five new blog guides: "How to add or remove VAT or GST from a price (and the mistake almost everyone makes)", "How compound interest works, with real numbers", "How to work out a discount and the final price", "The Pomodoro technique: does a 25-minute timer really help?" and "Simple ways to use a countdown timer for study, cooking and meetings".
+
 ## Guides (2026-12-17)
 - Five new blog guides: "How to remove the password from a bank statement or payslip PDF", "How to turn PDF pages into JPG images", "What is a WebP file, and how to convert it to JPG", "How to crop a photo to an exact size or ratio" and "What is JSON, and how to format and check it".
 

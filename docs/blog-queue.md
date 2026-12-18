@@ -18,36 +18,31 @@ Five guides a day, taken from the top of "Next up". Move each one to "Done" with
 
 ## Next up
 
-1. vat-calculator: How to add or remove VAT or GST from a price
-2. compound-interest-calculator: How compound interest works, with real numbers
-3. discount-calculator: How to work out a discount and the final price
-4. pomodoro-timer: The Pomodoro technique: does a 25-minute timer really help?
-5. countdown-timer: Simple ways to use a countdown timer for study, cooking and meetings
-6. case-converter: Title case, sentence case and when to use each
-7. character-counter: Character limits for posts, bios, titles and meta descriptions
-8. date-difference-calculator: How to count the days between two dates
-9. working-days-calculator: How to count working days, excluding weekends and holidays
-10. time-zone-converter: How to schedule a meeting across time zones without mistakes
-11. uuid-generator: What is a UUID, and v4 vs v7 explained
-12. hash-generator: What a hash is: MD5, SHA-1 and SHA-256 in plain words
-13. base64-encode: What Base64 is and when to use it
-14. contrast-checker: How to check colour contrast for accessibility (WCAG)
-15. favicon-generator: How to make a favicon for your website
-16. markdown-to-html: Markdown basics and how to turn it into HTML
-17. csv-to-json: How to convert CSV to JSON (and back)
-18. voice-recorder: How to record your voice online for free
-19. screen-recorder: How to record your screen without installing anything
-20. beam: How to send files from your phone to your computer without a cable
-21. signature-from-photo: How to make a clean digital signature from a photo
-22. page-numbers: How to add page numbers to a PDF
-23. hidden-data: What hidden data your files carry, and how to remove it
-24. percentage-change-calculator: How to calculate percentage increase and decrease
-25. gpa-calculator: How to calculate your GPA on a 4.0 scale
-26. tip-calculator: How much to tip, and how to split a bill fairly
-27. reading-time: How reading time is estimated, and why it matters for writers
-28. salary-converter: How to compare hourly, monthly and yearly pay
-29. unix-timestamp-converter: What a Unix timestamp is and how to convert it
-30. color-converter: HEX, RGB and HSL colours explained
+1. case-converter: Title case, sentence case and when to use each
+2. character-counter: Character limits for posts, bios, titles and meta descriptions
+3. date-difference-calculator: How to count the days between two dates
+4. working-days-calculator: How to count working days, excluding weekends and holidays
+5. time-zone-converter: How to schedule a meeting across time zones without mistakes
+6. uuid-generator: What is a UUID, and v4 vs v7 explained
+7. hash-generator: What a hash is: MD5, SHA-1 and SHA-256 in plain words
+8. base64-encode: What Base64 is and when to use it
+9. contrast-checker: How to check colour contrast for accessibility (WCAG)
+10. favicon-generator: How to make a favicon for your website
+11. markdown-to-html: Markdown basics and how to turn it into HTML
+12. csv-to-json: How to convert CSV to JSON (and back)
+13. voice-recorder: How to record your voice online for free
+14. screen-recorder: How to record your screen without installing anything
+15. beam: How to send files from your phone to your computer without a cable
+16. signature-from-photo: How to make a clean digital signature from a photo
+17. page-numbers: How to add page numbers to a PDF
+18. hidden-data: What hidden data your files carry, and how to remove it
+19. percentage-change-calculator: How to calculate percentage increase and decrease
+20. gpa-calculator: How to calculate your GPA on a 4.0 scale
+21. tip-calculator: How much to tip, and how to split a bill fairly
+22. reading-time: How reading time is estimated, and why it matters for writers
+23. salary-converter: How to compare hourly, monthly and yearly pay
+24. unix-timestamp-converter: What a Unix timestamp is and how to convert it
+25. color-converter: HEX, RGB and HSL colours explained
 
 ## Done
 
@@ -66,3 +61,8 @@ Five guides a day, taken from the top of "Next up". Move each one to "Done" with
 - 33-what-is-webp-convert-to-jpg.md (webp-to-jpg), 17 December 2026
 - 34-crop-photo-to-exact-size-or-ratio.md (crop-image), 17 December 2026
 - 35-what-is-json-format-and-validate.md (json-formatter), 17 December 2026
+- 36-add-or-remove-vat-gst-from-price.md (vat-calculator), 18 December 2026
+- 37-how-compound-interest-works.md (compound-interest-calculator), 18 December 2026
+- 38-work-out-discount-and-final-price.md (discount-calculator), 18 December 2026
+- 39-does-pomodoro-technique-work.md (pomodoro-timer), 18 December 2026
+- 40-ways-to-use-a-countdown-timer.md (countdown-timer), 18 December 2026
