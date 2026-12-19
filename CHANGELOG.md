@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2026-12-19)
+- Five new blog guides: "Title case vs sentence case: what each one is and when to use it", "Character limits for posts, bios, titles and meta descriptions", "How to count the days between two dates (and when to add one)", "How to count working days between two dates, without weekends and holidays" and "How to schedule a meeting across time zones without mistakes".
+
 ## Guides (2026-12-18)
 - Five new blog guides: "How to add or remove VAT or GST from a price (and the mistake almost everyone makes)", "How compound interest works, with real numbers", "How to work out a discount and the final price", "The Pomodoro technique: does a 25-minute timer really help?" and "Simple ways to use a countdown timer for study, cooking and meetings".
 

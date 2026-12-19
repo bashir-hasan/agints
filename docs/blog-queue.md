@@ -18,31 +18,26 @@ Five guides a day, taken from the top of "Next up". Move each one to "Done" with
 
 ## Next up
 
-1. case-converter: Title case, sentence case and when to use each
-2. character-counter: Character limits for posts, bios, titles and meta descriptions
-3. date-difference-calculator: How to count the days between two dates
-4. working-days-calculator: How to count working days, excluding weekends and holidays
-5. time-zone-converter: How to schedule a meeting across time zones without mistakes
-6. uuid-generator: What is a UUID, and v4 vs v7 explained
-7. hash-generator: What a hash is: MD5, SHA-1 and SHA-256 in plain words
-8. base64-encode: What Base64 is and when to use it
-9. contrast-checker: How to check colour contrast for accessibility (WCAG)
-10. favicon-generator: How to make a favicon for your website
-11. markdown-to-html: Markdown basics and how to turn it into HTML
-12. csv-to-json: How to convert CSV to JSON (and back)
-13. voice-recorder: How to record your voice online for free
-14. screen-recorder: How to record your screen without installing anything
-15. beam: How to send files from your phone to your computer without a cable
-16. signature-from-photo: How to make a clean digital signature from a photo
-17. page-numbers: How to add page numbers to a PDF
-18. hidden-data: What hidden data your files carry, and how to remove it
-19. percentage-change-calculator: How to calculate percentage increase and decrease
-20. gpa-calculator: How to calculate your GPA on a 4.0 scale
-21. tip-calculator: How much to tip, and how to split a bill fairly
-22. reading-time: How reading time is estimated, and why it matters for writers
-23. salary-converter: How to compare hourly, monthly and yearly pay
-24. unix-timestamp-converter: What a Unix timestamp is and how to convert it
-25. color-converter: HEX, RGB and HSL colours explained
+1. uuid-generator: What is a UUID, and v4 vs v7 explained
+2. hash-generator: What a hash is: MD5, SHA-1 and SHA-256 in plain words
+3. base64-encode: What Base64 is and when to use it
+4. contrast-checker: How to check colour contrast for accessibility (WCAG)
+5. favicon-generator: How to make a favicon for your website
+6. markdown-to-html: Markdown basics and how to turn it into HTML
+7. csv-to-json: How to convert CSV to JSON (and back)
+8. voice-recorder: How to record your voice online for free
+9. screen-recorder: How to record your screen without installing anything
+10. beam: How to send files from your phone to your computer without a cable
+11. signature-from-photo: How to make a clean digital signature from a photo
+12. page-numbers: How to add page numbers to a PDF
+13. hidden-data: What hidden data your files carry, and how to remove it
+14. percentage-change-calculator: How to calculate percentage increase and decrease
+15. gpa-calculator: How to calculate your GPA on a 4.0 scale
+16. tip-calculator: How much to tip, and how to split a bill fairly
+17. reading-time: How reading time is estimated, and why it matters for writers
+18. salary-converter: How to compare hourly, monthly and yearly pay
+19. unix-timestamp-converter: What a Unix timestamp is and how to convert it
+20. color-converter: HEX, RGB and HSL colours explained
 
 ## Done
 
@@ -66,3 +61,8 @@ Five guides a day, taken from the top of "Next up". Move each one to "Done" with
 - 38-work-out-discount-and-final-price.md (discount-calculator), 18 December 2026
 - 39-does-pomodoro-technique-work.md (pomodoro-timer), 18 December 2026
 - 40-ways-to-use-a-countdown-timer.md (countdown-timer), 18 December 2026
+- 41-title-case-vs-sentence-case.md (case-converter), 19 December 2026
+- 42-character-limits-posts-bios-titles.md (character-counter), 19 December 2026
+- 43-count-days-between-two-dates.md (date-difference-calculator), 19 December 2026
+- 44-count-working-days-excluding-holidays.md (working-days-calculator), 19 December 2026
+- 45-schedule-meeting-across-time-zones.md (time-zone-converter), 19 December 2026
