@@ -1,0 +1,66 @@
+# Auto-deploy: after every push to main, ask cPanel to pull the new commit and run .cpanel.yml
+# (the same as pressing "Update from Remote" and "Deploy HEAD Commit" in Git Version Control).
+#
+# One-time setup, in GitHub → Settings → Secrets and variables → Actions → New repository secret:
+#   CPANEL_HOST       your cPanel host name, e.g. server123.example.com (no https://, no port)
+#   CPANEL_USER       your cPanel user name
+#   CPANEL_TOKEN      a cPanel API token (cPanel → Security → Manage API Tokens)
+#   CPANEL_REPO_PATH  the repository path shown in cPanel → Git Version Control, e.g. /home/user/repositories/agints
+# Until all four exist, this workflow skips itself and nothing happens.
+name: Deploy to cPanel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: cpanel-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HOST: ${{ secrets.CPANEL_HOST }}
+      USER: ${{ secrets.CPANEL_USER }}
+      TOKEN: ${{ secrets.CPANEL_TOKEN }}
+      REPO: ${{ secrets.CPANEL_REPO_PATH }}
+    steps:
+      - name: Check secrets
+        id: check
+        run: |
+          if [ -z "$HOST" ] || [ -z "$USER" ] || [ -z "$TOKEN" ] || [ -z "$REPO" ]; then
+            echo "cPanel secrets are not set yet, skipping deploy."
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pull latest commit into cPanel
+        if: steps.check.outputs.ready == 'yes'
+        run: |
+          call() {
+            out=$(curl -sS --fail-with-body -G "https://$HOST:2083/execute/$1" \
+              -H "Authorization: cpanel $USER:$TOKEN" "${@:2}")
+            echo "$out"
+            echo "$out" | grep -q '"status":1' || { echo "::error::cPanel $1 failed"; exit 1; }
+          }
+          call VersionControl/update --data-urlencode "repository_root=$REPO" --data-urlencode "branch=main"
+
+      - name: Deploy HEAD commit
+        if: steps.check.outputs.ready == 'yes'
+        run: |
+          out=$(curl -sS --fail-with-body -G "https://$HOST:2083/execute/VersionControlDeployment/create" \
+            -H "Authorization: cpanel $USER:$TOKEN" --data-urlencode "repository_root=$REPO")
+          echo "$out"
+          echo "$out" | grep -q '"status":1' || { echo "::error::cPanel deployment failed"; exit 1; }
+
+      - name: Check the site is up
+        if: steps.check.outputs.ready == 'yes'
+        run: |
+          sleep 20
+          code=$(curl -s -o /dev/null -w '%{http_code}' https://agints.tech/)
+          echo "agints.tech returned $code"
+          [ "$code" = "200" ] || { echo "::error::agints.tech returned $code after deploy"; exit 1; }
