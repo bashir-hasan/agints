@@ -18,26 +18,21 @@ Five guides a day, taken from the top of "Next up". Move each one to "Done" with
 
 ## Next up
 
-1. uuid-generator: What is a UUID, and v4 vs v7 explained
-2. hash-generator: What a hash is: MD5, SHA-1 and SHA-256 in plain words
-3. base64-encode: What Base64 is and when to use it
-4. contrast-checker: How to check colour contrast for accessibility (WCAG)
-5. favicon-generator: How to make a favicon for your website
-6. markdown-to-html: Markdown basics and how to turn it into HTML
-7. csv-to-json: How to convert CSV to JSON (and back)
-8. voice-recorder: How to record your voice online for free
-9. screen-recorder: How to record your screen without installing anything
-10. beam: How to send files from your phone to your computer without a cable
-11. signature-from-photo: How to make a clean digital signature from a photo
-12. page-numbers: How to add page numbers to a PDF
-13. hidden-data: What hidden data your files carry, and how to remove it
-14. percentage-change-calculator: How to calculate percentage increase and decrease
-15. gpa-calculator: How to calculate your GPA on a 4.0 scale
-16. tip-calculator: How much to tip, and how to split a bill fairly
-17. reading-time: How reading time is estimated, and why it matters for writers
-18. salary-converter: How to compare hourly, monthly and yearly pay
-19. unix-timestamp-converter: What a Unix timestamp is and how to convert it
-20. color-converter: HEX, RGB and HSL colours explained
+1. markdown-to-html: Markdown basics and how to turn it into HTML
+2. csv-to-json: How to convert CSV to JSON (and back)
+3. voice-recorder: How to record your voice online for free
+4. screen-recorder: How to record your screen without installing anything
+5. beam: How to send files from your phone to your computer without a cable
+6. signature-from-photo: How to make a clean digital signature from a photo
+7. page-numbers: How to add page numbers to a PDF
+8. hidden-data: What hidden data your files carry, and how to remove it
+9. percentage-change-calculator: How to calculate percentage increase and decrease
+10. gpa-calculator: How to calculate your GPA on a 4.0 scale
+11. tip-calculator: How much to tip, and how to split a bill fairly
+12. reading-time: How reading time is estimated, and why it matters for writers
+13. salary-converter: How to compare hourly, monthly and yearly pay
+14. unix-timestamp-converter: What a Unix timestamp is and how to convert it
+15. color-converter: HEX, RGB and HSL colours explained
 
 ## Done
 
@@ -66,3 +61,8 @@ Five guides a day, taken from the top of "Next up". Move each one to "Done" with
 - 43-count-days-between-two-dates.md (date-difference-calculator), 19 December 2026
 - 44-count-working-days-excluding-holidays.md (working-days-calculator), 19 December 2026
 - 45-schedule-meeting-across-time-zones.md (time-zone-converter), 19 December 2026
+- 46-what-is-a-uuid-v4-vs-v7.md (uuid-generator), 20 December 2026
+- 47-what-is-a-hash-md5-sha1-sha256.md (hash-generator), 20 December 2026
+- 48-what-is-base64-and-when-to-use-it.md (base64-encode), 20 December 2026
+- 49-check-colour-contrast-wcag.md (contrast-checker), 20 December 2026
+- 50-how-to-make-a-favicon.md (favicon-generator), 20 December 2026

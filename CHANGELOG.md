@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2026-12-20)
+- Five new blog guides: "What is a UUID? Version 4 vs version 7 explained", "What a hash is: MD5, SHA-1 and SHA-256 in plain words", "What Base64 is and when to use it", "How to check colour contrast for accessibility (WCAG)" and "How to make a favicon for your website".
+
 ## Guides (2026-12-19)
 - Five new blog guides: "Title case vs sentence case: what each one is and when to use it", "Character limits for posts, bios, titles and meta descriptions", "How to count the days between two dates (and when to add one)", "How to count working days between two dates, without weekends and holidays" and "How to schedule a meeting across time zones without mistakes".
 
