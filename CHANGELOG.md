@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2026-12-21)
+- Five new blog guides: "Markdown basics, and how to turn Markdown into HTML", "How to convert CSV to JSON (and back) without losing data", "How to record your voice online for free, and make it sound good", "How to record your screen without installing anything" and "How to send files from your phone to your computer without a cable".
+
 ## Guides (2026-12-20)
 - Five new blog guides: "What is a UUID? Version 4 vs version 7 explained", "What a hash is: MD5, SHA-1 and SHA-256 in plain words", "What Base64 is and when to use it", "How to check colour contrast for accessibility (WCAG)" and "How to make a favicon for your website".
 

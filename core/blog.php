@@ -42,15 +42,18 @@ function blog_posts(bool $includeFuture = false): array
 function md_inline(string $s): string
 {
     $s = e($s);
-    $s = preg_replace('/`([^`]+)`/', '<code>$1</code>', $s);
+    // Code spans are set aside first, so Markdown characters inside them (**, *, [ ]) are shown as typed.
+    $codes = [];
+    $s = preg_replace_callback('/`([^`]+)`/', function ($m) use (&$codes) { $codes[] = $m[1]; return "\x00" . (count($codes) - 1) . "\x00"; }, $s);
     $s = preg_replace('/\*\*(.+?)\*\*/', '<strong>$1</strong>', $s);
     $s = preg_replace('/(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])/', '<em>$1</em>', $s);
-    return preg_replace_callback('/\[([^\]]+)\]\(([^)\s]+)\)/', function ($m) {
+    $s = preg_replace_callback('/\[([^\]]+)\]\(([^)\s]+)\)/', function ($m) {
         $href = html_entity_decode($m[2]);
         if (!preg_match('#^(https?://|/|mailto:|\#)#', $href)) return $m[1];
         $ext = preg_match('#^https?://#', $href) && !str_contains($href, 'agints.tech');
         return '<a href="' . e($href) . '"' . ($ext ? ' rel="noopener"' : '') . '>' . $m[1] . '</a>';
     }, $s);
+    return preg_replace_callback('/\x00(\d+)\x00/', fn($m) => '<code>' . $codes[(int)$m[1]] . '</code>', $s);
 }
 
 // Small Markdown subset: headings, paragraphs, lists, quotes, bold, italic, links, inline code. Returns [html, headings].

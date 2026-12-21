@@ -18,21 +18,16 @@ Five guides a day, taken from the top of "Next up". Move each one to "Done" with
 
 ## Next up
 
-1. markdown-to-html: Markdown basics and how to turn it into HTML
-2. csv-to-json: How to convert CSV to JSON (and back)
-3. voice-recorder: How to record your voice online for free
-4. screen-recorder: How to record your screen without installing anything
-5. beam: How to send files from your phone to your computer without a cable
-6. signature-from-photo: How to make a clean digital signature from a photo
-7. page-numbers: How to add page numbers to a PDF
-8. hidden-data: What hidden data your files carry, and how to remove it
-9. percentage-change-calculator: How to calculate percentage increase and decrease
-10. gpa-calculator: How to calculate your GPA on a 4.0 scale
-11. tip-calculator: How much to tip, and how to split a bill fairly
-12. reading-time: How reading time is estimated, and why it matters for writers
-13. salary-converter: How to compare hourly, monthly and yearly pay
-14. unix-timestamp-converter: What a Unix timestamp is and how to convert it
-15. color-converter: HEX, RGB and HSL colours explained
+1. signature-from-photo: How to make a clean digital signature from a photo
+2. page-numbers: How to add page numbers to a PDF
+3. hidden-data: What hidden data your files carry, and how to remove it
+4. percentage-change-calculator: How to calculate percentage increase and decrease
+5. gpa-calculator: How to calculate your GPA on a 4.0 scale
+6. tip-calculator: How much to tip, and how to split a bill fairly
+7. reading-time: How reading time is estimated, and why it matters for writers
+8. salary-converter: How to compare hourly, monthly and yearly pay
+9. unix-timestamp-converter: What a Unix timestamp is and how to convert it
+10. color-converter: HEX, RGB and HSL colours explained
 
 ## Done
 
@@ -66,3 +61,8 @@ Five guides a day, taken from the top of "Next up". Move each one to "Done" with
 - 48-what-is-base64-and-when-to-use-it.md (base64-encode), 20 December 2026
 - 49-check-colour-contrast-wcag.md (contrast-checker), 20 December 2026
 - 50-how-to-make-a-favicon.md (favicon-generator), 20 December 2026
+- 51-markdown-basics-convert-to-html.md (markdown-to-html), 21 December 2026
+- 52-convert-csv-to-json-and-back.md (csv-to-json), 21 December 2026
+- 53-record-your-voice-online-free.md (voice-recorder), 21 December 2026
+- 54-record-your-screen-without-installing.md (screen-recorder), 21 December 2026
+- 55-send-files-phone-to-computer-without-cable.md (beam), 21 December 2026
