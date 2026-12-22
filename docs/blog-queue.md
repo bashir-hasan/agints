@@ -18,16 +18,11 @@ Five guides a day, taken from the top of "Next up". Move each one to "Done" with
 
 ## Next up
 
-1. signature-from-photo: How to make a clean digital signature from a photo
-2. page-numbers: How to add page numbers to a PDF
-3. hidden-data: What hidden data your files carry, and how to remove it
-4. percentage-change-calculator: How to calculate percentage increase and decrease
-5. gpa-calculator: How to calculate your GPA on a 4.0 scale
-6. tip-calculator: How much to tip, and how to split a bill fairly
-7. reading-time: How reading time is estimated, and why it matters for writers
-8. salary-converter: How to compare hourly, monthly and yearly pay
-9. unix-timestamp-converter: What a Unix timestamp is and how to convert it
-10. color-converter: HEX, RGB and HSL colours explained
+1. hidden-data: What hidden data your files carry, and how to remove it. **Skipped on 22 December 2026:** the PDF clean in assets/js/hidden-data.js (and `strip` in assets/js/kit/kinds/pdf.js) unlinks the XMP metadata block, removed comments and attachments but pdf-lib still writes those objects into the saved file, so an author name in uncompressed XMP can still be read in the "clean" copy. Fix the tool (drop unreachable objects before saving) before writing this guide.
+2. reading-time: How reading time is estimated, and why it matters for writers
+3. salary-converter: How to compare hourly, monthly and yearly pay
+4. unix-timestamp-converter: What a Unix timestamp is and how to convert it
+5. color-converter: HEX, RGB and HSL colours explained
 
 ## Done
 
@@ -66,3 +61,8 @@ Five guides a day, taken from the top of "Next up". Move each one to "Done" with
 - 53-record-your-voice-online-free.md (voice-recorder), 21 December 2026
 - 54-record-your-screen-without-installing.md (screen-recorder), 21 December 2026
 - 55-send-files-phone-to-computer-without-cable.md (beam), 21 December 2026
+- 56-make-digital-signature-from-photo.md (signature-from-photo), 22 December 2026
+- 57-add-page-numbers-to-pdf.md (page-numbers), 22 December 2026
+- 58-percentage-increase-and-decrease.md (percentage-change-calculator), 22 December 2026
+- 59-calculate-gpa-4-0-scale.md (gpa-calculator), 22 December 2026
+- 60-how-much-to-tip-and-split-bill.md (tip-calculator), 22 December 2026

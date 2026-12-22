@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2026-12-22)
+- Five new blog guides: "How to make a clean digital signature from a photo", "How to add page numbers to a PDF", "How to calculate percentage increase and decrease", "How to calculate your GPA on a 4.0 scale" and "How much to tip, and how to split a bill fairly".
+
 ## Guides (2026-12-21)
 - Five new blog guides: "Markdown basics, and how to turn Markdown into HTML", "How to convert CSV to JSON (and back) without losing data", "How to record your voice online for free, and make it sound good", "How to record your screen without installing anything" and "How to send files from your phone to your computer without a cable".
 
