@@ -18,11 +18,7 @@ Five guides a day, taken from the top of "Next up". Move each one to "Done" with
 
 ## Next up
 
-1. hidden-data: What hidden data your files carry, and how to remove it. **Skipped on 22 December 2026:** the PDF clean in assets/js/hidden-data.js (and `strip` in assets/js/kit/kinds/pdf.js) unlinks the XMP metadata block, removed comments and attachments but pdf-lib still writes those objects into the saved file, so an author name in uncompressed XMP can still be read in the "clean" copy. Fix the tool (drop unreachable objects before saving) before writing this guide.
-2. reading-time: How reading time is estimated, and why it matters for writers
-3. salary-converter: How to compare hourly, monthly and yearly pay
-4. unix-timestamp-converter: What a Unix timestamp is and how to convert it
-5. color-converter: HEX, RGB and HSL colours explained
+1. hidden-data: What hidden data your files carry, and how to remove it. **Skipped on 22 December 2026:** the PDF clean in assets/js/hidden-data.js (and `strip` in assets/js/kit/kinds/pdf.js) unlinks the XMP metadata block, removed comments and attachments but pdf-lib still writes those objects into the saved file, so an author name in uncompressed XMP can still be read in the "clean" copy. Fix the tool (drop unreachable objects before saving) before writing this guide. **Still skipped on 23 December 2026:** neither file has changed since.
 
 ## Done
 
@@ -66,3 +62,7 @@ Five guides a day, taken from the top of "Next up". Move each one to "Done" with
 - 58-percentage-increase-and-decrease.md (percentage-change-calculator), 22 December 2026
 - 59-calculate-gpa-4-0-scale.md (gpa-calculator), 22 December 2026
 - 60-how-much-to-tip-and-split-bill.md (tip-calculator), 22 December 2026
+- 61-how-reading-time-is-estimated.md (reading-time), 23 December 2026
+- 62-compare-hourly-monthly-yearly-pay.md (salary-converter), 23 December 2026
+- 63-what-is-a-unix-timestamp.md (unix-timestamp-converter), 23 December 2026
+- 64-hex-rgb-hsl-colours-explained.md (color-converter), 23 December 2026

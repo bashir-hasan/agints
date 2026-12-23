@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2026-12-23)
+- Four new blog guides: "How reading time is estimated, and why it matters for writers", "How to compare hourly, monthly and yearly pay", "What a Unix timestamp is and how to convert it" and "HEX, RGB and HSL colours explained".
+
 ## Guides (2026-12-22)
 - Five new blog guides: "How to make a clean digital signature from a photo", "How to add page numbers to a PDF", "How to calculate percentage increase and decrease", "How to calculate your GPA on a 4.0 scale" and "How much to tip, and how to split a bill fairly".
 
