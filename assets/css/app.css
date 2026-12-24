@@ -2711,3 +2711,30 @@ html.chx-shield .chx-prot img{filter:blur(28px)!important}
 .chx-adult.nudge{animation:nudge .45s cubic-bezier(.3,1.6,.5,1);outline:2px solid var(--coral);outline-offset:4px;border-radius:12px}
 @keyframes nudge{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .chx-callsw{padding:10px 14px}
+
+/* 3.64.2 Desktop header fit. app.js adds these to <html> only when the menu would not fit on one line (long languages):
+   navt = tighter menu, navf = accessibility moves to the floating button, navc = the tablet ☰ menu. */
+html.navt .top .wrap{gap:12px}
+html.navt .top .nav{gap:2px}
+html.navt .top .nav a{padding:8px 8px;font-size:.88rem}
+html.navt .top .nav .btn.sm{padding-inline:12px}
+html.navf .top .a11y-btn{display:none!important}
+html.navf .a11y-fab{display:grid!important}
+html.navc .top .menu-btn{display:inline-flex;order:3;margin-left:0!important}
+html.navc .top .search-btn{margin-inline-start:auto}
+html.navc .top .nav{position:fixed;inset:68px 0 auto 0;margin:0;flex-direction:column;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;padding:14px 20px 22px;gap:4px;border-bottom:1px solid var(--line);box-shadow:var(--shadow-lg);max-height:calc(100dvh - 68px);overflow-y:auto;overscroll-behavior:contain;border-radius:0 0 22px 22px;z-index:40;background:linear-gradient(160deg,#fffdf9,#f8f3ea);backdrop-filter:none;-webkit-backdrop-filter:none;transform-origin:top right;transform:translateY(-10px) scale(.96);opacity:0;visibility:hidden;pointer-events:none;transition:transform .32s cubic-bezier(.4,0,.6,1),opacity .2s,visibility 0s .32s}
+html.navc[data-theme=dark] .top .nav{background:linear-gradient(160deg,#242230,#14131b)}
+html.navc .top .nav.open{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .5s cubic-bezier(.25,1.4,.45,1),opacity .2s,visibility 0s}
+html.navc .top .nav>*{flex:none;opacity:0;transform:translateY(-6px);transition:opacity .15s,transform .15s}
+html.navc .top .nav.open>*{opacity:1;transform:none;transition:opacity .3s calc(var(--ni,0)*28ms + 60ms),transform .45s cubic-bezier(.25,1.5,.45,1) calc(var(--ni,0)*28ms + 60ms)}
+html.navc .top .nav a,html.navc .top .nav .btn{padding:14px 12px;font-size:1.05rem;justify-content:flex-start}
+html.navc .top .nav a:not(.btn):not(.navdemo){padding:12px;border-radius:14px}
+html.navc .top .nav .navdemo,html.navc .top .nav a.btn{justify-content:center;margin-top:6px}
+html.navc .nav-scrim{display:block;position:fixed;inset:0;z-index:19;background:rgba(22,21,29,.32);opacity:0;pointer-events:none;transition:opacity .25s}
+html.navc[data-theme=dark] .nav-scrim{background:rgba(0,0,0,.55)}
+html.navc .nav-scrim.on{opacity:1;pointer-events:auto}
+html.navc.nav-is-open{overflow:hidden}
+@media (prefers-reduced-motion:reduce){html.navc .top .nav,html.navc .top .nav>*,html.navc .nav-scrim{transition:none!important}}
+html[lang=bn] .top .nav a:not(.btn):not(.navdemo),html[lang=hi] .top .nav a:not(.btn):not(.navdemo){font-size:1rem}
+html.navc .top .lq-blob{display:none}
+html.navc .top .nav.lq>a:not(.btn):not(.navdemo):hover,html.navc .top .nav.lq>a.on{background:var(--chip)!important}

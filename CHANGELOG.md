@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.64.2 (2026-12-24)
+- Desktop header no longer breaks onto two lines in Spanish, French, German, Arabic and Japanese. When the menu is too long for one line, it first gets tighter spacing. If it still doesn't fit, the accessibility button moves to the floating button. As a last resort, the menu goes behind the ☰ button, as on tablets. Checked in all 9 languages at widths from 1101 to 1920 px.
+- Bangla and Hindi menu text is a little larger, so it is easier to read.
+- Removed the outdated "interest-cohort" rule from the Permissions-Policy header. New Chrome versions logged it as a console error on every page.
+
 ## Guides (2026-12-24)
 - Five new blog guides: "Profit margin vs markup: the difference, the formulas and a conversion table", "What is a break-even point? How to work out how many sales you need", "How BMI is calculated, what the ranges mean and where it falls short", "Cron expressions explained: the five fields, with examples you can copy" and "What are UTM parameters? How to tag links so you know which post worked".
 

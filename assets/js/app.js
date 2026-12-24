@@ -167,7 +167,30 @@
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); btn.focus(); } });
       nav.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
       addEventListener('pageshow', function () { set(false); });
-      addEventListener('resize', function () { if (innerWidth > 1100) set(false); });
+      // Desktop: if the menu would wrap onto a second line (long languages), tighten it step by step,
+      // and as a last resort use the tablet menu button. Classes: navt, navf, navc (see app.css 3.64.2).
+      var root = document.documentElement, wrap = nav.parentNode, steps = ['navt', 'navf', 'navc'];
+      var fits = function () {
+        var kids = Array.prototype.filter.call(nav.children, function (c) { return c.offsetParent && getComputedStyle(c).position !== 'absolute'; });
+        if (wrap.scrollWidth > wrap.clientWidth + 1) return false;
+        if (!kids.length) return true;
+        var first = kids[0].getBoundingClientRect();
+        return kids.every(function (c) { return c.getBoundingClientRect().top < first.bottom - 2; });
+      };
+      var fit = function () {
+        root.classList.remove('navt', 'navf', 'navc');
+        if (innerWidth <= 1100) return;
+        for (var i = 0; i < steps.length && !fits(); i++) root.classList.add(steps[i]);
+        if (!root.classList.contains('navc')) set(false);
+      };
+      var fitQ = 0;
+      fit();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      addEventListener('resize', function () {
+        cancelAnimationFrame(fitQ); fitQ = requestAnimationFrame(fit);
+        if (innerWidth <= 1100) return;
+        if (!root.classList.contains('navc')) set(false);
+      });
     }
     var items = document.querySelectorAll('.reveal');
     if ('IntersectionObserver' in window) {
