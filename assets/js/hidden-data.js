@@ -35,16 +35,32 @@ async function checkPdf(f, buf) {
   add('Pages', doc.numPages);
   return { rows, risky, clean: risky ? cleanPdf : null };
 }
+// pdf-lib writes every object it loaded, even ones nothing links to any more. Drop those, so data
+// that was unlinked (XMP, comments, attachments, old revisions) is not left in the saved file.
+function prunePdf(pdf) {
+  const L = PDFLib, ctx = pdf.context, seen = new Set(), stack = [];
+  const visit = (o) => { if (!o) return; if (o instanceof L.PDFRef) { if (seen.has(o)) return; seen.add(o); stack.push(ctx.lookup(o)); } else stack.push(o); };
+  const t = ctx.trailerInfo; [t.Root, t.Info, t.Encrypt].forEach(visit);
+  while (stack.length) {
+    const o = stack.pop();
+    if (o instanceof L.PDFDict) for (const [, v] of o.entries()) visit(v);
+    else if (o instanceof L.PDFArray) o.asArray().forEach(visit);
+    else if (o instanceof L.PDFStream) visit(o.dict);
+  }
+  for (const [ref] of ctx.enumerateIndirectObjects()) if (!seen.has(ref)) ctx.delete(ref);
+}
 async function cleanPdf(f, buf) {
   const pdf = await PDFLib.PDFDocument.load(buf, { updateMetadata: false });
   pdf.setTitle(''); pdf.setAuthor(''); pdf.setSubject(''); pdf.setKeywords([]); pdf.setCreator(''); pdf.setProducer('');
-  const cat = pdf.catalog; cat.delete(PDFLib.PDFName.of('Metadata'));
+  const cat = pdf.catalog, META = PDFLib.PDFName.of('Metadata'), PIECE = PDFLib.PDFName.of('PieceInfo'), AF = PDFLib.PDFName.of('AF'); cat.delete(META); cat.delete(PIECE); cat.delete(AF);
   const names = cat.lookup(PDFLib.PDFName.of('Names')); if (names) { names.delete(PDFLib.PDFName.of('EmbeddedFiles')); names.delete(PDFLib.PDFName.of('JavaScript')); }
   for (const page of pdf.getPages()) {
+    page.node.delete(META); page.node.delete(PIECE); page.node.delete(AF);
     const annots = page.node.Annots(); if (!annots) continue;
     const keep = annots.asArray().filter(r => { const a = pdf.context.lookup(r); const st = a && a.get(PDFLib.PDFName.of('Subtype')); return !st || !/Text|FreeText|Highlight|Popup|Ink|StrikeOut|Underline|FileAttachment/.test(st.toString()); });
     page.node.set(PDFLib.PDFName.of('Annots'), pdf.context.obj(keep));
   }
+  prunePdf(pdf);
   return new Blob([await pdf.save()], { type: 'application/pdf' });
 }
 

@@ -31,6 +31,19 @@ function ranges(str, total) {
   return out;
 }
 const badRange = (T) => ({ error: T('Write pages like 1-3, 5, 8- (8- means from page 8 to the end).') });
+// pdf-lib writes every object it loaded, even unlinked ones. Drop those so removed data really goes.
+function prune(L, doc) {
+  const ctx = doc.context, seen = new Set(), stack = [];
+  const visit = (o) => { if (!o) return; if (o instanceof L.PDFRef) { if (seen.has(o)) return; seen.add(o); stack.push(ctx.lookup(o)); } else stack.push(o); };
+  const t = ctx.trailerInfo; [t.Root, t.Info, t.Encrypt].forEach(visit);
+  while (stack.length) {
+    const o = stack.pop();
+    if (o instanceof L.PDFDict) for (const [, v] of o.entries()) visit(v);
+    else if (o instanceof L.PDFArray) o.asArray().forEach(visit);
+    else if (o instanceof L.PDFStream) visit(o.dict);
+  }
+  for (const [ref] of ctx.enumerateIndirectObjects()) if (!seen.has(ref)) ctx.delete(ref);
+}
 async function result(doc, name, T, extra = []) {
   const bytes = await doc.save({ useObjectStreams: true });
   const blob = new Blob([bytes], { type: 'application/pdf' });
@@ -206,7 +219,9 @@ export default {
     const before = [r.doc.getTitle(), r.doc.getAuthor(), r.doc.getSubject(), r.doc.getKeywords(), r.doc.getCreator(), r.doc.getProducer()].filter(Boolean).length;
     ['setTitle', 'setAuthor', 'setSubject', 'setCreator', 'setProducer'].forEach(m => r.doc[m](''));
     r.doc.setKeywords([]); const epoch = new Date(0); r.doc.setCreationDate(epoch); r.doc.setModificationDate(epoch);
-    try { r.doc.catalog.delete(r.L.PDFName.of('Metadata')); } catch (e) {}
+    const META = r.L.PDFName.of('Metadata'), PIECE = r.L.PDFName.of('PieceInfo');
+    r.doc.catalog.delete(META); r.doc.catalog.delete(PIECE); r.doc.getPages().forEach(p => { p.node.delete(META); p.node.delete(PIECE); });
+    prune(r.L, r.doc);
     return result(r.doc, base(o.file) + '-clean.pdf', T, [[T('Details removed'), before + 2]]);
   },
   async text(_, o, T) {
