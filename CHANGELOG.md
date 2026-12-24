@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2026-12-24)
+- Five new blog guides: "Profit margin vs markup: the difference, the formulas and a conversion table", "What is a break-even point? How to work out how many sales you need", "How BMI is calculated, what the ranges mean and where it falls short", "Cron expressions explained: the five fields, with examples you can copy" and "What are UTM parameters? How to tag links so you know which post worked".
+
 ## Guides (2026-12-23)
 - Four new blog guides: "How reading time is estimated, and why it matters for writers", "How to compare hourly, monthly and yearly pay", "What a Unix timestamp is and how to convert it" and "HEX, RGB and HSL colours explained".
 
