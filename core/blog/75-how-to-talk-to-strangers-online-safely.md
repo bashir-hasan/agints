@@ -16,9 +16,10 @@ A random chat pairs you with one other person who is also waiting. You chat unti
 
 Agints' random chat is called **Two Strangers**, because that's exactly what each conversation is: two strangers and one chat. The pairing works like this:
 
-1. If you've added interests (up to 5, such as music, cricket or coding), it first looks for someone who shares one.
-2. After a few seconds, it looks for someone using the site in your language.
-3. After that, anyone who is waiting.
+1. You choose who to meet: **Worldwide**, or **Bangladesh** for people whose connection is in Bangladesh. If nobody in Bangladesh is free after 15 seconds, it offers to search worldwide.
+2. If you've added interests (up to 5, such as music, cricket or coding), it first looks for someone who shares one.
+3. After a few seconds, it looks for someone using the site in your language.
+4. After that, anyone who is waiting.
 
 Once you're paired, the chat connects the two browsers directly. Text, voice calls, voice messages and photos travel between you and the other person over an encrypted connection rather than through our server, and nothing is saved. When two browsers can't connect directly, the chat falls back to a relay.
 
@@ -27,7 +28,8 @@ Once you're paired, the chat connects the two browsers directly. Text, voice cal
 | They can see | They can't see |
 |---|---|
 | Whatever you type, say or send | Your name, email or account (there isn't one) |
-| Your interests, if you share one with them | Your contact details typed in chat: phone numbers, emails, links and social media handles are hidden with *** |
+| Your country, shown as a flag in the chat header | Your contact details typed in chat: phone numbers, emails, links and social media handles are hidden with *** |
+| Your interests, if you share one with them | Your city or street |
 | Your voice, if you accept a call | Photos you didn't send |
 | Your network (IP) address, which shows a rough location | Your exact address |
 
@@ -70,7 +72,7 @@ No filter is perfect. Treat these tools as a safety net, not a guarantee, and ke
 ## How to start a chat, step by step
 
 1. Open [agints.tech/chat](/chat). The number at the top shows how many people are chatting right now.
-2. Optionally open **Match by interests** and add up to 5 topics, so you're paired with someone who shares one.
+2. Choose **Worldwide** or **Bangladesh**, then optionally open **Match by interests** and add up to 5 topics, so you're paired with someone who shares one.
 3. Leave **Allow voice calls** on or off. You can change it during a chat.
 4. Tick **I'm 18 or older and I agree to the chat rules**, then press **Start chatting**.
 5. Say hello. A good opener is a question about one of your shared interests, which the chat shows you.
