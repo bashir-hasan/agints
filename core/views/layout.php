@@ -41,11 +41,13 @@ if ($isTool) {
 <meta property="og:url" content="<?= e($canonical) ?>">
 <meta property="og:title" content="<?= e($title ?? 'Agints: everyday tools that never upload your files') ?>">
 <meta property="og:description" content="<?= e($desc) ?>">
-<?php $ogImg = og_url(og_for_page($title ?? null, $desc, $__tool, $GLOBALS['__path'] ?? $reqPath)); ?>
+<?php $ogImg = !empty($ogImage) ? $ogImage : og_url(og_for_page($title ?? null, $desc, $__tool, $GLOBALS['__path'] ?? $reqPath)); ?>
 <meta property="og:image" content="<?= e($ogImg) ?>">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="<?= e($title ?? 'Agints') ?>">
+<meta property="og:image:alt" content="<?= e(!empty($ogImageAlt) ? $ogImageAlt : ($title ?? 'Agints')) ?>">
+<?php if (!empty($ogImageAlt)): ?><meta name="twitter:image:alt" content="<?= e($ogImageAlt) ?>">
+<?php endif; ?>
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?= e($title ?? 'Agints: everyday tools that never upload your files') ?>">

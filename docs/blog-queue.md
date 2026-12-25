@@ -13,6 +13,7 @@ Five guides a day, taken from the top of "Next up". Move each one to "Done" with
 - End with `## Frequently asked questions` and 4–6 `### question` headings, each followed by a short answer. These become FAQPage data automatically.
 - Front matter: `title`, `description` (under 160 characters), `date` (today), `tool` (the tool's slug).
 - File name: next number, then the address, e.g. `core/blog/26-how-many-words-is-a-page.md`.
+- Pictures: after writing, run `node tests/blog-images.js` (with config.php present) to make the featured picture and tool screenshot in assets/img/blog/, look at both, and commit them with the guide. Alt text is automatic; add `image_alt`, `figure_alt` or `figure_caption` to the front matter only if the default doesn't describe the picture well.
 - Each guide must answer a different question in a different way. Don't reuse paragraphs or the same outline across guides. Skip a topic rather than write a thin one.
 - Topics are SEO-friendly questions people really search for, one guide per tool. Never write a second guide for a tool that already has one (check `tool:` in core/blog/*.md).
 - When "Next up" has fewer than 5 topics, add new ones first: pick tools in core/kit/*.php and core/views/tools/ with no guide yet, and phrase each as a question or how-to.

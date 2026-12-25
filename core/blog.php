@@ -99,20 +99,69 @@ function page_blog(): void
 {
     render('blog/index', ['title' => 'Blog', 'desc' => 'Practical guides to signing, shrinking, redacting and converting documents and photos privately, without uploading them.', 'posts' => blog_posts(), 'canonical' => url('/blog')]);
 }
+/* ---------- Pictures ----------
+   Each guide can have two pictures in assets/img/blog/ (made by tests/blog-images.js):
+   <slug>.webp (1200×630): the featured picture, shown at the top of the guide and on the blog list; <slug>.jpg is the same picture for link previews.
+   <slug>-shot.webp (1200×675): a screenshot of the guide's tool, placed before the middle section of the guide.
+   Alt text and caption come from the guide's tool, or from image_alt, figure_alt and figure_caption in the front matter. */
+function blog_tool_info(string $tool): array
+{
+    if ($tool !== '' && isset(tools()[$tool])) return [tools()[$tool][0], tool_url($tool)];
+    if ($tool !== '' && function_exists('kit_tools') && isset(kit_tools()[$tool])) return [kit_tools()[$tool][0], '/tools/' . $tool];
+    if ($tool === 'chat') return ['Two Strangers random chat', '/chat'];
+    if ($tool === 'chat-rooms') return ['public chatrooms', '/chat/rooms'];
+    return ['', '/tools'];
+}
+function blog_img_file(string $name): ?string
+{
+    $f = dirname(APP) . '/assets/img/blog/' . $name;
+    return is_file($f) ? '/assets/img/blog/' . $name . '?v=' . filemtime($f) : null;
+}
+function blog_image(array $p): ?array
+{
+    if (!($src = blog_img_file($p['slug'] . '.webp'))) return null;
+    [$name] = blog_tool_info((string)$p['tool']);
+    $alt = trim((string)($p['image_alt'] ?? '')) ?: ($name !== '' ? "{$p['title']}: guide cover with a screenshot of the free {$name} on Agints" : "{$p['title']}: Agints guide cover");
+    return ['src' => $src, 'alt' => $alt, 'w' => 1200, 'h' => 630];
+}
+function blog_figure(array $p): ?array
+{
+    if (!($src = blog_img_file($p['slug'] . '-shot.webp'))) return null;
+    [$name, $href] = blog_tool_info((string)$p['tool']);
+    $label = $name !== '' ? $name : 'Agints tools';
+    $alt = trim((string)($p['figure_alt'] ?? '')) ?: "Screenshot of the free {$label} on agints.tech, which runs in your browser without uploading anything";
+    $cap = trim((string)($p['figure_caption'] ?? '')) ?: ($name !== '' ? "The {$name} on Agints. Free, no signup." : 'Agints: free tools that run in your browser.');
+    return ['src' => $src, 'alt' => $alt, 'cap' => $cap, 'href' => $href, 'label' => $label, 'w' => 1200, 'h' => 675];
+}
+// Put the screenshot just before the middle "##" section (never before the first one or the FAQ).
+function blog_with_figure(string $html, ?array $fig): string
+{
+    if (!$fig || !preg_match_all('/<h2[\s>]/', $html, $m, PREG_OFFSET_CAPTURE)) return $html;
+    $pos = array_column($m[0], 1);
+    $faq = stripos($html, '>Frequently asked questions</h2>');
+    if ($faq !== false) $pos = array_values(array_filter($pos, fn($x) => $x < $faq));
+    if (count($pos) < 2) return $html;
+    $at = $pos[intdiv(count($pos), 2)];
+    $f = '<figure class="blog-fig"><a href="' . e($fig['href']) . '"><img src="' . e($fig['src']) . '" alt="' . e($fig['alt']) . '" width="' . $fig['w'] . '" height="' . $fig['h'] . '" loading="lazy" decoding="async"></a>'
+       . '<figcaption>' . e($fig['cap']) . ' <a href="' . e($fig['href']) . '">Open it</a></figcaption></figure>' . "\n";
+    return substr($html, 0, $at) . $f . substr($html, $at);
+}
 function page_blog_post(string $slug): void
 {
     $posts = blog_posts();
     if (!isset($posts[$slug])) abort(404);
     $p = $posts[$slug];
     [$html, $toc] = md_render($p['body']);
+    $img = blog_image($p); $html = blog_with_figure($html, blog_figure($p));
     $others = array_filter($posts, fn($x) => $x['slug'] !== $slug);
     uasort($others, fn($a, $b) => (int)($b['tool'] === $p['tool'] && $p['tool'] !== '') <=> (int)($a['tool'] === $p['tool'] && $p['tool'] !== ''));
     $related = array_slice($others, 0, 4);
-    render('blog/post', ['title' => $p['title'], 'desc' => $p['description'], 'p' => $p, 'html' => $html, 'toc' => $toc, 'related' => $related,
+    render('blog/post', ['title' => $p['title'], 'desc' => $p['description'], 'p' => $p, 'html' => $html, 'toc' => $toc, 'related' => $related, 'img' => $img,
+        'ogImage' => $img ? url(strtok(blog_img_file($p['slug'] . '.jpg') ?? $img['src'], '?')) : null, 'ogImageAlt' => $img['alt'] ?? null,
         'canonical' => url('/blog/' . $slug), 'ogType' => 'article', 'jsonld' => [
             ['@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $p['title'], 'description' => $p['description'],
              'datePublished' => $p['date'], 'dateModified' => $p['updated'] ?: $p['date'], 'mainEntityOfPage' => url('/blog/' . $slug),
-             'image' => url('/assets/img/og.png'), 'inLanguage' => 'en', 'wordCount' => str_word_count(md_plain($p['body'])),
+             'image' => $img ? ['@type' => 'ImageObject', 'url' => url(strtok($img['src'], '?')), 'width' => 1200, 'height' => 630, 'caption' => $img['alt']] : url('/assets/img/og.png'), 'inLanguage' => 'en', 'wordCount' => str_word_count(md_plain($p['body'])),
              'author' => ['@type' => 'Person', 'name' => 'Md Bashir Hasan Saikat', 'url' => url('/about')],
              'publisher' => ['@type' => 'Organization', 'name' => 'Agints', 'logo' => ['@type' => 'ImageObject', 'url' => url('/assets/img/icon-512.png')]]],
             ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [

@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.67.0 (2026-12-26)
+- Blog pictures. Every guide now has a featured picture (1200×630): its title, Agints branding and a screenshot of its tool. It shows at the top of the guide and beside each guide on the blog list (above it on phones), and it's used for link previews: og:image (JPEG, so every app can show it) with og:image:alt and twitter:image:alt, and as the ImageObject in the guide's BlogPosting data.
+- Each guide also has a screenshot of its tool, placed automatically before the middle section (never in the FAQ). It links to the tool and has a caption.
+- Alt text is written from the guide's title and tool, for example "Screenshot of the free Loan and EMI calculator on agints.tech…". Guides can set their own with image_alt, figure_alt and figure_caption in the front matter.
+- The pictures live in assets/img/blog/ (WebP, about 30 KB each). The top picture loads first, and the list and middle pictures load lazily, with width and height set so the page doesn't jump. `node tests/blog-images.js` makes the pictures for any guide that doesn't have them yet.
+
 ## 3.66.0 (2026-12-26)
 - Two Strangers: choose who to meet, **Worldwide** or **Bangladesh** (only people whose connection is in Bangladesh). If nobody in Bangladesh is free after 15 seconds, a button offers to search worldwide.
 - Two Strangers: each person sees the other's country flag and name in the chat header. The country comes from Cloudflare's request header, so there is no extra lookup; only the two-letter code is kept, with the chat session, and deleted within about a day. Unknown countries show no flag. Flags are local pictures (circle-flags, MIT) because Chrome on Windows can't show flag emoji.
