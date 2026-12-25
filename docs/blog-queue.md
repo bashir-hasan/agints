@@ -164,3 +164,5 @@ Topics waiting on a tool fix. Don't take these until the fix lands.
 - 72-resize-photo-to-exact-pixels-without-stretching.md (resize-image), 25 December 2026
 - 73-png-vs-jpg-vs-webp-which-image-format.md (image-converter), 25 December 2026
 - 74-compress-images-for-website-without-quality-loss.md (compress-image), 25 December 2026
+- 75-how-to-talk-to-strangers-online-safely.md (chat), 26 December 2026
+- 76-free-online-chat-rooms-by-topic.md (chat-rooms), 26 December 2026

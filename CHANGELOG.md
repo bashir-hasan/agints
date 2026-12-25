@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2026-12-26)
+- Two new blog guides for the chat: "How to talk to strangers online safely, without signing up" and "Free online chat rooms by topic: how they work, no signup needed".
+
 ## Guides (2026-12-25)
 - Five new blog guides: "What hidden data your files carry, and how to remove it", "How to fill in a PDF form on your phone or computer without printing it", "How to resize a photo to exact pixels without stretching it", "PNG vs JPG vs WebP: which image format to use, and how to convert" and "How to compress images for a website without visible quality loss".
 
