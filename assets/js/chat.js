@@ -25,9 +25,43 @@
     .then(async (r) => ({ ok: r.ok, status: r.status, j: await r.json().catch(() => ({})) })).catch(() => ({ ok: false, status: 0, j: {} }));
   fetch('/api/chat/hello', { cache: 'no-store' }).then((r) => r.json()).then((j) => {
     token = j.token || ''; STICKERS = j.stickers || []; REASONS = j.reasons || {}; ICE = j.ice || [];
+    if (j.cc) { const m = $('[data-mycc]'); m.querySelector('img').src = flagSrc(j.cc); m.querySelector('img').title = countryName(j.cc); m.hidden = false; }
+    if (j.human) humanInit(j.human);
     showOnline(j.online);
     buildStickers(); buildReasons(); checkGo();
   }).catch(() => { note.textContent = T('The chat is not available right now. Please try again later.'); });
+
+  /* ---------- country flags and who to meet ---------- */
+  // Flags are small local pictures: Chrome on Windows can't show flag emoji. Names come from the browser, in the site's language.
+  const flagSrc = (cc) => '/assets/vendor/flags/' + cc.toLowerCase() + '.svg';
+  const countryName = (cc) => { try { return new Intl.DisplayNames([lang], { type: 'region' }).of(cc) || cc; } catch (e) { return cc; } };
+  const flagEl = $('[data-flag]'); let theirCC = '';
+  flagEl.addEventListener('error', () => { flagEl.hidden = true; });
+  function showFlag(cc) {
+    theirCC = /^[A-Z]{2}$/.test(cc || '') ? cc : ''; flagEl.hidden = !theirCC;
+    if (theirCC) { flagEl.src = flagSrc(theirCC); flagEl.alt = flagEl.title = countryName(theirCC); }
+  }
+  let scope = store.get('agints.chatscope') === 'BD' ? 'BD' : '', scopeTimer = 0;
+  const scopeBoxes = root.querySelectorAll('[data-scope]');
+  const setScope = (v) => { scope = v; store.set('agints.chatscope', v); scopeBoxes.forEach((r) => { r.checked = r.value === v; }); };
+  setScope(scope); scopeBoxes.forEach((r) => r.addEventListener('change', () => { if (r.checked) setScope(r.value); }));
+
+  /* ---------- Cloudflare bot check (only when an admin turned it on) ---------- */
+  const humanEl = $('[data-human]'); let humanKey = '', human = '', humanId = null, humanGo = false;
+  const HUMAN_WAIT = 'Finish the security check above. The chat starts right after.', HUMAN_FAIL = 'The security check couldn’t load. Turn off your ad blocker for this page or reload it.';
+  function humanInit(key) {
+    humanKey = key; humanEl.hidden = false;
+    const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true;
+    s.onerror = () => { note.textContent = T(HUMAN_FAIL); };
+    s.onload = () => {
+      humanId = window.turnstile.render(humanEl, { sitekey: key, size: innerWidth < 350 ? 'compact' : 'flexible', language: lang === 'zh' ? 'zh-cn' : lang, theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+        callback: (a) => { human = a; if ([T(HUMAN_WAIT), T(HUMAN_FAIL)].includes(note.textContent)) note.textContent = ''; if (humanGo) { humanGo = false; start(); } },
+        'expired-callback': () => { human = ''; }, 'error-callback': () => { human = ''; humanGo = false; note.textContent = T(HUMAN_FAIL); } });
+    };
+    document.head.append(s);
+  }
+  // Each answer works once, so get a new one after every try.
+  function humanReset() { human = ''; if (humanId != null) try { window.turnstile.reset(humanId); } catch (e) {} }
 
   /* ---------- interests ---------- */
   const tagsEl = $('[data-tags]'), tagIn = $('[data-taginput]');
@@ -57,9 +91,11 @@
   async function start() {
     if (go.disabled) return;
     if (!adult.checked) { const l = adult.closest('label'); l.classList.remove('nudge'); void l.offsetWidth; l.classList.add('nudge'); note.textContent = T('Please tick the box to confirm you’re 18 or older.'); adult.focus(); l.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    if (humanKey && !human) { humanGo = humanId != null; note.textContent = T(humanId != null ? HUMAN_WAIT : HUMAN_FAIL); humanEl.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
     go.disabled = true; note.textContent = T('Connecting…');
     loadWords();
-    const r = await post('/api/chat/start', { did, adult: adult.checked, interests: tags, token, website: $('[data-hp]').value });
+    const r = await post('/api/chat/start', { did, adult: adult.checked, interests: tags, scope, human, token, website: $('[data-hp]').value });
+    humanReset();
     go.disabled = false; checkGo();
     if (!r.ok) { note.textContent = T(r.j.msg || 'Something went wrong. Please try again.'); return; }
     note.textContent = ''; sid = r.j.sid; startEl.hidden = true; chatEl.hidden = false; root.classList.add('on');
@@ -69,17 +105,24 @@
 
   /* ---------- states ---------- */
   function setState(s, info = {}) {
-    const prev = state; state = s; dot.dataset.s = s;
+    const prev = state; state = s; dot.dataset.s = s; clearTimeout(scopeTimer);
     if (s === 'wait') {
-      closeRTC(); tx = []; log.textContent = ''; commonEl.textContent = ''; modeEl.textContent = '';
+      closeRTC(); tx = []; log.textContent = ''; commonEl.textContent = ''; modeEl.textContent = ''; showFlag('');
       statusEl.textContent = T('Looking for someone…');
       const li = el('li', 'chx-wait'); li.innerHTML = '<span class="chx-radar" aria-hidden="true"><i></i><i></i><i></i><b>🌍</b></span>';
-      li.append(el('p', null, tags.length ? T('Finding someone who likes {x}…').replace('{x}', tags.slice(0, 3).join(', ')) : T('Finding someone to talk to…')));
+      if (scope === 'BD') { const im = el('img'); im.src = flagSrc('BD'); im.alt = ''; im.width = im.height = 34; li.querySelector('b').replaceChildren(im); }
+      li.append(el('p', null, scope === 'BD' ? T('Finding someone in Bangladesh…') : tags.length ? T('Finding someone who likes {x}…').replace('{x}', tags.slice(0, 3).join(', ')) : T('Finding someone to talk to…')));
       log.append(li); input.disabled = true; send.disabled = true; nextLabel.textContent = T('Skip'); typingEl.hidden = true;
+      // Nobody in Bangladesh after a while: offer the whole world instead of an endless wait.
+      if (scope === 'BD') scopeTimer = setTimeout(() => {
+        const b = el('button', 'btn coral sm', '🌍 ' + T('Search worldwide')); b.type = 'button'; b.addEventListener('click', () => { setScope(''); doNext(); });
+        li.append(el('p', 'small muted', T('Nobody from Bangladesh is free right now. Keep waiting, or search everywhere.')), b);
+      }, 15000);
     } else if (s === 'chat') {
       if (prev !== 'chat') {
         log.textContent = '';
-        statusEl.textContent = T('Chatting with a stranger');
+        showFlag(info.cc);
+        statusEl.textContent = theirCC ? T('Stranger') + ' · ' + countryName(theirCC) : T('Chatting with a stranger');
         const common = info.common || [];
         commonEl.textContent = common.length ? T('You both like: {x}').replace('{x}', common.join(', ')) : '';
         sys(T('You’re now chatting with a random stranger. Say hi! 👋'));
@@ -827,7 +870,7 @@
   async function doNext(why) {
     nextArmed = 0; closePanels();
     if (!sid) { startEl.hidden = false; chatEl.hidden = true; return; }
-    setState('wait'); await post('/api/chat/next', { sid, why: why === 'nodirect' ? 'nodirect' : '' }); poll();
+    setState('wait'); await post('/api/chat/next', { sid, scope, why: why === 'nodirect' ? 'nodirect' : '' }); poll();
   }
   nextBtn.addEventListener('click', () => {
     if (state !== 'chat') { doNext(); return; }

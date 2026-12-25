@@ -11,7 +11,14 @@
       <p class="muted chx-sub"><?= e(t('Text, voice calls, voice messages and photos with one random person anywhere in the world. No signup, any language. Everything goes straight between your browsers and is never saved.')) ?></p>
 
       <label class="cm-hp" aria-hidden="true">Website <input type="text" tabindex="-1" autocomplete="off" data-hp></label>
+      <fieldset class="chx-scope">
+        <legend><?= e(t('Who do you want to meet?')) ?></legend>
+        <label><input type="radio" name="chx-scope" value="" data-scope checked><span><span class="chx-globe" aria-hidden="true">🌍</span><span><b><?= e(t('Worldwide')) ?></b><span class="small muted"><?= e(t('Anyone, any country')) ?></span></span></span></label>
+        <label><input type="radio" name="chx-scope" value="BD" data-scope><span><img src="/assets/vendor/flags/bd.svg" width="30" height="30" alt=""><span><b><?= e(t('Bangladesh')) ?></b><span class="small muted"><?= e(t('Only people in Bangladesh')) ?></span></span></span></label>
+      </fieldset>
+      <p class="small muted chx-mycc" data-mycc hidden><img width="18" height="18" alt=""> <span><?= e(t('Strangers see your country’s flag, and you see theirs.')) ?></span></p>
       <label class="chx-hide chx-callsw"><input type="checkbox" data-callsok checked><span class="rx-sw" aria-hidden="true"><i></i></span><span><b><?= e(t('Allow voice calls')) ?></b> <span class="small muted"><?= e(t('Turn off so nobody can call you. You can change it during a chat.')) ?></span></span></label>
+      <div class="chx-human" data-human hidden></div>
       <button type="button" class="btn coral chx-go" data-go disabled><span>Start chatting</span> <span aria-hidden="true">→</span></button>
       <label class="chx-adult"><input type="checkbox" data-adult><span class="chx-box" aria-hidden="true"></span><span><?= e(t('I’m 18 or older and I agree to the chat rules.')) ?> <a href="<?= e(lurl('/terms')) ?>#chat"><?= e(t('Read the rules')) ?></a></span></label>
       <p class="chx-note" data-note role="status"></p>
@@ -57,6 +64,7 @@
       <header class="chx-bar">
         <button type="button" class="chx-ic chx-back" data-back aria-label="<?= e(t('Leave the chat')) ?>">←</button>
         <span class="chx-st" data-dot aria-hidden="true"></span>
+        <img class="chx-flag" data-flag width="34" height="34" alt="" hidden>
         <div class="chx-who"><b data-status>Looking for someone…</b><span class="small muted"><span class="chx-mode" data-mode></span> <span data-common></span></span></div>
         <span class="chx-onl" title="<?= e(t('People in Two Strangers right now')) ?>"><span class="lv-dot" aria-hidden="true"></span><b data-chat-online>–</b> <span class="chx-onl-l"><?= e(t('online')) ?></span></span>
         <button type="button" class="chx-ic chx-callbtn" data-callbtn hidden aria-label="<?= e(t('Start a voice call')) ?>" title="<?= e(t('Start a voice call')) ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></button>

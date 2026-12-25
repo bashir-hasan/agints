@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.66.0 (2026-12-26)
+- Two Strangers: choose who to meet, **Worldwide** or **Bangladesh** (only people whose connection is in Bangladesh). If nobody in Bangladesh is free after 15 seconds, a button offers to search worldwide.
+- Two Strangers: each person sees the other's country flag and name in the chat header. The country comes from Cloudflare's request header, so there is no extra lookup; only the two-letter code is kept, with the chat session, and deleted within about a day. Unknown countries show no flag. Flags are local pictures (circle-flags, MIT) because Chrome on Windows can't show flag emoji.
+- Cloudflare Turnstile bot check before Start chatting. Off until both keys are added in Admin → Chat; the secret is tested with Cloudflare before it is saved. The security policy allows Cloudflare's check on the chat page only.
+- Privacy page explains the flag and the bot check. New text in all 9 languages. Database version 20.
+
 ## 3.65.0 (2026-12-26)
 - "Talk to a stranger" is now called **Two Strangers**. The address stays /chat, so existing links and search rankings keep working. The page title is now "Two Strangers: free random chat to talk to a stranger" and the search description mentions random chat with strangers, text, voice calls and photos, in all 9 languages. The chat page heading reads "Two Strangers." with "Talk to a stranger" under it. The home card, phone menu, private-chat back links, share image and the Terms and Privacy headings use the new name. The brand name stays in English in every language.
 - The two chat guides now use the name Two Strangers.

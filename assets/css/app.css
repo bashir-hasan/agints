@@ -2738,3 +2738,27 @@ html.navc.nav-is-open{overflow:hidden}
 html[lang=bn] .top .nav a:not(.btn):not(.navdemo),html[lang=hi] .top .nav a:not(.btn):not(.navdemo){font-size:1rem}
 html.navc .top .lq-blob{display:none}
 html.navc .top .nav.lq>a:not(.btn):not(.navdemo):hover,html.navc .top .nav.lq>a.on{background:var(--chip)!important}
+
+/* 3.66 Two Strangers: worldwide or Bangladesh, country flags, bot check */
+.chx-scope{border:0;margin:0;padding:0;width:100%;max-width:520px;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:start}
+.chx-scope legend{padding:0;margin:0 0 8px;font-weight:700;text-align:center;width:100%}
+.chx-scope label{cursor:pointer;display:flex;min-width:0}
+.chx-scope input{position:absolute;opacity:0;width:1px;height:1px}
+.chx-scope label>span{display:flex;align-items:center;gap:10px;width:100%;min-width:0;padding:11px 13px;border:2px solid var(--line);border-radius:16px;background:var(--card);transition:border-color .2s}
+.chx-scope label>span>span:last-child{min-width:0}
+.chx-scope b,.chx-scope .small{display:block;overflow-wrap:anywhere}
+.chx-scope img,.chx-globe{flex:none;width:30px;height:30px}
+.chx-globe{display:grid;place-items:center;font-size:27px;line-height:1}
+.chx-scope input:checked+span{border-color:var(--coral)}
+.chx-scope input:focus-visible+span{outline:3px solid rgba(255,91,46,.45);outline-offset:2px}
+.chx-mycc{display:flex;align-items:center;justify-content:center;gap:7px;margin:-4px 0 0}
+.chx-mycc[hidden],.chx-human[hidden],.chx-flag[hidden]{display:none}
+.chx-mycc img{flex:none}
+.chx-human{width:100%;max-width:320px;min-height:65px}
+.chx-flag{flex:none;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+@media (max-width:480px){
+  .chx-scope{grid-template-columns:1fr;gap:8px}
+  /* Cloudflare's box is at least 300px wide: keep it centred when the column is narrower */
+  .chx-human{width:300px;max-width:none;margin-inline:min(0px,calc((100% - 300px)/2));align-self:center}
+}
+@media (max-width:349px){.chx-human{width:150px;margin-inline:auto}}

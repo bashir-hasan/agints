@@ -33,6 +33,19 @@ $ago = function (string $t): string { $d = time() - strtotime($t . ' UTC'); retu
     <?php endforeach; ?>
   </div>
   <p class="small muted">Bans apply to the person’s browser for the chosen time, and to their network for at most 30 minutes (many people share one network on mobile data). Saved messages are deleted when you delete a report.</p>
+  <section class="card cturn" id="human">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+      <div><span class="eyebrow2">Bot check before Start chatting (Cloudflare Turnstile)</span><h2 style="margin:4px 0 0;font-size:1.3rem"><?= $human['on'] ? '<span class="rt-dot on" aria-hidden="true"></span> On' : 'Off' ?></h2></div>
+      <?php if ($human['on']): ?><form method="post" action="/admin/chat/action"><?= csrf_field() ?><button class="btn sm ghost" name="human" value="remove">Remove</button></form><?php endif; ?>
+    </div>
+    <p class="small muted">Visitors pass a Cloudflare check before a chat starts in Two Strangers. Most people only see a short tick. It is free.</p>
+    <ol class="small muted" style="margin:0 0 12px;padding-left:20px"><li>Sign in at dash.cloudflare.com and open <b>Turnstile</b>, then <b>Add widget</b>.</li><li>Add the hostname <b><?= e((string)parse_url(base_url(), PHP_URL_HOST)) ?></b> and choose <b>Managed</b>.</li><li>Paste the <b>Site Key</b> and <b>Secret Key</b> here and press Save. We check the secret with Cloudflare first.</li></ol>
+    <form method="post" action="/admin/chat/action" class="cturn-f"><?= csrf_field() ?>
+      <label><span class="small">Site Key</span><input type="text" name="cf_ts_site" value="<?= e($human['site']) ?>" autocomplete="off" spellcheck="false" required></label>
+      <label><span class="small">Secret Key</span><input type="password" name="cf_ts_secret" autocomplete="new-password" placeholder="<?= $human['on'] ? 'Saved (leave empty to keep it)' : 'Paste the Secret Key' ?>"<?= $human['on'] ? '' : ' required' ?>></label>
+      <button class="btn sm coral" name="human" value="save">Save</button>
+    </form>
+  </section>
   <section class="card cturn" id="relay">
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
       <div><span class="eyebrow2">Relay for blocked networks (TURN)</span><h2 style="margin:4px 0 0;font-size:1.3rem"><?= $turn['on'] ? '<span class="rt-dot on" aria-hidden="true"></span> On' : 'Off' ?></h2></div>

@@ -40,6 +40,27 @@ function chat_minor(string $t): bool
     return false;
 }
 
+/* ---------- country and bot check ---------- */
+// The two-letter country Cloudflare adds to each request. '' when it is unknown (or Tor). We never look up the IP ourselves.
+function chat_cc(): string
+{
+    $c = strtoupper((string)($_SERVER['HTTP_CF_IPCOUNTRY'] ?? ''));
+    return preg_match('/^[A-Z]{2}$/', $c) && $c !== 'XX' ? $c : '';
+}
+function chat_scope($v): string { return $v === 'BD' ? 'BD' : ''; }
+// Cloudflare Turnstile ("are you human?") before a chat starts. Off until an admin adds both keys.
+function human_on(): bool { return cfg('cf_ts_site', '') !== '' && cfg('cf_ts_secret', '') !== ''; }
+// Asks Cloudflare if a Turnstile answer is real. Returns [passed, error codes]; 'unreachable' when Cloudflare didn't answer.
+function human_check(string $answer): array
+{
+    if (!function_exists('curl_init')) return [false, ['no-curl']];
+    $c = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['secret' => (string)cfg('cf_ts_secret'), 'response' => $answer])]);
+    $j = json_decode((string)curl_exec($c), true); curl_close($c);
+    if (!is_array($j)) return [false, ['unreachable']];
+    return [!empty($j['success']), (array)($j['error-codes'] ?? [])];
+}
+
 /* ---------- people (sessions) ---------- */
 function chat_peer(string $sid): ?array
 {
@@ -77,12 +98,13 @@ function chat_match(array $me): void
         $cands = all("SELECT p.*, TIMESTAMPDIFF(SECOND, p.wait_since, UTC_TIMESTAMP()) waited,
               (SELECT MAX(IF(r.end_reason = 'nodirect', 2, 1)) FROM chat_rooms r WHERE r.kind = 'pair' AND r.started > UTC_TIMESTAMP() - INTERVAL 90 SECOND AND ((r.da = ? AND r.db = p.did) OR (r.da = p.did AND r.db = ?))) recent
             FROM chat_peers p
-            WHERE p.state = 'wait' AND p.sid <> ? AND p.did <> ? AND p.seen > UTC_TIMESTAMP() - INTERVAL 12 SECOND
+            WHERE p.state = 'wait' AND p.sid <> ? AND p.did <> ? AND (? <> 'BD' OR p.cc = 'BD') AND (p.scope <> 'BD' OR ? = 'BD') AND p.seen > UTC_TIMESTAMP() - INTERVAL 12 SECOND
               AND NOT EXISTS (SELECT 1 FROM chat_blocks b WHERE b.until > UTC_TIMESTAMP() AND ((b.d1 = ? AND b.d2 = p.did) OR (b.d1 = p.did AND b.d2 = ?)))
-            ORDER BY p.wait_since LIMIT 40", [$me['did'], $me['did'], $me['sid'], $me['did'], $me['did'], $me['did']]);
+            ORDER BY p.wait_since LIMIT 40", [$me['did'], $me['did'], $me['sid'], $me['did'], $me['scope'], $me['cc'], $me['did'], $me['did']]);
         // With only the two of you online, you can meet again straight away (you'd otherwise wait forever).
         // With more people online, someone you just talked to is skipped for 90 seconds, so Next brings someone new.
-        $others = (int)val("SELECT COUNT(DISTINCT did) FROM chat_peers WHERE state IN ('wait','chat') AND did <> ? AND seen > UTC_TIMESTAMP() - INTERVAL 20 SECOND", [$me['did']]);
+        // Only people this person could be matched with count (someone who chose Bangladesh only meets people there).
+        $others = (int)val("SELECT COUNT(DISTINCT did) FROM chat_peers WHERE state IN ('wait','chat') AND did <> ? AND (? <> 'BD' OR cc = 'BD') AND (scope <> 'BD' OR ? = 'BD') AND seen > UTC_TIMESTAMP() - INTERVAL 20 SECOND", [$me['did'], $me['scope'], $me['cc']]);
         $cands = array_values(array_filter($cands, fn($c) => !$c['recent'] || ((int)$c['recent'] === 1 && $others <= 1) || ((int)$c['recent'] === 2 && $others <= 1 && turn_on())));
         // Score: shared interests count most, then the same site language. Anyone in the world after a few seconds.
         $best = null; $bestCommon = []; $bestScore = -1;
@@ -149,7 +171,7 @@ function api_chat_hello(): void
     header('Cache-Control: no-store');
     if (!chat_on()) json_out(['error' => 'off'], 404);
     $online = (int)val("SELECT COUNT(*) FROM chat_peers WHERE state IN ('wait','chat') AND seen > UTC_TIMESTAMP() - INTERVAL 20 SECOND");
-    json_out(['token' => chat_token(), 'online' => $online, 'stickers' => CHAT_STICKERS, 'reasons' => CHAT_REASONS, 'max' => CHAT_MAX, 'ice' => chat_ice()]);
+    json_out(['token' => chat_token(), 'online' => $online, 'stickers' => CHAT_STICKERS, 'reasons' => CHAT_REASONS, 'max' => CHAT_MAX, 'ice' => chat_ice(), 'cc' => chat_cc(), 'human' => human_on() ? (string)cfg('cf_ts_site') : '']);
 }
 // STUN servers let two browsers find a direct path. An admin can add a TURN relay later (cfg 'chat_ice', JSON).
 function chat_ice(): array
@@ -214,14 +236,22 @@ function api_chat_start(): void
     if (trim((string)($in['website'] ?? '')) !== '' || $age === null || $age < 2 || $age > 86400) json_out(['error' => 'bot', 'msg' => 'Please reload the page and try again.'], 403);
     if ($until = chat_banned($did, $k)) json_out(['error' => 'banned', 'msg' => 'You can’t use the chat right now because of reports or blocked messages. Try again later.', 'until' => gmdate('c', strtotime($until . ' UTC'))], 403);
     if ((int)val("SELECT COUNT(*) FROM chat_peers WHERE did = ? AND created > UTC_TIMESTAMP() - INTERVAL 1 HOUR", [$did]) > 60) json_out(['error' => 'rate', 'msg' => 'Too many new chats. Take a short break and try again.'], 429);
+    if (human_on()) {
+        $ans = (string)($in['human'] ?? '');
+        [$ok, $errs] = $ans === '' || strlen($ans) > 2048 ? [false, ['missing']] : human_check($ans);
+        if (!$ok) {
+            if (array_intersect($errs, ['unreachable', 'no-curl', 'invalid-input-secret'])) error_log('agints turnstile: ' . implode(', ', $errs));
+            json_out(['error' => 'human', 'msg' => 'The security check didn’t pass. Please try it again.'], 403);
+        }
+    }
     $tags = [];
     foreach ((array)($in['interests'] ?? []) as $t) { $t = mb_strtolower(trim(preg_replace('/[^\p{L}\p{N} +#-]/u', '', (string)$t) ?? '')); if ($t !== '' && mb_strlen($t) <= 24 && !cmt_unkind($t)) $tags[] = $t; }
     $tags = array_slice(array_values(array_unique($tags)), 0, 5);
     // End any chat this device still had open in another tab.
     foreach (all("SELECT sid, room FROM chat_peers WHERE did = ? AND state IN ('wait','chat')", [$did]) as $o) { if ($o['room']) chat_end((int)$o['room'], 'x', 'left'); q("UPDATE chat_peers SET state = 'gone' WHERE sid = ?", [$o['sid']]); }
     $sid = rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
-    q("INSERT INTO chat_peers (sid, did, k, state, interests, lang, hide_ip, seen, wait_since, created) VALUES (?, ?, ?, 'wait', ?, ?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(), UTC_TIMESTAMP())",
-        [$sid, $did, $k, implode(',', $tags), lang(), 0]);
+    q("INSERT INTO chat_peers (sid, did, k, state, interests, lang, hide_ip, cc, scope, seen, wait_since, created) VALUES (?, ?, ?, 'wait', ?, ?, ?, ?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(), UTC_TIMESTAMP())",
+        [$sid, $did, $k, implode(',', $tags), lang(), 0, chat_cc(), chat_scope($in['scope'] ?? '')]);
     chat_match(['sid' => $sid]);
     json_out(['ok' => true, 'sid' => $sid, 'interests' => $tags]);
 }
@@ -233,8 +263,9 @@ function chat_state(array $me, int $after): array
         if ($r) {
             $mySide = $r['sa'] === $me['sid'] ? 'a' : 'b';
             $other = $mySide === 'a' ? $r['sb'] : $r['sa'];
-            $o = one('SELECT typing_at, hide_ip FROM chat_peers WHERE sid = ?', [$other]);
+            $o = one('SELECT typing_at, hide_ip, cc FROM chat_peers WHERE sid = ?', [$other]);
             $out['room'] = (int)$r['id']; $out['side'] = $mySide; $out['common'] = array_values(array_filter(explode(',', (string)$r['common'])));
+            $out['cc'] = (string)($o['cc'] ?? '');
             $out['relay'] = false; // browser to browser only
             $out['peerTyping'] = $o && $o['typing_at'] && strtotime($o['typing_at'] . ' UTC') > time() - 4;
             // Messages that came through our server: hand them over, then delete them straight away.
@@ -337,6 +368,7 @@ function api_chat_next(): void
 {
     $in = chat_guard(); $me = chat_me($in);
     if ($me['room']) chat_end((int)$me['room'], (string)$me['side'], ($in['why'] ?? '') === 'nodirect' ? 'nodirect' : 'left');
+    if (isset($in['scope'])) q('UPDATE chat_peers SET scope = ? WHERE sid = ?', [chat_scope($in['scope']), $me['sid']]);
     q("UPDATE chat_peers SET state = 'wait', room = NULL, side = NULL, wait_since = UTC_TIMESTAMP(), seen = UTC_TIMESTAMP(3) WHERE sid = ?", [$me['sid']]);
     chat_match($me);
     json_out(['ok' => true]);
@@ -402,11 +434,27 @@ function page_admin_chat(): void
         'chats' => (int)val("SELECT COUNT(*) FROM chat_rooms WHERE kind = 'pair' AND started > UTC_TIMESTAMP() - INTERVAL 1 DAY"),
         'bans' => (int)val("SELECT COUNT(*) FROM chat_bans WHERE who LIKE 'd:%' AND until > UTC_TIMESTAMP()"),
     ] : [];
-    render('admin/chat', ['title' => 'Chat · Admin', 'reports' => $reports, 'tab' => $tab, 'stats' => $stats, 'on' => (bool)cfg('chat_on', true), 'me' => $me, 'turn' => ['on' => turn_on(), 'id' => (string)cfg('cf_turn_id', ''), 'at' => (int)(json_decode((string)val("SELECT v FROM settings WHERE k = 'cf_turn_cache'"), true)['at'] ?? 0)]]);
+    render('admin/chat', ['title' => 'Chat · Admin', 'reports' => $reports, 'tab' => $tab, 'stats' => $stats, 'on' => (bool)cfg('chat_on', true), 'me' => $me, 'turn' => ['on' => turn_on(), 'id' => (string)cfg('cf_turn_id', ''), 'at' => (int)(json_decode((string)val("SELECT v FROM settings WHERE k = 'cf_turn_cache'"), true)['at'] ?? 0)], 'human' => ['on' => human_on(), 'site' => (string)cfg('cf_ts_site', '')]]);
 }
 function admin_chat_action(): void
 {
     $u = require_admin(); check_csrf(); demo_guard($u);
+    if (isset($_POST['human'])) {
+        if ($_POST['human'] === 'remove') { cfg_save('cf_ts_site', ''); cfg_save('cf_ts_secret', ''); flash('Security check removed.'); redirect('/admin/chat#human'); }
+        $site = trim((string)($_POST['cf_ts_site'] ?? '')); $sec = trim((string)($_POST['cf_ts_secret'] ?? ''));
+        if (!preg_match('/^[A-Za-z0-9_-]{16,80}$/', $site) || ($sec !== '' && !preg_match('/^[A-Za-z0-9_-]{16,120}$/', $sec))) { flash('Those keys don\'t look right. Copy the Site Key and Secret Key from Cloudflare → Turnstile.'); redirect('/admin/chat#human'); }
+        // Try the secret first: a wrong one would stop everybody from chatting. A made-up answer is refused either way, but
+        // Cloudflare says "invalid-input-secret" only when the secret itself is wrong.
+        $old = (string)cfg('cf_ts_secret', '');
+        if ($sec !== '') cfg_save('cf_ts_secret', $sec);
+        $errs = cfg('cf_ts_secret', '') === '' ? ['missing-input-secret'] : human_check('admin-key-test')[1];
+        if (array_intersect($errs, ['unreachable', 'no-curl', 'invalid-input-secret', 'missing-input-secret'])) {
+            cfg_save('cf_ts_secret', $old); flash('Not saved. Cloudflare didn\'t accept the Secret Key (' . implode(', ', $errs) . ').'); redirect('/admin/chat#human');
+        }
+        cfg_save('cf_ts_site', $site);
+        flash('Security check is on. Open Two Strangers now and start a chat once to make sure the Site Key works too.');
+        redirect('/admin/chat#human');
+    }
     if (isset($_POST['turn'])) {
         $do = (string)$_POST['turn'];
         if ($do === 'save') {

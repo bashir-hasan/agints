@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '3.65.0';
+const APP_VERSION = '3.66.0';
 const GA4_DEFAULT = 'G-Q71LXWR4Y3'; // Agints.tech Google Analytics 4 property
 define('ROOT', dirname(__DIR__));
 define('APP', __DIR__);
@@ -250,7 +250,10 @@ function security_headers(): void
     // form-action includes Polar: Upgrade and Billing buttons post here and are then sent on to Polar's checkout and portal.
     // Analytics hosts are allowed only when an admin turned Google Analytics or Plausible on, and never on admin pages.
     [$as, $ac, $ai] = analytics_hosts();
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:$ai; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'$as; connect-src 'self' blob: data: wss://data-stream.binance.vision$ac; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://polar.sh https://*.polar.sh; object-src 'none'");
+    // The Two Strangers page may load Cloudflare's bot check (Turnstile), only there and only when an admin turned it on.
+    $fr = '';
+    if (preg_match('#^(/(es|fr|de|hi|bn|ar|zh|ja))?/chat/?$#', (string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH)) && function_exists('human_on') && human_on()) { $as .= ' https://challenges.cloudflare.com'; $fr = " frame-src 'self' https://challenges.cloudflare.com;"; }
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:$ai; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'$as; connect-src 'self' blob: data: wss://data-stream.binance.vision$ac; worker-src 'self' blob:;$fr frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://polar.sh https://*.polar.sh; object-src 'none'");
     header('X-Content-Type-Options: nosniff');
     header('X-Frame-Options: DENY');
     header('Cross-Origin-Opener-Policy: same-origin');

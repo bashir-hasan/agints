@@ -2,7 +2,7 @@
 // Schema. Runs only when a database is configured, and only does work when the version changes.
 // Files are never stored. The database holds settings, anonymous daily counts, and (from v3) optional accounts:
 // email, hashed password, plan, embed settings and a daily task count. (The v3 `brand` column is unused.)
-const DB_VERSION = 19;
+const DB_VERSION = 20;
 
 function migrate(): void
 {
@@ -190,6 +190,12 @@ function migrate(): void
         $t = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
         db()->exec("CREATE TABLE IF NOT EXISTS post_views (slug VARCHAR(190) PRIMARY KEY, views INT UNSIGNED NOT NULL DEFAULT 0, last_at DATETIME NULL) $t");
         db()->exec("CREATE TABLE IF NOT EXISTS post_view_seen (slug VARCHAR(190) NOT NULL, vid CHAR(40) NOT NULL, day DATE NOT NULL, PRIMARY KEY (slug, vid, day), KEY (day)) $t");
+    }
+    if ($v < 20) {
+        // Two Strangers: the country (two letters, for the flag) and who to meet ('' = worldwide, 'BD' = Bangladesh only).
+        foreach (["ALTER TABLE chat_peers ADD cc CHAR(2) NOT NULL DEFAULT ''", "ALTER TABLE chat_peers ADD scope CHAR(2) NOT NULL DEFAULT ''"] as $sql) {
+            try { db()->exec($sql); } catch (Throwable $e) { /* already there */ }
+        }
     }
     q("REPLACE INTO settings (k, v) VALUES ('db_version', ?)", [(string)DB_VERSION]);
 }
