@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2026-12-25)
+- Five new blog guides: "What hidden data your files carry, and how to remove it", "How to fill in a PDF form on your phone or computer without printing it", "How to resize a photo to exact pixels without stretching it", "PNG vs JPG vs WebP: which image format to use, and how to convert" and "How to compress images for a website without visible quality loss".
+
 ## 3.64.2 (2026-12-24)
 - Desktop header no longer breaks onto two lines in Spanish, French, German, Arabic and Japanese. When the menu is too long for one line, it first gets tighter spacing. If it still doesn't fit, the accessibility button moves to the floating button. As a last resort, the menu goes behind the ☰ button, as on tablets. Checked in all 9 languages at widths from 1101 to 1920 px.
 - Bangla and Hindi menu text is a little larger, so it is easier to read.

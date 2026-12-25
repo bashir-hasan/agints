@@ -20,92 +20,87 @@ Five guides a day, taken from the top of "Next up". Move each one to "Done" with
 
 ## Next up
 
-1. hidden-data: What hidden data your files carry, and how to remove it (unblocked on 24 December 2026: the PDF clean bug is fixed in 3.64.1)
-2. fill-pdf-form: How to fill in a PDF form on your phone or computer without printing it
-3. resize-image: How to resize a photo to exact pixels without stretching it
-4. image-converter: PNG vs JPG vs WebP: which image format to use, and how to convert
-5. compress-image: How to compress images for a website without visible quality loss
-6. data-size-converter: KB vs KiB, GB vs GiB: why a 1 TB drive shows about 931 GB
-7. roi-calculator: How to calculate ROI, and why annualised ROI matters
-8. cagr-calculator: What CAGR is and how to calculate compound annual growth
-9. freelance-rate-calculator: How to work out your freelance hourly rate from the income you want
-10. overtime-calculator: How overtime pay is calculated: time and a half and double time
-11. pay-rise-calculator: How to work out a pay rise as a percentage
-12. inflation-calculator: How inflation shrinks the value of money over time
-13. simple-interest-calculator: Simple interest vs compound interest, with worked examples
-14. savings-goal-calculator: How much to save each month to reach a savings goal
-15. fixed-deposit-calculator: How fixed deposit interest is worked out (monthly, quarterly or yearly)
-16. recurring-deposit-calculator: How recurring deposit (DPS) maturity is calculated
-17. depreciation-calculator: Straight-line vs reducing-balance depreciation explained
-18. unit-price-calculator: How to compare unit prices to find the cheapest pack
-19. late-payment-calculator: How to charge interest on a late invoice
-20. customer-lifetime-value: How to calculate customer lifetime value and the LTV to CAC ratio
-21. ab-test-calculator: How to tell if an A/B test result is significant or just chance
-22. nps-calculator: What Net Promoter Score is and how to calculate it
-23. ad-cost-calculator: CPM, CPC and CTR explained, with the formulas
-24. conversion-rate-calculator: How to calculate conversion rate and what changes it
-25. engagement-rate-calculator: How social media engagement rate is calculated
-26. zakat-calculator: How to calculate zakat on savings, gold and business stock
-27. fuel-cost-calculator: How to work out the fuel cost of a trip
-28. temperature-converter: Celsius to Fahrenheit: the formula and a quick mental shortcut
-29. cooking-converter: Cups to grams: converting recipe measurements
-30. week-number: ISO week numbers explained: what week is it?
-31. leap-year-checker: How leap years work, and why 1900 was not one
-32. date-calculator: How to add or subtract days, weeks or months from a date
-33. time-duration-calculator: How to add up hours and minutes for a timesheet
-34. due-date-calculator: How a pregnancy due date is estimated
-35. grade-calculator: How to calculate a weighted grade
-36. average-calculator: Mean, median and mode: which average to use
-37. fraction-calculator: How to add, subtract, multiply and divide fractions
-38. aspect-ratio-calculator: What aspect ratio means (16:9, 4:3) and how to resize to one
-39. rounding-calculator: Rounding rules explained, including rounding half to even
-40. scientific-notation-converter: How scientific notation works
-41. readability-checker: What readability scores mean and how to improve them
-42. keyword-density-checker: Keyword density: what it is and why stuffing backfires
-43. slug-generator: How to write a good URL slug
-44. lorem-ipsum: What lorem ipsum is and when to use placeholder text
-45. fancy-text-generator: How fancy Unicode fonts work, and why screen readers struggle with them
-46. remove-duplicate-lines: How to remove duplicate lines from a list
-47. compare-lists: How to compare two lists and find what is missing
-48. csv-to-excel: Opening a CSV in Excel without losing leading zeros or dates
-49. text-encoding-converter: UTF-8 explained, and how to fix garbled characters
-50. line-ending-converter: CRLF vs LF line endings and how to convert them
-51. regex-tester: Regular expressions for beginners, with examples you can test
-52. jwt-decoder: What a JWT is and how to read one safely
-53. url-encode: URL encoding explained: why spaces become %20
-54. number-base-converter: Binary, octal, decimal and hexadecimal explained
-55. chmod-calculator: Linux file permissions: what chmod 755 and 644 mean
-56. subnet-calculator: Subnetting and CIDR notation explained
-57. http-status-codes: HTTP status codes explained: 200, 301, 404, 500 and more
-58. json-to-yaml: JSON vs YAML: differences and how to convert
-59. robots-txt-generator: How to write a robots.txt file
-60. sitemap-generator: How to make an XML sitemap for your site
-61. htaccess-redirect-generator: 301 vs 302 redirects, and how to set them up in .htaccess
-62. open-graph-generator: Open Graph tags explained: control how links look when shared
-63. email-signature-generator: How to make an HTML email signature that works in every inbox
-64. whatsapp-link-generator: How to make a WhatsApp click-to-chat link
-65. youtube-chapters: How to add chapters to a YouTube video
-66. social-image-sizes: Social media image sizes for posts, profiles and covers
-67. totp-generator: How authenticator app codes (TOTP) work
-68. passphrase-generator: Passphrases vs passwords: why four random words work
-69. encrypt-file: How to encrypt a file with a password before you share it
-70. luhn-checker: How the Luhn check catches typos in card and ID numbers
-71. iban-validator: What an IBAN is and how its check digits work
-72. isbn-converter: ISBN-10 vs ISBN-13 and how to convert between them
-73. caesar-cipher: How the Caesar cipher works, and how to crack it
-74. rotate-pdf: How to rotate PDF pages and save them the right way up
-75. pdf-to-text: How to extract text from a PDF
-76. flatten-pdf: What flattening a PDF means and when you need it
-77. grayscale-pdf: How to convert a PDF to black and white for printing
-78. pdf-booklet-maker: How to print a PDF as a folded booklet
-79. watermark-image: How to watermark photos before posting them
-80. color-blindness-simulator: How colour blindness changes what people see in your design
-81. px-to-rem: px vs rem in CSS and how to convert
-82. gradient-generator: CSS gradients explained, with examples
-83. audio-converter: MP3, WAV, OGG and M4A: which audio format to use
-84. extract-audio-from-video: How to get the audio out of a video file
-85. create-zip: How to zip files, and when compressing actually helps
-86. nato-phonetic-alphabet: The NATO phonetic alphabet and how to spell things over the phone
+1. data-size-converter: KB vs KiB, GB vs GiB: why a 1 TB drive shows about 931 GB
+2. roi-calculator: How to calculate ROI, and why annualised ROI matters
+3. cagr-calculator: What CAGR is and how to calculate compound annual growth
+4. freelance-rate-calculator: How to work out your freelance hourly rate from the income you want
+5. overtime-calculator: How overtime pay is calculated: time and a half and double time
+6. pay-rise-calculator: How to work out a pay rise as a percentage
+7. inflation-calculator: How inflation shrinks the value of money over time
+8. simple-interest-calculator: Simple interest vs compound interest, with worked examples
+9. savings-goal-calculator: How much to save each month to reach a savings goal
+10. fixed-deposit-calculator: How fixed deposit interest is worked out (monthly, quarterly or yearly)
+11. recurring-deposit-calculator: How recurring deposit (DPS) maturity is calculated
+12. depreciation-calculator: Straight-line vs reducing-balance depreciation explained
+13. unit-price-calculator: How to compare unit prices to find the cheapest pack
+14. late-payment-calculator: How to charge interest on a late invoice
+15. customer-lifetime-value: How to calculate customer lifetime value and the LTV to CAC ratio
+16. ab-test-calculator: How to tell if an A/B test result is significant or just chance
+17. nps-calculator: What Net Promoter Score is and how to calculate it
+18. ad-cost-calculator: CPM, CPC and CTR explained, with the formulas
+19. conversion-rate-calculator: How to calculate conversion rate and what changes it
+20. engagement-rate-calculator: How social media engagement rate is calculated
+21. zakat-calculator: How to calculate zakat on savings, gold and business stock
+22. fuel-cost-calculator: How to work out the fuel cost of a trip
+23. temperature-converter: Celsius to Fahrenheit: the formula and a quick mental shortcut
+24. cooking-converter: Cups to grams: converting recipe measurements
+25. week-number: ISO week numbers explained: what week is it?
+26. leap-year-checker: How leap years work, and why 1900 was not one
+27. date-calculator: How to add or subtract days, weeks or months from a date
+28. time-duration-calculator: How to add up hours and minutes for a timesheet
+29. due-date-calculator: How a pregnancy due date is estimated
+30. grade-calculator: How to calculate a weighted grade
+31. average-calculator: Mean, median and mode: which average to use
+32. fraction-calculator: How to add, subtract, multiply and divide fractions
+33. aspect-ratio-calculator: What aspect ratio means (16:9, 4:3) and how to resize to one
+34. rounding-calculator: Rounding rules explained, including rounding half to even
+35. scientific-notation-converter: How scientific notation works
+36. readability-checker: What readability scores mean and how to improve them
+37. keyword-density-checker: Keyword density: what it is and why stuffing backfires
+38. slug-generator: How to write a good URL slug
+39. lorem-ipsum: What lorem ipsum is and when to use placeholder text
+40. fancy-text-generator: How fancy Unicode fonts work, and why screen readers struggle with them
+41. remove-duplicate-lines: How to remove duplicate lines from a list
+42. compare-lists: How to compare two lists and find what is missing
+43. csv-to-excel: Opening a CSV in Excel without losing leading zeros or dates
+44. text-encoding-converter: UTF-8 explained, and how to fix garbled characters
+45. line-ending-converter: CRLF vs LF line endings and how to convert them
+46. regex-tester: Regular expressions for beginners, with examples you can test
+47. jwt-decoder: What a JWT is and how to read one safely
+48. url-encode: URL encoding explained: why spaces become %20
+49. number-base-converter: Binary, octal, decimal and hexadecimal explained
+50. chmod-calculator: Linux file permissions: what chmod 755 and 644 mean
+51. subnet-calculator: Subnetting and CIDR notation explained
+52. http-status-codes: HTTP status codes explained: 200, 301, 404, 500 and more
+53. json-to-yaml: JSON vs YAML: differences and how to convert
+54. robots-txt-generator: How to write a robots.txt file
+55. sitemap-generator: How to make an XML sitemap for your site
+56. htaccess-redirect-generator: 301 vs 302 redirects, and how to set them up in .htaccess
+57. open-graph-generator: Open Graph tags explained: control how links look when shared
+58. email-signature-generator: How to make an HTML email signature that works in every inbox
+59. whatsapp-link-generator: How to make a WhatsApp click-to-chat link
+60. youtube-chapters: How to add chapters to a YouTube video
+61. social-image-sizes: Social media image sizes for posts, profiles and covers
+62. totp-generator: How authenticator app codes (TOTP) work
+63. passphrase-generator: Passphrases vs passwords: why four random words work
+64. encrypt-file: How to encrypt a file with a password before you share it
+65. luhn-checker: How the Luhn check catches typos in card and ID numbers
+66. iban-validator: What an IBAN is and how its check digits work
+67. isbn-converter: ISBN-10 vs ISBN-13 and how to convert between them
+68. caesar-cipher: How the Caesar cipher works, and how to crack it
+69. rotate-pdf: How to rotate PDF pages and save them the right way up
+70. pdf-to-text: How to extract text from a PDF
+71. flatten-pdf: What flattening a PDF means and when you need it
+72. grayscale-pdf: How to convert a PDF to black and white for printing
+73. pdf-booklet-maker: How to print a PDF as a folded booklet
+74. watermark-image: How to watermark photos before posting them
+75. color-blindness-simulator: How colour blindness changes what people see in your design
+76. px-to-rem: px vs rem in CSS and how to convert
+77. gradient-generator: CSS gradients explained, with examples
+78. audio-converter: MP3, WAV, OGG and M4A: which audio format to use
+79. extract-audio-from-video: How to get the audio out of a video file
+80. create-zip: How to zip files, and when compressing actually helps
+81. nato-phonetic-alphabet: The NATO phonetic alphabet and how to spell things over the phone
 
 ## Blocked
 
@@ -164,3 +159,8 @@ Topics waiting on a tool fix. Don't take these until the fix lands.
 - 67-how-bmi-is-calculated.md (bmi-calculator), 24 December 2026
 - 68-cron-expression-explained.md (cron-explainer), 24 December 2026
 - 69-what-are-utm-parameters.md (utm-builder), 24 December 2026
+- 70-hidden-data-in-files-and-how-to-remove-it.md (hidden-data), 25 December 2026
+- 71-fill-in-pdf-form-without-printing.md (fill-pdf-form), 25 December 2026
+- 72-resize-photo-to-exact-pixels-without-stretching.md (resize-image), 25 December 2026
+- 73-png-vs-jpg-vs-webp-which-image-format.md (image-converter), 25 December 2026
+- 74-compress-images-for-website-without-quality-loss.md (compress-image), 25 December 2026
