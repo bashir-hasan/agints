@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.65.0 (2026-12-26)
+- "Talk to a stranger" is now called **Two Strangers**. The address stays /chat, so existing links and search rankings keep working. The page title is now "Two Strangers: free random chat to talk to a stranger" and the search description mentions random chat with strangers, text, voice calls and photos, in all 9 languages. The chat page heading reads "Two Strangers." with "Talk to a stranger" under it. The home card, phone menu, private-chat back links, share image and the Terms and Privacy headings use the new name. The brand name stays in English in every language.
+- The two chat guides now use the name Two Strangers.
+
 ## Guides (2026-12-26)
 - Two new blog guides for the chat: "How to talk to strangers online safely, without signing up" and "Free online chat rooms by topic: how they work, no signup needed".
 

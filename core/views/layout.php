@@ -76,7 +76,7 @@ if ($isTool) {
     <a href="<?= e(lurl('/tools')) ?>"<?= str_starts_with($GLOBALS['__path'] ?? '', '/tools') ? ' class="on" aria-current="page"' : '' ?>><?= e(t('Tools')) ?></a>
     <a href="/games"<?= $reqPath === '/games' ? ' class="on" aria-current="page"' : '' ?>><?= e(t('Games')) ?></a>
     <a href="/lab">Lab</a>
-    <a href="<?= e(lurl('/chat')) ?>" class="navchat<?= str_starts_with($GLOBALS['__path'] ?? '', '/chat') ? ' on' : '' ?>"<?= str_starts_with($GLOBALS['__path'] ?? '', '/chat') ? ' aria-current="page"' : '' ?>><span class="nc-dot" aria-hidden="true"></span><span class="nc-long"><?= e(t('Talk to a stranger')) ?></span><span class="nc-short"><?= e(t('Chat')) ?></span></a>
+    <a href="<?= e(lurl('/chat')) ?>" class="navchat<?= str_starts_with($GLOBALS['__path'] ?? '', '/chat') ? ' on' : '' ?>"<?= str_starts_with($GLOBALS['__path'] ?? '', '/chat') ? ' aria-current="page"' : '' ?>><span class="nc-dot" aria-hidden="true"></span><span class="nc-long">Two Strangers</span><span class="nc-short"><?= e(t('Chat')) ?></span></a>
     <a href="/blog"><?= e(t('Blog')) ?></a>
     <a href="/pricing"<?= $reqPath === '/pricing' ? ' class="on" aria-current="page"' : '' ?>><?= e(t('Pricing')) ?></a>
     <a href="/about"><?= e(t('About')) ?></a>

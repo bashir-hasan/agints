@@ -6,7 +6,8 @@
     <div class="chx-start" data-start>
       <svg class="chx-aggie" viewBox="-180 -180 360 340" aria-hidden="true"><g class="ca-wave"><path d="M110 20 L165 -40" stroke="#E0451D" stroke-width="22" stroke-linecap="round"/><circle cx="165" cy="-40" r="19" fill="#FFD3C2"/></g><circle r="135" fill="#FFF3EC"/><circle r="125" fill="#FF6A3D"/><g class="ca-blink"><ellipse cx="-46" cy="-28" rx="30" ry="35" fill="#fff"/><ellipse cx="46" cy="-28" rx="30" ry="35" fill="#fff"/><circle cx="-40" cy="-22" r="15" fill="#16151d"/><circle cx="52" cy="-22" r="15" fill="#16151d"/></g><ellipse cx="-86" cy="22" rx="20" ry="12" fill="#FFB3BE" opacity=".6"/><ellipse cx="86" cy="22" rx="20" ry="12" fill="#FFB3BE" opacity=".6"/><path d="M-34 18 Q0 66 34 18Z" fill="#5A0D14"/><g class="ca-bub"><rect x="70" y="-175" width="120" height="70" rx="26" fill="#fff" stroke="#16151d" stroke-width="6"/><circle cx="105" cy="-140" r="8" fill="#16151d"/><circle cx="130" cy="-140" r="8" fill="#16151d"/><circle cx="155" cy="-140" r="8" fill="#16151d"/></g></svg>
       <span class="chx-online"><span class="rt-dot on" aria-hidden="true"></span> <b data-online data-chat-online>–</b> <span>people chatting now</span></span>
-      <h1>Talk to a <em>stranger.</em></h1>
+      <h1>Two <em>Strangers.</em></h1>
+      <p class="small muted" style="margin:-6px 0 0">Talk to a stranger</p>
       <p class="muted chx-sub"><?= e(t('Text, voice calls, voice messages and photos with one random person anywhere in the world. No signup, any language. Everything goes straight between your browsers and is never saved.')) ?></p>
 
       <label class="cm-hp" aria-hidden="true">Website <input type="text" tabindex="-1" autocomplete="off" data-hp></label>
@@ -57,7 +58,7 @@
         <button type="button" class="chx-ic chx-back" data-back aria-label="<?= e(t('Leave the chat')) ?>">←</button>
         <span class="chx-st" data-dot aria-hidden="true"></span>
         <div class="chx-who"><b data-status>Looking for someone…</b><span class="small muted"><span class="chx-mode" data-mode></span> <span data-common></span></span></div>
-        <span class="chx-onl" title="<?= e(t('People in Talk to a stranger right now')) ?>"><span class="lv-dot" aria-hidden="true"></span><b data-chat-online>–</b> <span class="chx-onl-l"><?= e(t('online')) ?></span></span>
+        <span class="chx-onl" title="<?= e(t('People in Two Strangers right now')) ?>"><span class="lv-dot" aria-hidden="true"></span><b data-chat-online>–</b> <span class="chx-onl-l"><?= e(t('online')) ?></span></span>
         <button type="button" class="chx-ic chx-callbtn" data-callbtn hidden aria-label="<?= e(t('Start a voice call')) ?>" title="<?= e(t('Start a voice call')) ?>"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></button>
         <div class="chx-menu">
           <button type="button" class="chx-ic" data-menubtn aria-haspopup="true" aria-expanded="false" aria-label="Chat menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>

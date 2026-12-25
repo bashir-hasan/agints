@@ -30,7 +30,7 @@ function og_for_page(?string $title, string $desc, ?string $tool, string $path):
     elseif (str_starts_with($path, '/chat/r/')) { $kicker = 'Public chatroom'; $accent = 'green'; $foot = 'Free · no signup · adults only'; }
     elseif (str_starts_with($path, '/chat/rooms')) { $kicker = 'Public chatrooms'; $accent = 'green'; $foot = 'Free · no signup · adults only'; }
     elseif (str_starts_with($path, '/chat/')) { $t = 'Private chats and groups'; $desc = 'Make a group with an invite link or message people you know. Messages disappear after 24 hours.'; $kicker = 'Talk on Agints'; $accent = 'violet'; $foot = 'Only your nickname is shown'; }
-    elseif ($path === '/chat') { $t = 'Talk to a stranger'; $desc = 'One random person, anywhere in the world. Voice calls with a voice changer, topic rooms and interest matching.'; $kicker = 'Free anonymous chat'; $accent = 'green'; $foot = 'Browser to browser · never saved · 18+'; }
+    elseif ($path === '/chat') { $t = 'Two Strangers'; $desc = 'Talk to a stranger: one random person, anywhere in the world. Voice calls with a voice changer, topic rooms and interest matching.'; $kicker = 'Free anonymous chat'; $accent = 'green'; $foot = 'Browser to browser · never saved · 18+'; }
     elseif ($path === '/lab/aggie') { $t = 'Talk to Aggie'; $kicker = 'Agints Lab'; $accent = 'sun'; $foot = 'Your voice never leaves your device'; }
     elseif (str_starts_with($path, '/lab')) { $kicker = 'Agints Lab'; $accent = 'violet'; }
     elseif (str_starts_with($path, '/blog/')) { $kicker = 'Guide'; $accent = 'blue'; }

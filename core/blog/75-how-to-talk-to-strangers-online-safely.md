@@ -4,7 +4,7 @@ description: Random chat with strangers can be fun and harmless if you know the 
 date: 2026-12-26
 tool: chat
 ---
-> **Quick answer:** To talk to strangers online safely, use a random chat that needs no signup and hides contact details, never share your full name, phone number, address, social media or money, think twice before sending photos, and leave or report anyone who makes you uncomfortable. Agints' [Talk to a stranger](/chat) chat is for adults (18+), sends messages straight between the two browsers, and saves nothing.
+> **Quick answer:** To talk to strangers online safely, use a random chat that needs no signup and hides contact details, never share your full name, phone number, address, social media or money, think twice before sending photos, and leave or report anyone who makes you uncomfortable. Agints' random chat, [Two Strangers](/chat), is for adults (18+), sends messages straight between the two browsers, and saves nothing.
 
 Talking to someone you'll never meet can be oddly freeing. You can practise a language, kill time on a night shift, ask a question you'd never ask a friend, or just hear how someone on the other side of the world spends their Sunday. Random chat sites have been popular for years for exactly that reason.
 
@@ -14,7 +14,7 @@ They also have a reputation, and not without cause. The best-known one, Omegle, 
 
 A random chat pairs you with one other person who is also waiting. You chat until one of you leaves or presses **Next**, and then each of you is paired with someone new. There are no friend lists and no history, which is the appeal: every conversation starts fresh.
 
-On Agints, the pairing works like this:
+Agints' random chat is called **Two Strangers**, because that's exactly what each conversation is: two strangers and one chat. The pairing works like this:
 
 1. If you've added interests (up to 5, such as music, cricket or coding), it first looks for someone who shares one.
 2. After a few seconds, it looks for someone using the site in your language.

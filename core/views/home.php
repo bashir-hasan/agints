@@ -14,7 +14,7 @@ $favs = tools();
 <div class="hx-glow" aria-hidden="true"><i></i><i></i></div>
 <div class="wrap hx">
   <div class="hx-main">
-    <?php $NEWS = [['Talk to a stranger', 'one random person, browser to browser, nothing saved', lurl('/chat')], ['Talk to Aggie', 'say something, it repeats it in 14 funny voices', lurl('/lab/aggie')], ['Exchange rates', 'live Bitcoin, stablecoins and 160+ currencies', lurl('/rates')], ['Beam', 'send files from phone to PC, no upload', lurl('/beam')], ['Remove background', 'now with a before/after slider', lurl('/remove-background')]]; ?>
+    <?php $NEWS = [['Two Strangers', 'one random person, browser to browser, nothing saved', lurl('/chat')], ['Talk to Aggie', 'say something, it repeats it in 14 funny voices', lurl('/lab/aggie')], ['Exchange rates', 'live Bitcoin, stablecoins and 160+ currencies', lurl('/rates')], ['Beam', 'send files from phone to PC, no upload', lurl('/beam')], ['Remove background', 'now with a before/after slider', lurl('/remove-background')]]; ?>
     <a class="hx-pill hx-news" href="<?= e($NEWS[0][2]) ?>" data-news><span class="dot" aria-hidden="true"></span><span class="hx-newtag">New</span><span class="hx-roll"><?php foreach ($NEWS as $i => [$n, $d, $h]): ?><span class="hx-ni<?= $i ? '' : ' on' ?>" data-href="<?= e($h) ?>"<?= $i ? ' aria-hidden="true"' : '' ?>><b><?= e($n) ?></b><span class="hx-nd"><?= e($d) ?></span></span><?php endforeach; ?></span><span class="hx-arr" aria-hidden="true">→</span></a>
     <h1><?= $allN ?> free tools.<br><em>Nothing uploaded.</em></h1>
     <p class="hx-sub">PDF, photo, text, money and developer tools that run right in your browser. Your files never leave your device. No sign-up, no installs.</p>
@@ -71,7 +71,7 @@ $favs = tools();
     </a>
     <a class="hx-card chat" href="<?= e(lurl('/chat')) ?>">
       <span class="hx-viz hx-chatv" aria-hidden="true"><span class="hxv-b t">Hi! 👋</span><span class="hxv-b m">Hello 🌍</span><span class="hxv-dots"><i></i><i></i><i></i></span><span class="hxv-new">New</span></span>
-      <span class="hx-t"><b>Talk to a stranger</b><span>Random chat, browser to browser</span></span>
+      <span class="hx-t"><b>Two Strangers</b><span>Random chat, browser to browser</span></span>
     </a>
   </div>
 </div>
@@ -117,7 +117,7 @@ $favs = tools();
   <a class="hxc reveal" href="<?= e(lurl('/chat')) ?>" data-hxc>
     <div class="hxc-copy">
       <span class="hxc-pill"><span class="rt-dot on" aria-hidden="true"></span> <span>New</span><span data-chat-online-wrap<?= $chatOnline > 0 ? '' : ' hidden' ?>> · <b data-chat-online><?= $chatOnline ?></b> <span>online now</span></span></span>
-      <h2>Talk to a <em>stranger.</em></h2>
+      <h2>Two <em>Strangers.</em></h2>
       <p>One random person, anywhere in the world. Messages go straight from your browser to theirs and are never saved.</p>
       <ul class="hxc-feats">
         <li><span aria-hidden="true">⚡</span> <span>Browser to browser</span></li>

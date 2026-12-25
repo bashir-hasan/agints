@@ -2,7 +2,7 @@
 <section class="page chx pch" data-pchome data-csrf="<?= e(csrf()) ?>" data-hasprofile="<?= $profile ? '1' : '0' ?>">
 <div class="wrap">
   <header class="crm-head">
-    <a class="crm-back" href="<?= e(lurl('/chat')) ?>">← <?= e(t('Talk to a stranger')) ?></a>
+    <a class="crm-back" href="<?= e(lurl('/chat')) ?>">← Two Strangers</a>
     <h1><?= e(t('Your chats')) ?></h1>
     <p class="muted"><?= e(t('Private groups and messages with people you choose. Only your chat nickname is shown, and messages disappear after 24 hours.')) ?></p>
   </header>

@@ -38,7 +38,7 @@ $g = $group ?? null; $p = $person ?? null;
       <button type="button" class="btn coral chx-go" data-gatego><span><?= e($mode === 'join' ? t('Join the group') : t('Send a message')) ?></span> <span aria-hidden="true">→</span></button>
       <p class="chx-note" data-note role="status"></p>
     <?php endif; ?>
-    <a class="crm-back" href="<?= e(lurl('/chat')) ?>">← <?= e(t('Talk to a stranger')) ?></a>
+    <a class="crm-back" href="<?= e(lurl('/chat')) ?>">← Two Strangers</a>
   </div>
 </div>
 </section>

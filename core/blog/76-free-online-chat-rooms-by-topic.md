@@ -12,7 +12,7 @@ Before group chats lived inside messaging apps, the internet's social life happe
 
 Agints has two kinds of public chat, and they suit different moods:
 
-| | Public chatroom | Talk to a stranger |
+| | Public chatroom | Two Strangers (one-to-one) |
 |---|---|---|
 | Who you talk to | Everyone in the room at once | One random person |
 | How you start | Pick a topic and a nickname | Press Start; optional interests |
@@ -20,7 +20,7 @@ Agints has two kinds of public chat, and they suit different moods:
 | Where messages go | Through our server, deleted after 10 minutes | Straight between the two browsers, never saved |
 | Best for | Joining a conversation about something you like | A longer, personal conversation |
 
-If you want to talk about a shared interest with whoever's around, a room is easier: there's no awkward opening line, because the conversation is already going. If you'd rather have one person's full attention, [Talk to a stranger](/chat) pairs you with someone at random, and our guide on [talking to strangers online safely](/blog/how-to-talk-to-strangers-online-safely) covers how that works.
+If you want to talk about a shared interest with whoever's around, a room is easier: there's no awkward opening line, because the conversation is already going. If you'd rather have one person's full attention, [Two Strangers](/chat) pairs you with someone at random, and our guide on [talking to strangers online safely](/blog/how-to-talk-to-strangers-online-safely) covers how that works.
 
 ## The rooms
 
