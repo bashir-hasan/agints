@@ -166,3 +166,5 @@ Topics waiting on a tool fix. Don't take these until the fix lands.
 - 74-compress-images-for-website-without-quality-loss.md (compress-image), 25 December 2026
 - 75-how-to-talk-to-strangers-online-safely.md (chat), 26 December 2026
 - 76-free-online-chat-rooms-by-topic.md (chat-rooms), 26 December 2026
+- 77-chat-with-strangers-in-bangladesh.md (chat, second guide for this tool, asked for by the owner), 26 December 2026
+- 78-what-happened-to-omegle-and-alternatives.md (chat, third guide for this tool, asked for by the owner), 26 December 2026

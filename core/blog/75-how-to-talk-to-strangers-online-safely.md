@@ -1,5 +1,5 @@
 ---
-title: How to talk to strangers online safely, without signing up
+title: "Two Strangers: how to talk to strangers online safely, without signing up"
 description: Random chat with strangers can be fun and harmless if you know the risks. How it works, what a stranger can see about you, and simple rules that keep you safe.
 date: 2026-12-26
 tool: chat

@@ -1,6 +1,6 @@
 ---
 title: "Free online chat rooms by topic: how they work, no signup needed"
-description: Online chat rooms still exist. How public rooms differ from one-to-one chat, how to pick a nickname and room, and rules that keep a room friendly.
+description: Free public chat rooms by topic, no signup. How rooms differ from Two Strangers one-to-one chat, choosing a nickname, and the rules that keep rooms friendly.
 date: 2026-12-26
 tool: chat-rooms
 ---
