@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2026-12-26)
+- Five new blog guides: "KB vs KiB, GB vs GiB: why a 1 TB drive shows about 931 GB", "How to calculate ROI, and why annualised ROI matters", "What CAGR is and how to calculate compound annual growth", "How to work out your freelance hourly rate from the income you want" and "How overtime pay is calculated: time and a half and double time".
+
 ## 3.67.0 (2026-12-26)
 - Blog pictures. Every guide now has a featured picture (1200×630): its title, Agints branding and a screenshot of its tool. It shows at the top of the guide and beside each guide on the blog list (above it on phones), and it's used for link previews: og:image (JPEG, so every app can show it) with og:image:alt and twitter:image:alt, and as the ImageObject in the guide's BlogPosting data.
 - Each guide also has a screenshot of its tool, placed automatically before the middle section (never in the FAQ). It links to the tool and has a caption.
