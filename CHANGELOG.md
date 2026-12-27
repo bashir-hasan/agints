@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2026-12-27)
+- Five new blog guides: "How to work out a pay rise as a percentage", "How inflation shrinks the value of money over time", "Simple interest vs compound interest, with worked examples", "How much to save each month to reach a savings goal" and "How fixed deposit interest is worked out (monthly, quarterly or yearly)".
+
 ## Guides (2026-12-26)
 - Five new blog guides: "KB vs KiB, GB vs GiB: why a 1 TB drive shows about 931 GB", "How to calculate ROI, and why annualised ROI matters", "What CAGR is and how to calculate compound annual growth", "How to work out your freelance hourly rate from the income you want" and "How overtime pay is calculated: time and a half and double time".
 
