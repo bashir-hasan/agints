@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2026-12-28)
+- Five new blog guides: "How recurring deposit (DPS) maturity is calculated", "Straight-line vs reducing-balance depreciation explained", "How to compare unit prices to find the cheapest pack", "How to charge interest on a late invoice" and "How to calculate customer lifetime value and the LTV to CAC ratio".
+
 ## Guides (2026-12-27)
 - Five new blog guides: "How to work out a pay rise as a percentage", "How inflation shrinks the value of money over time", "Simple interest vs compound interest, with worked examples", "How much to save each month to reach a savings goal" and "How fixed deposit interest is worked out (monthly, quarterly or yearly)".
 
