@@ -32,7 +32,7 @@ if ($isTool) {
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Agints">
 <link rel="canonical" href="<?= e($canonical) ?>">
-<?php if (page_translated() && !$englishOnly): foreach (langs() as $lc => $_l): ?><link rel="alternate" hreflang="<?= e($lc) ?>" href="<?= e(url(lang_url($lc))) ?>">
+<?php if (page_translated() && !$englishOnly && empty($noAlternates)): foreach (search_langs($GLOBALS['__path'] ?? '/') as $lc): ?><link rel="alternate" hreflang="<?= e($lc) ?>" href="<?= e(url(lang_url($lc))) ?>">
 <?php endforeach; ?><link rel="alternate" hreflang="x-default" href="<?= e(url(lang_url('en'))) ?>">
 <?php endif; ?>
 <link rel="alternate" type="application/rss+xml" title="Agints blog" href="/blog/feed.xml">

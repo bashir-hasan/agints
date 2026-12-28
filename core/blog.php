@@ -248,8 +248,10 @@ function sitemap_xml(): void
     $kmod = gmdate('Y-m-d', (int)@filemtime(APP . '/kit.php') ?: time());
     $kpaths = array_merge(['/tools'], array_map(fn($c) => '/tools/c/' . $c, array_keys(array_filter(kit_by_cat()))), array_map(fn($k) => '/tools/' . $k, array_keys(kit_tools())));
     foreach ($kpaths as $kp) {
-        $alt = ''; foreach (array_keys(langs()) as $l) $alt .= '<xhtml:link rel="alternate" hreflang="' . $l . '" href="' . e(url(lang_url($l, $kp))) . '"/>';
-        foreach (array_keys(langs()) as $l) echo '<url><loc>' . e(url(lang_url($l, $kp))) . '</loc><lastmod>' . $kmod . '</lastmod><priority>' . ($kp === '/tools' ? '0.8' : '0.6') . '</priority>' . $alt . '</url>';
+        if (isset(KIT_SAME_AS[substr($kp, 7)])) continue; // listed under its main tool
+        $sl = search_langs($kp);
+        $alt = ''; foreach ($sl as $l) $alt .= '<xhtml:link rel="alternate" hreflang="' . $l . '" href="' . e(url(lang_url($l, $kp))) . '"/>';
+        foreach ($sl as $l) echo '<url><loc>' . e(url(lang_url($l, $kp))) . '</loc><lastmod>' . $kmod . '</lastmod><priority>' . ($kp === '/tools' ? '0.8' : '0.6') . '</priority>' . $alt . '</url>';
     }
     echo '</urlset>';
 }

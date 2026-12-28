@@ -49,6 +49,16 @@ function kit_aliases(): array
 
 function kit_valid(string $slug): bool { return isset(kit_tools()[$slug]); }
 
+/* What search engines should list. Visitors can use every page either way.
+   KIT_HIDDEN_LANGS: languages whose /tools/... pages are kept out of search for now (almost never shown there; see CHANGELOG 3.68.1).
+   KIT_SAME_AS: tools that only preset one option of a bigger tool; that tool is the page to list. */
+const KIT_HIDDEN_LANGS = ['hi'];
+const KIT_SAME_AS = ['uppercase' => 'case-converter', 'lowercase' => 'case-converter', 'title-case' => 'case-converter', 'sentence-case' => 'case-converter', 'camel-case' => 'case-converter', 'pascal-case' => 'case-converter',
+    'snake-case' => 'case-converter', 'kebab-case' => 'case-converter', 'constant-case' => 'case-converter', 'dot-case' => 'case-converter', 'path-case' => 'case-converter'];
+function kit_hidden(string $lang, string $path): bool { return in_array($lang, KIT_HIDDEN_LANGS, true) && str_starts_with($path, '/tools/'); }
+/* The languages of a page that search engines may list (for hreflang and the sitemap). */
+function search_langs(string $path): array { return array_values(array_filter(array_keys(langs()), fn($l) => !kit_hidden($l, $path))); }
+
 function kit_by_cat(): array
 {
     $by = [];
@@ -73,7 +83,8 @@ function page_kit_index(?string $cat = null): void
     if ($cat !== null && !isset($cats[$cat])) abort(404);
     $title = $cat ? t('{cat} tools', ['cat' => t($cats[$cat][0])]) : t('All tools');
     $count = count(kit_tools()) + count(tools());
-    render('kit_index', ['title' => $title, 'desc' => $cat ? t($cats[$cat][2]) . ' ' . t('Free, private, no upload.') : t('{n} free tools that run in your browser. Nothing is uploaded.', ['n' => $count]),
+    $hidden = kit_hidden(lang(), $cat ? '/tools/c/' . $cat : '/tools');
+    render('kit_index', ['robots' => $hidden ? 'noindex, follow' : null, 'noAlternates' => $hidden, 'title' => $title, 'desc' => $cat ? t($cats[$cat][2]) . ' ' . t('Free, private, no upload.') : t('{n} free tools that run in your browser. Nothing is uploaded.', ['n' => $count]),
         'cat' => $cat, 'cats' => $cats, 'byCat' => kit_by_cat(), 'count' => $count, 'scripts' => [['/assets/js/kit/index.js', true]]]);
 }
 
@@ -89,7 +100,9 @@ function page_kit_tool(string $slug): void
     // Show the closest neighbours: tools whose slug shares a word, then the rest of the category.
     $words = explode('-', $slug);
     usort($related, fn($a, $b) => count(array_intersect(explode('-', $b), $words)) <=> count(array_intersect(explode('-', $a), $words)));
-    render('kit_tool', ['title' => t($name), 'desc' => t($blurb) . ' ' . t('Free, private, no upload.'), 'kslug' => $slug, 'name' => $name, 'blurb' => $blurb,
+    $main = KIT_SAME_AS[$slug] ?? null; $hidden = kit_hidden(lang(), '/tools/' . $slug);
+    render('kit_tool', ['robots' => $hidden ? 'noindex, follow' : null, 'canonical' => $main && !$hidden ? url(lurl('/tools/' . $main)) : null, 'noAlternates' => $hidden || $main,
+        'seoTitle' => $slug === 'case-converter' && lang() === 'en' ? 'Case Converter: UPPERCASE, lowercase, Title, camelCase' : null, 'title' => t($name), 'desc' => t($blurb) . ' ' . t('Free, private, no upload.'), 'kslug' => $slug, 'name' => $name, 'blurb' => $blurb,
         'kind' => $kind, 'cfg' => $cfg, 'cat' => $cat, 'related' => array_slice($related, 0, 8),
         'scripts' => [['/assets/js/kit/engine.js', true]]]);
 }

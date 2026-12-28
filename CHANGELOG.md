@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.68.1 (2026-12-29)
+- Search: the Hindi pages of the small tools are kept out of search engines for now, because Google almost never showed them. They work as before for visitors, and the main tools, the tools list and the rest of the Hindi site stay in search.
+- Search: the 11 single-style text case tools (uppercase, lowercase, camelCase and so on) now name Case converter as their main page. They still work as before.
+- The sitemap leaves out both groups, so Google can spend its visits on the other pages.
+
 ## 3.68.0 (2026-12-29)
 - Search: all 30 main tools have clearer page titles in English, for example "Compress PDF to 500 KB, 1 MB or 2 MB Free". The names inside the site stay the same.
 - Every main tool page now has a short "How to" guide: the steps, how to choose between options, and what the tool can't do. English for now.
