@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.69.0 (2026-12-29)
+- Home page: next to "online now" there is now "visitors in 24 hours", the number of different browsers seen in the last 24 hours. It uses the same private counter: bots and people who said no to counting are left out, and nothing new is stored.
+
 ## 3.68.1 (2026-12-29)
 - Search: the Hindi pages of the small tools are kept out of search engines for now, because Google almost never showed them. They work as before for visitors, and the main tools, the tools list and the rest of the Hindi site stay in search.
 - Search: the 11 single-style text case tools (uppercase, lowercase, camelCase and so on) now name Case converter as their main page. They still work as before.

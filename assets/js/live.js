@@ -16,6 +16,7 @@
   function show(j) {
     if (!j || j.off) return;
     document.querySelectorAll('[data-live-online]').forEach(function (el) { var v = nf.format(j.online); if (el.textContent !== v) { el.textContent = v; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } });
+    if (j.day != null) document.querySelectorAll('[data-live-day]').forEach(function (el) { el.textContent = nf.format(j.day); });
     document.querySelectorAll('[data-live-total]').forEach(function (el) { el.textContent = nf.format(j.total); });
     if (j.chat != null) {
       document.querySelectorAll('[data-chat-online]').forEach(function (el) { var v = nf.format(j.chat); if (el.textContent !== v) { el.textContent = v; el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } });

@@ -5,7 +5,7 @@
      seconds, and again every minute while it stays open. Crawlers, link previews and headless browsers
      are left out (by user agent on the server and by navigator.webdriver in the page).
    - Each browser keeps a random ID in its own storage. We store only a salted hash of it, never an IP address.
-   - "Online now" = browsers that pinged in the last 2 minutes. "Visitors" = different browsers since the counter started.
+   - "Online now" = browsers that pinged in the last 2 minutes. "In 24 hours" = different browsers seen in the last 24 hours. "Visitors" = different browsers since the counter started.
    ===================================================================================================== */
 
 const LIVE_WINDOW = 120;
@@ -22,9 +22,10 @@ function live_counts(): array
     static $c = null; if ($c !== null) return $c;
     try {
         $online = (int)val('SELECT COUNT(*) FROM site_visitors WHERE last_seen > UTC_TIMESTAMP() - INTERVAL ' . LIVE_WINDOW . ' SECOND');
+        $day = (int)val('SELECT COUNT(*) FROM site_visitors WHERE last_seen > UTC_TIMESTAMP() - INTERVAL 24 HOUR');
         $total = (int)val("SELECT v FROM settings WHERE k = 'visitors_total'");
-    } catch (Throwable $e) { $online = 0; $total = 0; }
-    $online = max(1, $online); return $c = ['online' => $online, 'total' => max($total, $online)];
+    } catch (Throwable $e) { $online = 0; $day = 0; $total = 0; }
+    $online = max(1, $online); return $c = ['online' => $online, 'day' => max($day, $online), 'total' => max($total, $online)];
 }
 
 /* POST /api/live  {id, count}  → {online, total} */
