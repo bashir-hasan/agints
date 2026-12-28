@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.68.0 (2026-12-29)
+- Search: all 30 main tools have clearer page titles in English, for example "Compress PDF to 500 KB, 1 MB or 2 MB Free". The names inside the site stay the same.
+- Every main tool page now has a short "How to" guide: the steps, how to choose between options, and what the tool can't do. English for now.
+- "More tools" at the bottom of a tool page shows related tools instead of the same four everywhere.
+- Language home pages have one address each: /es/ now redirects to /es, and all language links use it. The blog no longer lists translated versions, because its posts are in English.
+
 ## Guides (2026-12-28)
 - Five new blog guides: "How recurring deposit (DPS) maturity is calculated", "Straight-line vs reducing-balance depreciation explained", "How to compare unit prices to find the cheapest pack", "How to charge interest on a late invoice" and "How to calculate customer lifetime value and the LTV to CAC ratio".
 

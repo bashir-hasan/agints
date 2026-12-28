@@ -6,6 +6,7 @@ $tip = t($TIPS[$slug] ?? 'Your file never leaves this device. Turn on airplane m
 $NEXT = ['compress-pdf' => ['sign-pdf', 'organize-pdf'], 'sign-pdf' => ['compress-pdf', 'protect-pdf'], 'remove-background' => ['passport-photo', 'compress-image'], 'passport-photo' => ['remove-background', 'compress-image'], 'pdf-to-word' => ['compress-pdf', 'ocr'], 'jpg-to-pdf' => ['compress-pdf', 'sign-pdf']];
 $next = array_map(fn($n) => [tool_url($n), t(tools()[$n][0])], array_filter($NEXT[$slug] ?? [], fn($n) => isset(tools()[$n]))); ?>
 <div class="wrap"><?php include APP . '/views/tools/_aggie.php'; $shareUrl = url(lurl(tool_url($slug))); $shareTitle = t($tname) . ' · Agints'; include APP . '/views/_share.php'; ?></div>
+<?php include APP . '/views/tools/_guide.php'; ?>
 <section class="wrap tool-faq section">
   <div>
     <h2>Questions about <?= e($tname) ?></h2>
@@ -26,7 +27,10 @@ $next = array_map(fn($n) => [tool_url($n), t(tools()[$n][0])], array_filter($NEX
 <section class="wrap" style="padding-bottom:60px">
   <h2 style="font-size:1.4rem">More tools</h2>
   <div class="tgrid">
-    <?php $more = array_slice(array_filter(tools(), fn($k) => $k !== $slug, ARRAY_FILTER_USE_KEY), 0, 4, true); foreach ($more as $ms => $mt): ?>
+    <?php // Related first: the next tools in the same group, going round, so every tool is linked from its neighbours.
+    $grp = array_values(array_filter(array_keys(tools()), fn($k) => tool_meta($k)[0] === tool_meta($slug)[0])); $at = (int)array_search($slug, $grp, true);
+    $order = array_diff(array_unique(array_merge(array_slice($grp, $at + 1), array_slice($grp, 0, $at), array_keys(tools()))), [$slug]);
+    $more = []; foreach (array_slice($order, 0, 4) as $k) $more[$k] = tools()[$k]; foreach ($more as $ms => $mt): ?>
     <a class="tcard lift" href="<?= e(tool_url($ms)) ?>"><span class="ti t6"><?= tool_icon($ms) ?></span><span class="tn" style="font-size:1.1rem"><?= e($mt[0]) ?></span><span class="tg"><?= e($mt[5]) ?> →</span></a>
     <?php endforeach; ?>
   </div>

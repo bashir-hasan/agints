@@ -2768,3 +2768,13 @@ html.navc .top .nav.lq>a:not(.btn):not(.navdemo):hover,html.navc .top .nav.lq>a.
   .chx-human{width:300px;max-width:none;margin-inline:min(0px,calc((100% - 300px)/2));align-self:center}
 }
 @media (max-width:349px){.chx-human{width:150px;margin-inline:auto}}
+
+/* 3.68 "How to" guide under each main tool */
+.tool-guide{padding-top:26px;padding-bottom:8px}
+.tool-guide h2{font-size:1.6rem;margin:0 0 14px}
+.tool-guide ol{margin:0 0 22px;padding-inline-start:1.4em;max-width:70ch;display:grid;gap:8px;line-height:1.6}
+.tool-guide ol li::marker{color:var(--coral);font-weight:800}
+.tool-notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 34px}
+.tool-notes h3{font-size:1.05rem;margin:0 0 6px}
+.tool-notes p{margin:0;color:var(--muted);line-height:1.65}
+.tool-notes a{color:inherit;text-decoration:underline}

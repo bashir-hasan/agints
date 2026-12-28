@@ -102,7 +102,7 @@ function tr_link(string $url, string $l): string
     if (preg_match('#^/(' . implode('|', array_keys(langs())) . ')(/|$)#', $url)) return $url;
     $path = parse_url($url, PHP_URL_PATH) ?? '/';
     if (preg_match(TR_NOPREFIX, $path)) return $url;
-    return '/' . $l . $url;
+    return '/' . $l . ($url === '/' ? '' : $url);
 }
 
 /* Rewrite one start tag: translatable attributes and internal links. */

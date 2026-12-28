@@ -155,7 +155,7 @@ function page_tool(string $slug): void
     [$name, $industry, $icon, , $blurb, , $scripts] = $all[$slug];
     $GLOBALS['__tool'] = '/' . $slug;
     stat_hit($slug);
-    render('tools/' . $slug, ['title' => $name, 'desc' => $blurb, 'industry' => $industry, 'icon' => $icon, 'slug' => $slug, 'scripts' => $scripts]);
+    render('tools/' . $slug, ['title' => $name, 'seoTitle' => lang() === 'en' ? (tool_guide($slug)[0] ?? null) : null, 'desc' => $blurb, 'industry' => $industry, 'icon' => $icon, 'slug' => $slug, 'scripts' => $scripts]);
 }
 
 /* A finished task: the browser sends only the tool's name. */

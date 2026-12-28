@@ -19,7 +19,7 @@
     const lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0];
     return lead + out + trail;
   };
-  const fixLink = (a) => { const h = a.getAttribute('href'); if (h && h[0] === '/' && h[1] !== '/' && !LANGS.test(h) && !NOPREFIX.test(h)) a.setAttribute('href', '/' + L + h); };
+  const fixLink = (a) => { const h = a.getAttribute('href'); if (h && h[0] === '/' && h[1] !== '/' && !LANGS.test(h) && !NOPREFIX.test(h)) a.setAttribute('href', '/' + L + (h === '/' ? '' : h)); };
   function walk(root) {
     if (root.nodeType === 3) { const p = root.parentElement; if (p && !p.closest(SKIP)) { const v = tr(root.nodeValue); if (v != null) root.nodeValue = v; } return; }
     if (root.nodeType !== 1 || root.closest(SKIP)) return;

@@ -1,7 +1,7 @@
 <?php
 $f = flash(); $desc = $desc ?? 'Free everyday tools that never upload your files: sign, compress and redact PDFs, make a CV or invoice, clean photo location data, convert HEIC and more. Everything runs on your device.';
 $reqPath = '/' . trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
-$englishOnly = preg_match('#^/(blog/|changelog)#', $GLOBALS['__path'] ?? '');
+$englishOnly = preg_match('#^/(blog(/|$)|changelog)#', $GLOBALS['__path'] ?? '');
 $canonical = $canonical ?? url($englishOnly ? $GLOBALS['__path'] : ($reqPath === '/' ? '/' : $reqPath));
 $isTool = $__tool !== null; if ($isTool) $slug = $__tool;
 $ld = $jsonld ?? [];
@@ -21,7 +21,7 @@ if ($isTool) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title><?= e($title ? $title . ' · Agints' : 'Agints: free PDF and photo tools that never upload your files') ?></title>
+<title><?= e($title ? ($seoTitle ?? $title) . ' · Agints' : 'Agints: free PDF and photo tools that never upload your files') ?></title>
 <meta name="description" content="<?= e($desc) ?>">
 <?php if (!empty($robots)): ?><meta name="robots" content="<?= e($robots) ?>"><?php endif; ?>
 <meta name="theme-color" content="#0f0e15">
@@ -39,7 +39,7 @@ if ($isTool) {
 <meta property="og:site_name" content="Agints">
 <meta property="og:type" content="<?= e($ogType ?? 'website') ?>">
 <meta property="og:url" content="<?= e($canonical) ?>">
-<meta property="og:title" content="<?= e($title ?? 'Agints: everyday tools that never upload your files') ?>">
+<meta property="og:title" content="<?= e($seoTitle ?? $title ?? 'Agints: everyday tools that never upload your files') ?>">
 <meta property="og:description" content="<?= e($desc) ?>">
 <?php $ogImg = !empty($ogImage) ? $ogImage : og_url(og_for_page($title ?? null, $desc, $__tool, $GLOBALS['__path'] ?? $reqPath)); ?>
 <meta property="og:image" content="<?= e($ogImg) ?>">
@@ -50,7 +50,7 @@ if ($isTool) {
 <?php endif; ?>
 <meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="<?= e($title ?? 'Agints: everyday tools that never upload your files') ?>">
+<meta name="twitter:title" content="<?= e($seoTitle ?? $title ?? 'Agints: everyday tools that never upload your files') ?>">
 <meta name="twitter:description" content="<?= e($desc) ?>">
 <meta name="twitter:image" content="<?= e($ogImg) ?>">
 <?php foreach ($ld as $block): ?><script type="application/ld+json"><?= json_encode($block, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>

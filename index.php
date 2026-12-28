@@ -4,12 +4,15 @@ require __DIR__ . '/core/bootstrap.php';
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if ($method === 'HEAD') $method = 'GET'; // link previews (LinkedIn, Slack) check pages with HEAD first; PHP sends headers only
-$path = '/' . trim(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/');
+$rawPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$path = '/' . trim($rawPath, '/');
 // Language prefix: /es/pricing is the Spanish page of /pricing. The page is built in English and translated on the way out.
 if (preg_match('#^/(' . implode('|', array_keys(array_diff_key(langs(), ['en' => 1]))) . ')(/.*)?$#', $path, $lm)) {
     $rest = ($lm[2] ?? '') === '' ? '/' : $lm[2];
     // Machine files and payment/admin addresses exist only once, without a prefix.
     if (preg_match(TR_NOPREFIX, $rest)) { header('Location: ' . $rest, true, 302); exit; }
+    // One address per page: /es/ is /es (the canonical, the language links and the sitemap all use /es).
+    if ($method === 'GET' && $rawPath === '/' . $lm[1] . '/') { $qs = (string)($_SERVER['QUERY_STRING'] ?? ''); header('Location: /' . $lm[1] . ($qs !== '' ? '?' . $qs : ''), true, 301); exit; }
     set_lang($lm[1]);
     $path = $rest;
 }

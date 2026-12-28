@@ -24,12 +24,12 @@ function t(string $en, array $vars = []): string
     return $s;
 }
 /* A link in the current language. */
-function lurl(string $path): string { return lang() === 'en' ? $path : '/' . lang() . ($path === '/' ? '/' : $path); }
+function lurl(string $path): string { return lang() === 'en' ? $path : '/' . lang() . ($path === '/' ? '' : $path); }
 /* The same page in another language. */
 function lang_url(string $l, ?string $path = null): string
 {
     $path ??= $GLOBALS['__path'] ?? '/';
-    return $l === 'en' ? $path : '/' . $l . ($path === '/' ? '/' : $path);
+    return $l === 'en' ? $path : '/' . $l . ($path === '/' ? '' : $path);
 }
 /* Pages that exist in every language (hreflang alternates are printed only for these). */
 function page_translated(): bool { return !empty($GLOBALS['__translated']) || !preg_match('#^/(admin|account|setup|checkout|embed|login|signup|forgot|reset|verify|demo)#', $GLOBALS['__path'] ?? '/'); }
