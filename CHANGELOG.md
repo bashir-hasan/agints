@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2026-12-29)
+- Five new blog guides: "How to tell if an A/B test result is significant or just chance", "What Net Promoter Score is and how to calculate it", "CPM, CPC and CTR explained, with the formulas", "How to calculate conversion rate and what changes it" and "How social media engagement rate is calculated".
+
 ## 3.69.0 (2026-12-29)
 - Home page: next to "online now" there is now "visitors in 24 hours", the number of different browsers seen in the last 24 hours. It uses the same private counter: bots and people who said no to counting are left out, and nothing new is stored.
 
