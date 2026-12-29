@@ -30,7 +30,7 @@ function camera(opts = {}) {
   const api = { video, get facing() { return facing; }, ready: false, onStart: null };
   async function open() {
     stopStreams(); msg('');
-    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: opts.width || 1280 }, height: { ideal: opts.height || 720 } }, audio: false }); }
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: Object.assign({ facingMode: facing, width: { ideal: opts.width || 1280 }, height: { ideal: opts.height || 720 } }, opts.frameRate ? { frameRate: { ideal: opts.frameRate } } : {}), audio: false }); }
     catch (e) { msg(e && e.name === 'NotAllowedError' ? str('camBlocked') : str('noCam')); startBox.hidden = false; return; }
     video.srcObject = stream; await video.play().catch(() => {});
     await new Promise((r) => { if (video.readyState >= 2 && video.videoWidth) r(); else video.addEventListener('loadeddata', r, { once: true }); });

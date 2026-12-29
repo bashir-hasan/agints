@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.70.0 (2026-12-30)
+- Air drawing has a new engine. Draw with one finger, all ten fingers, a fist (thick line) or a flat hand (wide line), with both hands at once. It follows your hand shape by itself, or keep to one style with the new "Draw with" buttons.
+- Faster: hand tracking runs in the background and always takes the newest camera picture, the camera is asked for 60 pictures a second, and the page times the graphics chip against the processor and uses the quicker one.
+- Fewer breaks: a line survives short losses of the hand (up to 0.4 seconds), one bad reading is ignored, and two hands no longer get mixed up.
+- Clearer: steadier points, fast strokes drawn as curves, and a picture up to 1920 pixels wide.
+- On touch screens several fingers can draw at the same time, and Undo removes everything drawn in one go.
+
 ## Guides (2026-12-29)
 - Five new blog guides: "How to tell if an A/B test result is significant or just chance", "What Net Promoter Score is and how to calculate it", "CPM, CPC and CTR explained, with the formulas", "How to calculate conversion rate and what changes it" and "How social media engagement rate is calculated".
 
