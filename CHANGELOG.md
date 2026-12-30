@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2026-12-30)
+- Five new blog guides: "How to calculate zakat on savings, gold and business stock", "How to work out the fuel cost of a trip", "Celsius to Fahrenheit: the formula and a quick mental shortcut", "Cups to grams: converting recipe measurements" and "ISO week numbers explained: what week is it?".
+
 ## 3.70.0 (2026-12-30)
 - Air drawing has a new engine. Draw with one finger, all ten fingers, a fist (thick line) or a flat hand (wide line), with both hands at once. It follows your hand shape by itself, or keep to one style with the new "Draw with" buttons.
 - Faster: hand tracking runs in the background and always takes the newest camera picture, the camera is asked for 60 pictures a second, and the page times the graphics chip against the processor and uses the quicker one.
