@@ -2779,15 +2779,39 @@ html.navc .top .nav.lq>a:not(.btn):not(.navdemo):hover,html.navc .top .nav.lq>a.
 .tool-notes p{margin:0;color:var(--muted);line-height:1.65}
 .tool-notes a{color:inherit;text-decoration:underline}
 
-/* 3.71 Support Agints: header link on the home page, a band lower down. navd = hide Live demo (it is in the footer too), navh = only the cup, when the menu is too long. */
-.top .nav a.navsup{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:700;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--coral);border-radius:99px}
-html.navd:not(.navc) .top .navsup~.navdemo{display:none}
-html.navh:not(.navc) .top .navsup .ns-t{display:none}
 .supband{display:flex;align-items:center;gap:22px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:26px 30px}
-.supband>div:nth-child(2){flex:1 1 320px;min-width:0}
+.supband>div:first-child{flex:1 1 320px;min-width:0}
 .supband h2{margin:0 0 6px;font-size:1.6rem}
 .supband p{margin:0;color:var(--muted);line-height:1.6;max-width:62ch}
-.sup-cup{font-size:44px;line-height:1}
 .sup-go{display:grid;gap:7px;justify-items:center;text-align:center}
 @media (max-width:640px){.supband{padding:22px}.sup-go{width:100%}.sup-go .btn{width:100%;justify-content:center}}
-.top .navsup+.navdemo{margin-inline-start:5px}
+
+/* 3.71 Support Agints: a button in the first section of the home page and a band lower down.
+   The support button: two lines, warm gradient, the same in light and dark mode */
+.supbtn{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;text-decoration:none;color:#1b1206!important;background:linear-gradient(100deg,#ffd84a,#ffab3d 55%,#ff8559)!important;border-radius:14px;padding:5px 13px 5px 9px;box-shadow:0 0 0 1px rgba(27,18,6,.14),0 5px 16px -4px rgba(255,130,50,.6);overflow:hidden;transition:transform .2s,box-shadow .2s}
+.supbtn:hover{transform:translateY(-1px);box-shadow:0 0 0 1px rgba(27,18,6,.2),0 9px 24px -4px rgba(255,130,50,.8)}
+.supbtn .ns-t{display:grid;font-family:Inter,system-ui,sans-serif;line-height:1.16;text-align:start}
+.supbtn .ns-t b{font-size:.92rem;font-weight:800}
+.supbtn .ns-t span{font-size:.72rem;font-weight:600}
+.sup-ic{width:27px;height:27px;flex:none;overflow:visible}
+.supbtn.big{padding:12px 24px 12px 18px;border-radius:20px;gap:14px}
+.supbtn.big .sup-ic{width:42px;height:42px}
+.supbtn.big .ns-t b{font:800 1.3rem/1.15 Bricolage,Inter,sans-serif}
+.supbtn.big .ns-t span{font-size:.92rem}
+.sup-steam path{animation:supsteam 2.6s ease-in-out infinite}
+.sup-steam path:nth-child(2){animation-delay:.4s}.sup-steam path:nth-child(3){animation-delay:.8s}
+.supbtn::after{content:"";position:absolute;inset:0 auto 0 -60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-18deg);animation:supshine 7s ease-in-out infinite;pointer-events:none}
+@keyframes supsteam{0%,100%{opacity:.25;transform:translateY(1.5px)}50%{opacity:1;transform:translateY(-1px)}}
+@keyframes supshine{0%,78%{left:-60%}100%{left:130%}}
+@media (max-width:640px){.supbtn.big{width:100%;justify-content:center}}
+html.a11y-contrast .supbtn{background:#000!important;color:#ffd400!important;box-shadow:inset 0 0 0 2px #ffd400}
+html.a11y-contrast .supbtn::after{display:none}
+@media (prefers-reduced-motion:reduce){.sup-steam path,.supbtn::after{animation:none}}
+
+.hx-sup{margin:16px 0 0}
+.hx-sup .supbtn{padding:10px 24px 10px 16px;gap:13px;border-radius:18px}
+.hx-sup .sup-ic{width:36px;height:36px}
+.hx-sup .ns-t b{font:800 1.15rem/1.15 Bricolage,Inter,sans-serif}
+.hx-sup .ns-t span{font-size:.85rem}
+@media (max-width:640px){.hx-sup .supbtn{display:flex;justify-content:center}}
+@media (max-width:480px){.tcard .tn{overflow-wrap:anywhere;hyphens:auto}}

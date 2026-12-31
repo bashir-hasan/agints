@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 const APP_NAME = 'Agints';
-const APP_VERSION = '3.71.0';
+const APP_VERSION = '3.71.1';
 const SUPPORT_URL = 'https://bashir.gumroad.com/coffee'; // one-time tips (Gumroad). '' hides every Support button.
 const GA4_DEFAULT = 'G-Q71LXWR4Y3'; // Agints.tech Google Analytics 4 property
 define('ROOT', dirname(__DIR__));

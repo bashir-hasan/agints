@@ -82,7 +82,6 @@ if ($isTool) {
     <a href="/blog"><?= e(t('Blog')) ?></a>
     <a href="/pricing"<?= $reqPath === '/pricing' ? ' class="on" aria-current="page"' : '' ?>><?= e(t('Pricing')) ?></a>
     <a href="/about"><?= e(t('About')) ?></a>
-    <?php if (SUPPORT_URL !== '' && ($GLOBALS['__path'] ?? $reqPath) === '/'): ?><a class="navsup" href="<?= e(SUPPORT_URL) ?>" target="_blank" rel="noopener" aria-label="<?= e(t('Support Agints')) ?>" title="<?= e(t('Support Agints')) ?>"><span aria-hidden="true">☕</span><span class="ns-t"><?= e(t('Support Agints')) ?></span></a><?php endif; ?>
     <?php $me = accounts_on() ? current_user() : null; ?>
     <?php if (demo_on() && !$me): ?><a href="/demo" class="navdemo">Live demo</a><?php endif; ?>
     <?php if (accounts_on()): ?>
