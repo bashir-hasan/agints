@@ -1,5 +1,8 @@
 # Changelog
 
+## 3.71.0 (2026-12-31)
+- "Support Agints": a link in the home page header, a short section near the end of the home page, and a link in every footer. It opens a one-time tip page on Gumroad, where people choose the amount. In all 9 languages.
+
 ## Guides (2026-12-31)
 - Five new blog guides: "How leap years work, and why 1900 was not one", "How to add or subtract days, weeks or months from a date", "How to work out hours worked between two times, with breaks and night shifts", "How a pregnancy due date is estimated" and "How to turn a test score into a percentage and letter grade".
 

@@ -82,6 +82,7 @@ if ($isTool) {
     <a href="/blog"><?= e(t('Blog')) ?></a>
     <a href="/pricing"<?= $reqPath === '/pricing' ? ' class="on" aria-current="page"' : '' ?>><?= e(t('Pricing')) ?></a>
     <a href="/about"><?= e(t('About')) ?></a>
+    <?php if (SUPPORT_URL !== '' && ($GLOBALS['__path'] ?? $reqPath) === '/'): ?><a class="navsup" href="<?= e(SUPPORT_URL) ?>" target="_blank" rel="noopener" aria-label="<?= e(t('Support Agints')) ?>" title="<?= e(t('Support Agints')) ?>"><span aria-hidden="true">☕</span><span class="ns-t"><?= e(t('Support Agints')) ?></span></a><?php endif; ?>
     <?php $me = accounts_on() ? current_user() : null; ?>
     <?php if (demo_on() && !$me): ?><a href="/demo" class="navdemo">Live demo</a><?php endif; ?>
     <?php if (accounts_on()): ?>
@@ -147,7 +148,7 @@ if ($isTool) {
   <div class="foot-install" data-install hidden><div><strong><?= e(t('Install Agints as an app')) ?></strong><span><?= e(t('Open your tools from the home screen, even offline.')) ?></span></div><a href="#" class="btn coral sm" data-install-btn><?= e(t('Install app')) ?></a></div>
   <?php if (live_on()): $lc = live_counts(); ?><div class="live-pill" data-live><span class="lv-dot" aria-hidden="true"></span><span><b data-live-online><?= number_format($lc['online']) ?></b> <?= e(t('online now')) ?></span><span class="lv-sep" aria-hidden="true">·</span><span><b data-live-total><?= number_format($lc['total']) ?></b> <?= e(t('visitors')) ?></span></div><?php endif; ?>
   <div><strong>Agints</strong> · <?= e(t('Everyday tools that never upload your files')) ?> · <?= e(t('No sign-up, no ads.')) ?></div>
-  <div><a href="<?= e(lurl('/tools')) ?>"><?= e(t('All tools')) ?></a><a href="/about"><?= e(t('About')) ?></a><a href="/blog"><?= e(t('Blog')) ?></a><a href="/pricing">Pricing</a><?php if (demo_on()): ?><a href="/demo">Demo</a><?php endif; ?><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a><a href="/games">Games</a><a href="/chat">Talk to a stranger</a><a href="/rates">Exchange rates</a><a href="/extension">Browser extension</a><a href="/accessibility">Accessibility</a><a href="/changelog">What's new</a><a href="/stats">Usage</a><a href="https://github.com/bashir-hasan/agints" rel="noopener">Source code</a></div>
+  <div><a href="<?= e(lurl('/tools')) ?>"><?= e(t('All tools')) ?></a><a href="/about"><?= e(t('About')) ?></a><a href="/blog"><?= e(t('Blog')) ?></a><a href="/pricing">Pricing</a><?php if (demo_on()): ?><a href="/demo">Demo</a><?php endif; ?><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/refund">Refunds</a><?php if (SUPPORT_URL !== ''): ?><a href="<?= e(SUPPORT_URL) ?>" target="_blank" rel="noopener"><?= e(t('Support Agints')) ?></a><?php endif; ?><a href="/games">Games</a><a href="/chat">Talk to a stranger</a><a href="/rates">Exchange rates</a><a href="/extension">Browser extension</a><a href="/accessibility">Accessibility</a><a href="/changelog">What's new</a><a href="/stats">Usage</a><a href="https://github.com/bashir-hasan/agints" rel="noopener">Source code</a></div>
 </div></footer>
 <?php $rp = $GLOBALS['__path'] ?? $reqPath; $acc = accounts_on() ? (current_user() ? '/account' : '/login') : '/pricing'; $tab = fn($on) => $on ? ' class="on" aria-current="page"' : ''; ?>
 <nav class="tabbar" aria-label="<?= e(t('Quick links')) ?>">

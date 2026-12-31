@@ -256,6 +256,16 @@ $PER = 11;
 </div></section>
 <?php endif; ?>
 
+<?php if (SUPPORT_URL !== ''): ?>
+<section class="section"><div class="wrap">
+  <div class="supband reveal">
+    <span class="sup-cup" aria-hidden="true">☕</span>
+    <div><h2><?= e(t('Support Agints')) ?></h2><p><?= e(t('Agints is made by one developer in Bangladesh. If a tool saved you time, a one-time tip helps pay for hosting and new tools.')) ?></p></div>
+    <div class="sup-go"><a class="btn coral" href="<?= e(SUPPORT_URL) ?>" target="_blank" rel="noopener"><?= e(t('Give a one-time tip')) ?></a><span class="small muted"><?= e(t('Opens Gumroad. You choose the amount.')) ?></span></div>
+  </div>
+</div></section>
+<?php endif; ?>
+
 <section class="section" style="padding-bottom:80px"><div class="wrap">
   <div class="ctaband reveal">
     <h2>Start with <?= free_limit() ?> free tasks a day.</h2>

@@ -2778,3 +2778,16 @@ html.navc .top .nav.lq>a:not(.btn):not(.navdemo):hover,html.navc .top .nav.lq>a.
 .tool-notes h3{font-size:1.05rem;margin:0 0 6px}
 .tool-notes p{margin:0;color:var(--muted);line-height:1.65}
 .tool-notes a{color:inherit;text-decoration:underline}
+
+/* 3.71 Support Agints: header link on the home page, a band lower down. navd = hide Live demo (it is in the footer too), navh = only the cup, when the menu is too long. */
+.top .nav a.navsup{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:700;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--coral);border-radius:99px}
+html.navd:not(.navc) .top .navsup~.navdemo{display:none}
+html.navh:not(.navc) .top .navsup .ns-t{display:none}
+.supband{display:flex;align-items:center;gap:22px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:26px 30px}
+.supband>div:nth-child(2){flex:1 1 320px;min-width:0}
+.supband h2{margin:0 0 6px;font-size:1.6rem}
+.supband p{margin:0;color:var(--muted);line-height:1.6;max-width:62ch}
+.sup-cup{font-size:44px;line-height:1}
+.sup-go{display:grid;gap:7px;justify-items:center;text-align:center}
+@media (max-width:640px){.supband{padding:22px}.sup-go{width:100%}.sup-go .btn{width:100%;justify-content:center}}
+.top .navsup+.navdemo{margin-inline-start:5px}
