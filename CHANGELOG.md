@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2026-12-31)
+- Five new blog guides: "How leap years work, and why 1900 was not one", "How to add or subtract days, weeks or months from a date", "How to work out hours worked between two times, with breaks and night shifts", "How a pregnancy due date is estimated" and "How to turn a test score into a percentage and letter grade".
+
 ## Guides (2026-12-30)
 - Five new blog guides: "How to calculate zakat on savings, gold and business stock", "How to work out the fuel cost of a trip", "Celsius to Fahrenheit: the formula and a quick mental shortcut", "Cups to grams: converting recipe measurements" and "ISO week numbers explained: what week is it?".
 
