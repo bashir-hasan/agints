@@ -2815,3 +2815,12 @@ html.a11y-contrast .supbtn::after{display:none}
 .hx-sup .ns-t span{font-size:.85rem}
 @media (max-width:640px){.hx-sup .supbtn{display:flex;justify-content:center}}
 @media (max-width:480px){.tcard .tn{overflow-wrap:anywhere;hyphens:auto}}
+/* 3.71.2 A slim cookie notice on phones, so it does not cover the search box and the support button. */
+@media (max-width:640px){
+  .consent{left:12px;right:12px;padding:9px 10px 9px 14px;gap:10px;flex-wrap:nowrap;border-radius:16px}
+  .consent p{flex:1 1 0;min-width:0;font-size:.78rem;line-height:1.35}
+  .consent .btn{flex:none;min-height:44px;padding:0 14px;font-size:.84rem}
+}
+/* 3.71.2 Chinese and Japanese headlines: never split a word over two lines. */
+html[lang=zh] .ah .hx h1,html[lang=ja] .ah .hx h1{font-size:clamp(2rem,3.9vw,3.4rem);line-height:1.12;text-wrap:balance;word-break:auto-phrase}
+@media (max-width:980px){html[lang=zh] .ah .hx h1,html[lang=ja] .ah .hx h1{font-size:min(9.2vw,3.2rem)}html[lang=ja] .ah .hx h1{font-size:min(8.6vw,3.2rem)}}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.71.2 (2026-12-31)
+- Phones: the cookie notice is now a slim bar, so it hides much less of the first section on a first visit.
+- Chinese and Japanese: the big home page headline no longer breaks in the middle of a word. The Japanese line is shorter.
+
 ## 3.71.1 (2026-12-31)
 - The support button moved from the header to the first section of the home page, under the search box, so people on phones see it too. It says "Buy me a coffee" with "Support Agints" under it, in a bright gradient with a steaming cup that looks the same in light and dark mode. The header is back to how it was.
 - Long German tool names no longer push the home page sideways on small phones.
