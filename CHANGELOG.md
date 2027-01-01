@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2027-01-01)
+- Five new blog guides: "Mean, median and mode: which average to use", "How to add, subtract, multiply and divide fractions", "What aspect ratio means (16:9, 4:3) and how to resize to one", "Rounding rules explained, including rounding half to even" and "How scientific notation works".
+
 ## 3.71.2 (2026-12-31)
 - Phones: the cookie notice is now a slim bar, so it hides much less of the first section on a first visit.
 - Chinese and Japanese: the big home page headline no longer breaks in the middle of a word. The Japanese line is shorter.
