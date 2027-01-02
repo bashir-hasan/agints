@@ -21,59 +21,53 @@ Five guides a day, taken from the top of "Next up". Move each one to "Done" with
 
 ## Next up
 
-1. readability-checker: What readability scores mean and how to improve them
-2. keyword-density-checker: Keyword density: what it is and why stuffing backfires
-3. slug-generator: How to write a good URL slug
-4. lorem-ipsum: What lorem ipsum is and when to use placeholder text
-5. fancy-text-generator: How fancy Unicode fonts work, and why screen readers struggle with them
-6. remove-duplicate-lines: How to remove duplicate lines from a list
-7. compare-lists: How to compare two lists and find what is missing
-8. csv-to-excel: Opening a CSV in Excel without losing leading zeros or dates
-9. text-encoding-converter: UTF-8 explained, and how to fix garbled characters
-10. line-ending-converter: CRLF vs LF line endings and how to convert them
-11. regex-tester: Regular expressions for beginners, with examples you can test
-12. jwt-decoder: What a JWT is and how to read one safely
-13. url-encode: URL encoding explained: why spaces become %20
-14. number-base-converter: Binary, octal, decimal and hexadecimal explained
-15. chmod-calculator: Linux file permissions: what chmod 755 and 644 mean
-16. subnet-calculator: Subnetting and CIDR notation explained
-17. http-status-codes: HTTP status codes explained: 200, 301, 404, 500 and more
-18. json-to-yaml: JSON vs YAML: differences and how to convert
-19. robots-txt-generator: How to write a robots.txt file
-20. sitemap-generator: How to make an XML sitemap for your site
-21. htaccess-redirect-generator: 301 vs 302 redirects, and how to set them up in .htaccess
-22. open-graph-generator: Open Graph tags explained: control how links look when shared
-23. email-signature-generator: How to make an HTML email signature that works in every inbox
-24. whatsapp-link-generator: How to make a WhatsApp click-to-chat link
-25. youtube-chapters: How to add chapters to a YouTube video
-26. social-image-sizes: Social media image sizes for posts, profiles and covers
-27. totp-generator: How authenticator app codes (TOTP) work
-28. passphrase-generator: Passphrases vs passwords: why four random words work
-29. encrypt-file: How to encrypt a file with a password before you share it
-30. luhn-checker: How the Luhn check catches typos in card and ID numbers
-31. iban-validator: What an IBAN is and how its check digits work
-32. isbn-converter: ISBN-10 vs ISBN-13 and how to convert between them
-33. caesar-cipher: How the Caesar cipher works, and how to crack it
-34. rotate-pdf: How to rotate PDF pages and save them the right way up
-35. pdf-to-text: How to extract text from a PDF
-36. flatten-pdf: What flattening a PDF means and when you need it
-37. grayscale-pdf: How to convert a PDF to black and white for printing
-38. pdf-booklet-maker: How to print a PDF as a folded booklet
-39. watermark-image: How to watermark photos before posting them
-40. color-blindness-simulator: How colour blindness changes what people see in your design
-41. px-to-rem: px vs rem in CSS and how to convert
-42. gradient-generator: CSS gradients explained, with examples
-43. audio-converter: MP3, WAV, OGG and M4A: which audio format to use
-44. extract-audio-from-video: How to get the audio out of a video file
-45. create-zip: How to zip files, and when compressing actually helps
-46. nato-phonetic-alphabet: The NATO phonetic alphabet and how to spell things over the phone
-47. time-calculator: How to add up hours and minutes for a timesheet
+1. compare-lists: How to compare two lists and find what is missing
+2. csv-to-excel: Opening a CSV in Excel without losing leading zeros or dates
+3. text-encoding-converter: UTF-8 explained, and how to fix garbled characters
+4. line-ending-converter: CRLF vs LF line endings and how to convert them
+5. regex-tester: Regular expressions for beginners, with examples you can test
+6. jwt-decoder: What a JWT is and how to read one safely
+7. url-encode: URL encoding explained: why spaces become %20
+8. number-base-converter: Binary, octal, decimal and hexadecimal explained
+9. chmod-calculator: Linux file permissions: what chmod 755 and 644 mean
+10. subnet-calculator: Subnetting and CIDR notation explained
+11. http-status-codes: HTTP status codes explained: 200, 301, 404, 500 and more
+12. json-to-yaml: JSON vs YAML: differences and how to convert
+13. robots-txt-generator: How to write a robots.txt file
+14. sitemap-generator: How to make an XML sitemap for your site
+15. htaccess-redirect-generator: 301 vs 302 redirects, and how to set them up in .htaccess
+16. open-graph-generator: Open Graph tags explained: control how links look when shared
+17. email-signature-generator: How to make an HTML email signature that works in every inbox
+18. whatsapp-link-generator: How to make a WhatsApp click-to-chat link
+19. youtube-chapters: How to add chapters to a YouTube video
+20. social-image-sizes: Social media image sizes for posts, profiles and covers
+21. totp-generator: How authenticator app codes (TOTP) work
+22. passphrase-generator: Passphrases vs passwords: why four random words work
+23. encrypt-file: How to encrypt a file with a password before you share it
+24. luhn-checker: How the Luhn check catches typos in card and ID numbers
+25. iban-validator: What an IBAN is and how its check digits work
+26. isbn-converter: ISBN-10 vs ISBN-13 and how to convert between them
+27. caesar-cipher: How the Caesar cipher works, and how to crack it
+28. rotate-pdf: How to rotate PDF pages and save them the right way up
+29. pdf-to-text: How to extract text from a PDF
+30. flatten-pdf: What flattening a PDF means and when you need it
+31. grayscale-pdf: How to convert a PDF to black and white for printing
+32. pdf-booklet-maker: How to print a PDF as a folded booklet
+33. watermark-image: How to watermark photos before posting them
+34. color-blindness-simulator: How colour blindness changes what people see in your design
+35. px-to-rem: px vs rem in CSS and how to convert
+36. gradient-generator: CSS gradients explained, with examples
+37. audio-converter: MP3, WAV, OGG and M4A: which audio format to use
+38. extract-audio-from-video: How to get the audio out of a video file
+39. create-zip: How to zip files, and when compressing actually helps
+40. nato-phonetic-alphabet: The NATO phonetic alphabet and how to spell things over the phone
+41. time-calculator: How to add up hours and minutes for a timesheet
 
 ## Blocked
 
 Topics waiting on a tool fix. Don't take these until the fix lands.
 
-- (none)
+- slug-generator: How to write a good URL slug. Blocked 2 January 2027: the slug generator breaks words in Bangla, Hindi and other scripts with vowel signs, and in Japanese kana with voicing marks, because its `[^\p{L}\p{N}]+` pattern treats combining marks (\p{M}) as separators. "খুলনা ভ্রমণ গাইড" becomes "খ-লন-ভ-রমণ-গ-ইড" and "東京 ガイド" becomes "東京-カ-イト". Fix: keep \p{M} in the pattern (and only strip accents from Latin letters), then take this topic.
 
 ## Done
 
@@ -170,3 +164,8 @@ Topics waiting on a tool fix. Don't take these until the fix lands.
 - 111-what-is-aspect-ratio-16-9-4-3-and-how-to-resize.md (aspect-ratio-calculator), 1 January 2027
 - 112-rounding-rules-explained-half-to-even.md (rounding-calculator), 1 January 2027
 - 113-how-scientific-notation-works.md (scientific-notation-converter), 1 January 2027
+- 114-what-readability-scores-mean-and-how-to-improve.md (readability-checker), 2 January 2027
+- 115-keyword-density-and-why-stuffing-backfires.md (keyword-density-checker), 2 January 2027
+- 116-what-is-lorem-ipsum-and-when-to-use-placeholder-text.md (lorem-ipsum), 2 January 2027
+- 117-how-fancy-unicode-fonts-work-and-screen-readers.md (fancy-text-generator), 2 January 2027
+- 118-how-to-remove-duplicate-lines-from-a-list.md (remove-duplicate-lines; taken in place of slug-generator, which is blocked), 2 January 2027

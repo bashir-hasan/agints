@@ -1,5 +1,8 @@
 # Changelog
 
+## Guides (2027-01-02)
+- Five new blog guides: "What readability scores mean and how to improve them", "Keyword density: what it is and why stuffing backfires", "What lorem ipsum is and when to use placeholder text", "How fancy Unicode fonts work, and why screen readers struggle with them" and "How to remove duplicate lines from a list".
+
 ## Guides (2027-01-01)
 - Five new blog guides: "Mean, median and mode: which average to use", "How to add, subtract, multiply and divide fractions", "What aspect ratio means (16:9, 4:3) and how to resize to one", "Rounding rules explained, including rounding half to even" and "How scientific notation works".
 
